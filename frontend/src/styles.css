@@ -60,3 +60,19 @@ details ul { padding-left: 18px; font-size: 14px; }
   .panel { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .app { height: auto; min-height: 100%; }
 }
+
+/* v0.2 */
+.note { font-size: 13px; color: var(--mut); margin: 0; }
+.pad { display: flex; flex-wrap: wrap; gap: 6px; }
+.pad button { min-width: 44px; padding: 0 10px; }
+.pad .danger { margin-left: auto; color: #b3261e; border-color: #e7b4b0; }
+.catalog summary { list-style: none; cursor: pointer; }
+.catalog summary h3 { display: inline; }
+.catalog summary::before { content: '+ '; font-weight: 600; color: var(--co); }
+.catalog[open] summary::before { content: '− '; }
+.tabs { display: flex; gap: 6px; padding: 8px 0; }
+.tabs button { flex: none; min-height: 36px; font-size: 14px; }
+.items { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 280px; overflow-y: auto; }
+.items button { width: 100%; text-align: left; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 6px 12px; }
+.items small { color: var(--mut); font-size: 13px; }
+.chips { max-height: 220px; overflow-y: auto; }

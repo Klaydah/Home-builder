@@ -48,6 +48,8 @@ export interface Item {
   path?: Pt[];
   scale?: number;
   room?: string;
+  /** слот → id на материал от catalog/materials.json */
+  materials?: Record<string, string>;
 }
 
 export interface Level {
@@ -68,6 +70,7 @@ export interface Surface {
   height?: number;
   material?: string;
   label_at?: Pt;
+  depth?: number;
 }
 
 export interface Site {

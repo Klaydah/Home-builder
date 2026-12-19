@@ -9,6 +9,15 @@ export interface CatalogModel {
   type: 'procedural' | 'gltf';
   builder?: string;
   url?: string;
+  /** native: моделът е в истински размер и не се разтяга */
+  fit?: 'native' | 'stretch';
+}
+
+export interface MaterialSlot {
+  slot: string;
+  name: string;
+  kind: string;
+  default: string;
 }
 
 export interface CatalogItem {
@@ -20,6 +29,8 @@ export interface CatalogItem {
   resizable?: boolean;
   model: CatalogModel;
   variants: CatalogVariant[];
+  material_slots?: MaterialSlot[];
+  realistic?: boolean;
 }
 
 export interface Catalog {

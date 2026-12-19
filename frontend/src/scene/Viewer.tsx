@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, OrbitControls } from '@react-three/drei';
+import { Environment, Html, OrbitControls, Sky } from '@react-three/drei';
+import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
+import { ToneMappingMode } from 'postprocessing';
+import park from '@pmndrs/assets/hdri/park.exr';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Plan } from '../types/plan';
@@ -18,13 +21,19 @@ export interface Layers {
   yard: boolean;
 }
 
+export type Selection = { kind: 'item' | 'room' | 'surface'; id: string } | null;
+
+/** Качество на картината: „високо“ добавя ambient occlusion (контактни сенки в ъглите и под мебелите). */
+export type Quality = 'high' | 'fast';
+
 interface Props {
   plan: Plan;
   view: ViewName;
   layers: Layers;
   sunHour: number;
-  selectedId: string | null;
-  onSelect: (id: string | null) => void;
+  quality: Quality;
+  selection: Selection;
+  onSelect: (s: Selection) => void;
 }
 
 /** Височина на рязане на стените (cm) за всеки изглед; null = цели стени. */
@@ -79,25 +88,31 @@ function Sun({ hour, center }: { hour: number; center: THREE.Vector3 }) {
   const light = useRef<THREE.DirectionalLight>(null);
   const hemi = useRef<THREE.HemisphereLight>(null);
   const { scene } = useThree();
+  const sunDir = useMemo(() => {
+    const f = (hour - 6) / 14;
+    const el = Math.max(0.06, Math.sin(Math.PI * f) * 1.1);
+    const az = Math.PI * f;
+    return new THREE.Vector3(-Math.cos(az) * Math.cos(el), Math.sin(el), 0.47 * Math.cos(el) + 0.2).normalize();
+  }, [hour]);
   useEffect(() => {
     const l = light.current, h = hemi.current;
     if (!l || !h) return;
     const f = (hour - 6) / 14;
     const el = Math.max(0.06, Math.sin(Math.PI * f) * 1.1);
-    const az = Math.PI * f;
     const s = Math.sin(el);
-    l.position.set(center.x - Math.cos(az) * 30 * Math.cos(el), 30 * s, center.z + 14 * Math.cos(el) + 6);
+    l.position.copy(center).addScaledVector(sunDir, 35);
     l.target.position.copy(center);
     l.target.updateMatrixWorld();
     l.color.set('#ffa25c').lerp(new THREE.Color('#fff6e8'), Math.min(1, s * 1.3));
-    l.intensity = 0.9 + 1.9 * s;
-    h.intensity = 0.4 + 0.5 * s;
-    const sky = new THREE.Color('#f2c9a6').lerp(new THREE.Color('#bfd9f2'), Math.min(1, s * 1.4));
-    scene.background = sky;
-    scene.fog = new THREE.Fog(sky, 45, 110);
-  }, [hour, center, scene]);
+    l.intensity = 0.6 + 2.2 * s;
+    h.intensity = 0.1 + 0.25 * s;
+    const haze = new THREE.Color('#f0d2b4').lerp(new THREE.Color('#cfe0ee'), Math.min(1, s * 1.4));
+    scene.fog = new THREE.Fog(haze, 40, 95);
+  }, [hour, center, scene, sunDir]);
   return (
     <>
+      {/* атмосферно небе (Rayleigh/Mie разсейване), синхронизирано със слънцето */}
+      <Sky distance={4500} sunPosition={sunDir.toArray()} turbidity={4} rayleigh={1.2} mieCoefficient={0.004} mieDirectionalG={0.85} />
       <hemisphereLight ref={hemi} args={['#ffffff', '#7d8f5c', 0.6]} />
       <directionalLight
         ref={light}
@@ -125,7 +140,9 @@ function Label({ position, title, sub }: { position: [number, number, number]; t
   );
 }
 
-export function Viewer({ plan, view, layers, sunHour, selectedId, onSelect }: Props) {
+export function Viewer({ plan, view, layers, sunHour, quality, selection, onSelect }: Props) {
+  const selectedId = selection?.kind === 'item' ? selection.id : null;
+  const pickItem = (id: string | null) => onSelect(id ? { kind: 'item', id } : null);
   const { center, size } = useMemo(() => {
     const b = planBounds(plan);
     return { center: new THREE.Vector3(M(b.cx), 0, M(b.cy)), size: M(b.size) };
@@ -137,19 +154,27 @@ export function Viewer({ plan, view, layers, sunHour, selectedId, onSelect }: Pr
       shadows
       dpr={[1, 2]}
       camera={{ fov: 45, near: 0.1, far: 400 }}
-      gl={{ antialias: true }}
+      gl={{ antialias: true, preserveDrawingBuffer: true }}
       onPointerMissed={() => onSelect(null)}
     >
+      {/* HDRI (CC0, Poly Haven през @pmndrs/assets): мека светлина от небето и отражения */}
+      <Environment files={park} environmentIntensity={0.9} />
       <Sun hour={sunHour} center={center} />
+      {quality === 'high' && (
+        <EffectComposer multisampling={4}>
+          <N8AO aoRadius={0.6} intensity={2.2} distanceFalloff={0.6} halfRes />
+          <ToneMapping mode={ToneMappingMode.AGX} />
+        </EffectComposer>
+      )}
       <CameraRig view={view} center={center} size={size} />
 
       {plan.levels.map((lvl) => {
         const floorY = M(lvl.elevation ?? 0);
         return (
           <group key={lvl.id}>
-            <Floors level={lvl} />
+            <Floors level={lvl} selectedRoom={selection?.kind === 'room' ? selection.id : null} onSelectRoom={(id) => onSelect({ kind: 'room', id })} />
             <Walls level={lvl} cutHeight={cut} />
-            {layers.furniture && <Items items={lvl.items ?? []} floorY={floorY} selectedId={selectedId} onSelect={onSelect} />}
+            {layers.furniture && <Items items={lvl.items ?? []} floorY={floorY} selectedId={selectedId} onSelect={pickItem} />}
             {/* етикетите на стаите само при срязани стени: иначе „светят“ през тях */}
             {layers.labels && cut !== null &&
               lvl.rooms.map((r) => {
@@ -163,8 +188,14 @@ export function Viewer({ plan, view, layers, sunHour, selectedId, onSelect }: Pr
 
       {plan.site && (
         <>
-          <Site site={plan.site} center={[center.x, center.z]} showGrass={layers.yard} />
-          {layers.yard && <Items items={plan.site.items ?? []} floorY={M(plan.levels[0].elevation ?? 0)} selectedId={selectedId} onSelect={onSelect} />}
+          <Site
+            site={plan.site}
+            center={[center.x, center.z]}
+            showGrass={layers.yard}
+            selectedSurface={selection?.kind === 'surface' ? selection.id : null}
+            onSelectSurface={(id) => onSelect({ kind: 'surface', id })}
+          />
+          {layers.yard && <Items items={plan.site.items ?? []} floorY={M(plan.levels[0].elevation ?? 0)} selectedId={selectedId} onSelect={pickItem} />}
           {layers.labels &&
             (plan.site.surfaces ?? [])
               .filter((s) => s.name && s.label_at)
