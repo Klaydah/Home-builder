@@ -50,6 +50,26 @@
     {
       "id": "structure",
       "name": "Стълби и конструкции"
+    },
+    {
+      "id": "garden_plants",
+      "name": "Растения в градината"
+    },
+    {
+      "id": "tech",
+      "name": "Техника"
+    },
+    {
+      "id": "pets",
+      "name": "Домашни любимци"
+    },
+    {
+      "id": "tableware",
+      "name": "Чаши и бутилки"
+    },
+    {
+      "id": "fitness",
+      "name": "Фитнес"
     }
   ],
   "items": [
@@ -1466,6 +1486,583 @@
           }
         }
       ]
+    },
+    {
+      "id": "tree_real",
+      "name": "Малко дърво (реалистично)",
+      "category": "garden_plants",
+      "placement": "ground",
+      "size": [
+        292,
+        429,
+        456
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/tree_small.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Широколистно",
+          "colors": {},
+          "model_url": "/catalog/models/tree_small.glb",
+          "size": [
+            292,
+            429,
+            456
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "shrub_real",
+      "name": "Храст Searsia (реалистичен)",
+      "category": "garden_plants",
+      "placement": "ground",
+      "size": [
+        181,
+        197,
+        234
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/shrub_a.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "a",
+          "name": "Голям",
+          "colors": {},
+          "model_url": "/catalog/models/shrub_a.glb",
+          "size": [
+            181,
+            197,
+            234
+          ]
+        },
+        {
+          "id": "b",
+          "name": "Среден, висок",
+          "colors": {},
+          "model_url": "/catalog/models/shrub_b.glb",
+          "size": [
+            146,
+            152,
+            199
+          ]
+        },
+        {
+          "id": "c",
+          "name": "Среден",
+          "colors": {},
+          "model_url": "/catalog/models/shrub_c.glb",
+          "size": [
+            151,
+            125,
+            168
+          ]
+        },
+        {
+          "id": "d",
+          "name": "Малък",
+          "colors": {},
+          "model_url": "/catalog/models/shrub_d.glb",
+          "size": [
+            110,
+            95,
+            142
+          ]
+        },
+        {
+          "id": "e",
+          "name": "Нисък",
+          "colors": {},
+          "model_url": "/catalog/models/shrub_e.glb",
+          "size": [
+            103,
+            72,
+            102
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "fern_real",
+      "name": "Папрат (реалистична)",
+      "category": "garden_plants",
+      "placement": "ground",
+      "size": [
+        55,
+        61,
+        29
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/fern_a.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "a",
+          "name": "Малка",
+          "colors": {},
+          "model_url": "/catalog/models/fern_a.glb",
+          "size": [
+            55,
+            61,
+            29
+          ]
+        },
+        {
+          "id": "b",
+          "name": "Голяма",
+          "colors": {},
+          "model_url": "/catalog/models/fern_b.glb",
+          "size": [
+            99,
+            89,
+            43
+          ]
+        },
+        {
+          "id": "c",
+          "name": "Средна",
+          "colors": {},
+          "model_url": "/catalog/models/fern_c.glb",
+          "size": [
+            87,
+            77,
+            35
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "dandelion_real",
+      "name": "Глухарче",
+      "category": "garden_plants",
+      "placement": "ground",
+      "size": [
+        22,
+        26,
+        16
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/dandelion_a.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "a",
+          "name": "С цвят",
+          "colors": {},
+          "model_url": "/catalog/models/dandelion_a.glb",
+          "size": [
+            22,
+            26,
+            16
+          ]
+        },
+        {
+          "id": "b",
+          "name": "Средно",
+          "colors": {},
+          "model_url": "/catalog/models/dandelion_b.glb",
+          "size": [
+            20,
+            22,
+            11
+          ]
+        },
+        {
+          "id": "c",
+          "name": "Малко",
+          "colors": {},
+          "model_url": "/catalog/models/dandelion_c.glb",
+          "size": [
+            17,
+            17,
+            10
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "rock_moss_real",
+      "name": "Скала с мъх (реалистична)",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        224,
+        337,
+        147
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/rock_moss_1.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "1",
+          "name": "Висока",
+          "colors": {},
+          "model_url": "/catalog/models/rock_moss_1.glb",
+          "size": [
+            224,
+            337,
+            147
+          ]
+        },
+        {
+          "id": "2",
+          "name": "Широка",
+          "colors": {},
+          "model_url": "/catalog/models/rock_moss_2.glb",
+          "size": [
+            266,
+            326,
+            126
+          ]
+        },
+        {
+          "id": "3",
+          "name": "Средна",
+          "colors": {},
+          "model_url": "/catalog/models/rock_moss_3.glb",
+          "size": [
+            211,
+            208,
+            110
+          ]
+        },
+        {
+          "id": "4",
+          "name": "Обла",
+          "colors": {},
+          "model_url": "/catalog/models/rock_moss_4.glb",
+          "size": [
+            213,
+            196,
+            177
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "boulder_real",
+      "name": "Гранитен камък (реалистичен)",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        253,
+        123,
+        88
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/namaqualand_boulder_02.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Гранит",
+          "colors": {},
+          "model_url": "/catalog/models/namaqualand_boulder_02.glb",
+          "size": [
+            253,
+            123,
+            88
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "planter_box_real",
+      "name": "Дървена кашпа (реалистична)",
+      "category": "garden_plants",
+      "placement": "ground",
+      "size": [
+        125,
+        45,
+        47
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/planter_box_02.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Дърво",
+          "colors": {},
+          "model_url": "/catalog/models/planter_box_02.glb",
+          "size": [
+            125,
+            45,
+            47
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "wine_barrel_real",
+      "name": "Винена бъчва (реалистична)",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        74,
+        76,
+        87
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/wine_barrel_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Дъб",
+          "colors": {},
+          "model_url": "/catalog/models/wine_barrel_01.glb",
+          "size": [
+            74,
+            76,
+            87
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "compost_bags_real",
+      "name": "Чували с пръст",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        68,
+        89,
+        18
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/compost_bags_stack.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "stack",
+          "name": "Легнали",
+          "colors": {},
+          "model_url": "/catalog/models/compost_bags_stack.glb",
+          "size": [
+            68,
+            89,
+            18
+          ]
+        },
+        {
+          "id": "standing",
+          "name": "Изправени",
+          "colors": {},
+          "model_url": "/catalog/models/compost_bags_standing.glb",
+          "size": [
+            69,
+            39,
+            71
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "ladder_real",
+      "name": "Алуминиева стълба",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        66,
+        18,
+        213
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ladder_sectioned_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Секционна",
+          "colors": {},
+          "model_url": "/catalog/models/ladder_sectioned_01.glb",
+          "size": [
+            66,
+            18,
+            213
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "cutting_board_real",
+      "name": "Дъска за рязане",
+      "category": "kitchen",
+      "placement": "surface",
+      "size": [
+        45,
+        25,
+        4
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/wooden_cutting_board.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Дърво",
+          "colors": {},
+          "model_url": "/catalog/models/wooden_cutting_board.glb",
+          "size": [
+            45,
+            25,
+            4
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "covered_car_real",
+      "name": "Кола под покривало (реалистична)",
+      "category": "vehicle",
+      "placement": "floor",
+      "size": [
+        179,
+        438,
+        141
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/covered_car.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Покривало",
+          "colors": {},
+          "model_url": "/catalog/models/covered_car.glb",
+          "size": [
+            179,
+            438,
+            141
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "aircon_real",
+      "name": "Външно тяло на климатик",
+      "category": "tech",
+      "placement": "ground",
+      "size": [
+        80,
+        37,
+        93
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/aircon_clean.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "clean",
+          "name": "Ново",
+          "colors": {},
+          "model_url": "/catalog/models/aircon_clean.glb",
+          "size": [
+            80,
+            37,
+            93
+          ]
+        },
+        {
+          "id": "rusted",
+          "name": "Старо",
+          "colors": {},
+          "model_url": "/catalog/models/aircon_rusted.glb",
+          "size": [
+            80,
+            37,
+            93
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
+    },
+    {
+      "id": "security_camera_real",
+      "name": "Камера за видеонаблюдение",
+      "category": "tech",
+      "placement": "wall",
+      "size": [
+        17,
+        55,
+        29
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/security_camera_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Бяла",
+          "colors": {},
+          "model_url": "/catalog/models/security_camera_01.glb",
+          "size": [
+            17,
+            55,
+            29
+          ]
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven"
     }
   ]
 }
