@@ -22,3 +22,8 @@ plans/*/source/
 Thumbs.db
 .vscode/
 .idea/
+
+# Лични 3D модели без потвърден лиценз: само локално
+catalog/local/
+frontend/public/catalog/local/
+plans/local-*/

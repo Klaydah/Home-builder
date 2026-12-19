@@ -11,7 +11,18 @@ const planModules = import.meta.glob<Plan>('../../../plans/*/plan.json', { eager
 
 export const bundledPlans: Plan[] = Object.values(planModules).sort((a, b) => a.name.localeCompare(b.name, 'bg'));
 
-export const catalog = catalogJson as unknown as Catalog;
+/**
+ * Лични модели (catalog/local/*.json): само на твоя компютър, извън git.
+ * Ако папката липсва, glob връща празен обект и приложението работи нормално.
+ */
+const localModules = import.meta.glob<{ items: CatalogItem[] }>('../../../catalog/local/*.json', { eager: true, import: 'default' });
+const localItems = Object.values(localModules).flatMap((m) => m.items ?? []);
+
+const base = catalogJson as unknown as Catalog;
+export const catalog: Catalog = {
+  ...base,
+  items: [...base.items, ...localItems.filter((li) => !base.items.some((b) => b.id === li.id))],
+};
 
 const byId = new Map<string, CatalogItem>(catalog.items.map((i) => [i.id, i]));
 export const getCatalogItem = (id: string) => byId.get(id);

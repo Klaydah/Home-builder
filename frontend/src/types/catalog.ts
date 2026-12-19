@@ -2,6 +2,10 @@ export interface CatalogVariant {
   id: string;
   name: string;
   colors: Record<string, string>;
+  /** вариант с отделен 3D модел (напр. различни храсти от един комплект) */
+  model_url?: string;
+  /** реален размер на този вариант, ако се различава от артикула */
+  size?: [number, number, number];
 }
 
 export interface CatalogModel {
@@ -31,6 +35,9 @@ export interface CatalogItem {
   variants: CatalogVariant[];
   material_slots?: MaterialSlot[];
   realistic?: boolean;
+  /** polyhaven | khronos | local (лични модели, не се качват в git) */
+  source?: string;
+  license_note?: string;
 }
 
 export interface Catalog {

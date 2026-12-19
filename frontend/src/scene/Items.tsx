@@ -29,7 +29,18 @@ function GltfModel({ url, w, d, h, native }: { url: string; w: number; d: number
     const c = b2.getCenter(new THREE.Vector3());
     clone.position.set(-c.x, -b2.min.y, -c.z);
     clone.traverse((o) => {
-      if ((o as THREE.Mesh).isMesh) o.castShadow = o.receiveShadow = true;
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      mesh.castShadow = mesh.receiveShadow = true;
+      // листа и цветове с прозрачност: alpha test вместо смесване, за да няма грешки в подреждането и сенките
+      for (const m of ([] as THREE.Material[]).concat(mesh.material)) {
+        const sm = m as THREE.MeshStandardMaterial;
+        if (sm.transparent && sm.map && sm.opacity === 1) {
+          sm.transparent = false;
+          sm.alphaTest = 0.5;
+          sm.depthWrite = true;
+        }
+      }
     });
     return clone;
   }, [scene, w, d, h, native]);
@@ -76,7 +87,9 @@ export function Items({ items, floorY, selectedId, onSelect }: Props) {
         if (!cat) return null; // неизвестен артикул: валидацията в backend-а го хваща
         if (cat.model.builder === 'hose') return <Hose key={item.id} item={item} cat={cat} />;
 
-        const [sw, sd, sh] = item.size ?? cat.size;
+        const variant = cat.variants.find((v) => v.id === item.variant) ?? cat.variants[0];
+        const [sw, sd, sh] = item.size ?? variant?.size ?? cat.size;
+        const modelUrl = variant?.model_url ?? cat.model.url;
         const [w, d, h] = [M(sw), M(sd), M(sh ?? cat.size[2])];
         const c = variantColors(cat, item.variant);
         const mats = slotMaterials(cat, item);
@@ -97,9 +110,9 @@ export function Items({ items, floorY, selectedId, onSelect }: Props) {
             scale={item.scale ?? 1}
             onClick={click}
           >
-            {cat.model.type === 'gltf' && cat.model.url ? (
-              <Suspense fallback={<Build w={w} d={d} h={h} c={c} />}>
-                <GltfModel url={cat.model.url} w={w} d={d} h={h} native={cat.model.fit !== 'stretch'} />
+            {cat.model.type === 'gltf' && modelUrl ? (
+              <Suspense fallback={null}>
+                <GltfModel url={modelUrl} w={w} d={d} h={h} native={cat.model.fit !== 'stretch'} />
               </Suspense>
             ) : (
               <Build w={w} d={d} h={h} c={c} mats={mats} seed={seed} />
