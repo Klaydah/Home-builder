@@ -33,6 +33,12 @@ def _schema_validator(path: Path) -> Draft202012Validator:
 
 
 @lru_cache
+def _material_ids(path: Path) -> frozenset[str]:
+    data = json.loads(path.read_text(encoding="utf-8"))
+    return frozenset([m["id"] for m in data["materials"]] + list(data.get("aliases", {})))
+
+
+@lru_cache
 def _catalog_ids(path: Path) -> frozenset[str]:
     data = json.loads(path.read_text(encoding="utf-8"))
     return frozenset(i["id"] for i in data["items"])
@@ -57,11 +63,18 @@ def validate_plan(plan: dict[str, Any]) -> ValidationReport:
         return report  # геометричните проверки предполагат валидна структура
 
     catalog = _catalog_ids(settings.catalog_path)
+    materials = _material_ids(settings.catalog_path.with_name("materials.json"))
+
+    def check_material(mid: str | None, where: str) -> None:
+        if mid and mid not in materials:
+            report.errors.append(f"{where}: непознат материал '{mid}'")
 
     def check_items(items: list[dict[str, Any]], where: str) -> None:
         for it in items:
             if it["catalog_id"] not in catalog:
                 report.errors.append(f"{where}/{it['id']}: непознат catalog_id '{it['catalog_id']}'")
+            for slot, mid in it.get("materials", {}).items():
+                check_material(mid, f"{where}/{it['id']}/{slot}")
 
     for lvl in plan["levels"]:
         ids: set[str] = set()
@@ -86,6 +99,7 @@ def validate_plan(plan: dict[str, Any]) -> ValidationReport:
                     report.warnings.append(f"{lvl['id']}/{w['id']}/{o['id']}: отворът е по-висок от стената")
 
         for r in lvl["rooms"]:
+            check_material(r.get("floor_material"), f"{lvl['id']}/{r['id']}")
             area_model = _polygon_area_m2(r["polygon"])
             area_plan = r.get("area_plan_m2")
             if area_plan:
@@ -99,6 +113,8 @@ def validate_plan(plan: dict[str, Any]) -> ValidationReport:
 
     if site := plan.get("site"):
         check_items(site.get("items", []), "site")
+        for s in site.get("surfaces", []):
+            check_material(s.get("material"), f"site/{s['id']}")
 
     return report
 

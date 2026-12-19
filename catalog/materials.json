@@ -1,0 +1,471 @@
+{
+  "materials_version": "1.0",
+  "notes": "Материали за подове, плотове, баня и двор. pattern + params се генерират процедурно (frontend/src/materials/procedural.ts). По-късно всеки запис може да получи maps: {color, normal, roughness} с истински PBR текстури и те ще имат предимство. tile_m = колко метра покрива един повтарящ се фрагмент.",
+  "kinds": [
+    {
+      "id": "floor",
+      "name": "Под"
+    },
+    {
+      "id": "wet",
+      "name": "Баня и кухня"
+    },
+    {
+      "id": "counter",
+      "name": "Плот"
+    },
+    {
+      "id": "outdoor",
+      "name": "Двор"
+    },
+    {
+      "id": "wall",
+      "name": "Стени"
+    },
+    {
+      "id": "ground",
+      "name": "Терен"
+    }
+  ],
+  "aliases": {
+    "wood": "oak_natural",
+    "tile": "porcelain_grey",
+    "terrace": "stone_paving"
+  },
+  "materials": [
+    {
+      "id": "oak_natural",
+      "name": "Дъб натурал",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "planks",
+      "tile_m": 1.6,
+      "roughness": 0.55,
+      "params": {
+        "colors": [
+          "#c9a173",
+          "#bf9466",
+          "#d2ab7d",
+          "#b98c5d"
+        ],
+        "grain": "#8a5f36",
+        "plank_w": 0.18,
+        "plank_l": 1.6
+      }
+    },
+    {
+      "id": "oak_smoked",
+      "name": "Дъб опушен",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "planks",
+      "tile_m": 1.6,
+      "roughness": 0.5,
+      "params": {
+        "colors": [
+          "#7a5638",
+          "#6e4c31",
+          "#86603f",
+          "#654529"
+        ],
+        "grain": "#3e2a19",
+        "plank_w": 0.2,
+        "plank_l": 1.6
+      }
+    },
+    {
+      "id": "walnut",
+      "name": "Орех",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "planks",
+      "tile_m": 1.4,
+      "roughness": 0.45,
+      "params": {
+        "colors": [
+          "#5c3a24",
+          "#6a432a",
+          "#52331f",
+          "#633e27"
+        ],
+        "grain": "#2e1c10",
+        "plank_w": 0.14,
+        "plank_l": 1.4
+      }
+    },
+    {
+      "id": "oak_white",
+      "name": "Дъб избелен",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "planks",
+      "tile_m": 1.6,
+      "roughness": 0.6,
+      "params": {
+        "colors": [
+          "#e3d6c3",
+          "#dacbb5",
+          "#e9ddcc",
+          "#d4c4ad"
+        ],
+        "grain": "#b8a48a",
+        "plank_w": 0.2,
+        "plank_l": 1.6
+      }
+    },
+    {
+      "id": "porcelain_grey",
+      "name": "Гранитогрес сив 60×60",
+      "kinds": [
+        "floor",
+        "wet",
+        "outdoor"
+      ],
+      "pattern": "tiles",
+      "tile_m": 1.2,
+      "roughness": 0.35,
+      "params": {
+        "colors": [
+          "#c9c6c0",
+          "#c4c1bb",
+          "#cdcac4"
+        ],
+        "grout": "#9d9890",
+        "cols": 2,
+        "rows": 2,
+        "grout_w": 0.003,
+        "speckle": 0.15
+      }
+    },
+    {
+      "id": "porcelain_anthracite",
+      "name": "Гранитогрес антрацит 60×60",
+      "kinds": [
+        "floor",
+        "wet",
+        "outdoor"
+      ],
+      "pattern": "tiles",
+      "tile_m": 1.2,
+      "roughness": 0.4,
+      "params": {
+        "colors": [
+          "#4a4b4e",
+          "#46474a",
+          "#4e4f52"
+        ],
+        "grout": "#2f3033",
+        "cols": 2,
+        "rows": 2,
+        "grout_w": 0.003,
+        "speckle": 0.25
+      }
+    },
+    {
+      "id": "marble_white",
+      "name": "Мрамор бял 60×120",
+      "kinds": [
+        "floor",
+        "wet"
+      ],
+      "pattern": "marble_tiles",
+      "tile_m": 1.2,
+      "roughness": 0.15,
+      "params": {
+        "base": "#f1efea",
+        "vein": "#9a9a9c",
+        "grout": "#d8d5cf",
+        "cols": 2,
+        "rows": 1,
+        "grout_w": 0.002
+      }
+    },
+    {
+      "id": "concrete_polished",
+      "name": "Полиран бетон",
+      "kinds": [
+        "floor",
+        "wet",
+        "counter",
+        "outdoor"
+      ],
+      "pattern": "concrete",
+      "tile_m": 2.5,
+      "roughness": 0.35,
+      "params": {
+        "base": "#a7a49f",
+        "dark": "#8f8c87",
+        "light": "#bdbab4"
+      }
+    },
+    {
+      "id": "terracotta",
+      "name": "Теракота",
+      "kinds": [
+        "floor",
+        "outdoor"
+      ],
+      "pattern": "tiles",
+      "tile_m": 0.6,
+      "roughness": 0.75,
+      "params": {
+        "colors": [
+          "#b5643f",
+          "#a95b38",
+          "#c06d46",
+          "#9f5333"
+        ],
+        "grout": "#d7c6b4",
+        "cols": 2,
+        "rows": 2,
+        "grout_w": 0.008,
+        "speckle": 0.3
+      }
+    },
+    {
+      "id": "wall_tile_white",
+      "name": "Плочки бял гланц 30×60",
+      "kinds": [
+        "wet"
+      ],
+      "pattern": "tiles",
+      "tile_m": 0.6,
+      "roughness": 0.12,
+      "params": {
+        "colors": [
+          "#f4f4f1",
+          "#f1f1ee",
+          "#f6f6f3"
+        ],
+        "grout": "#cfcfca",
+        "cols": 1,
+        "rows": 2,
+        "grout_w": 0.003,
+        "speckle": 0.02
+      }
+    },
+    {
+      "id": "mosaic_blue",
+      "name": "Мозайка синя",
+      "kinds": [
+        "wet"
+      ],
+      "pattern": "tiles",
+      "tile_m": 0.3,
+      "roughness": 0.15,
+      "params": {
+        "colors": [
+          "#2f6f9a",
+          "#3a7fae",
+          "#27618a",
+          "#4a8dba",
+          "#1f5679"
+        ],
+        "grout": "#e7e7e2",
+        "cols": 6,
+        "rows": 6,
+        "grout_w": 0.003,
+        "speckle": 0.05
+      }
+    },
+    {
+      "id": "marble_carrara",
+      "name": "Мрамор Карара",
+      "kinds": [
+        "counter",
+        "wet"
+      ],
+      "pattern": "marble",
+      "tile_m": 1.5,
+      "roughness": 0.12,
+      "params": {
+        "base": "#f2f1ee",
+        "vein": "#8e9196"
+      }
+    },
+    {
+      "id": "marble_nero",
+      "name": "Мрамор Неро Маркина",
+      "kinds": [
+        "counter",
+        "wet"
+      ],
+      "pattern": "marble",
+      "tile_m": 1.5,
+      "roughness": 0.1,
+      "params": {
+        "base": "#1d1d1f",
+        "vein": "#d9d6cf"
+      }
+    },
+    {
+      "id": "granite_black",
+      "name": "Гранит черен",
+      "kinds": [
+        "counter"
+      ],
+      "pattern": "granite",
+      "tile_m": 0.8,
+      "roughness": 0.15,
+      "params": {
+        "base": "#202124",
+        "flecks": [
+          "#4a4b50",
+          "#6d6e73",
+          "#2c2d31",
+          "#8a8a8f"
+        ]
+      }
+    },
+    {
+      "id": "quartz_white",
+      "name": "Кварц бял",
+      "kinds": [
+        "counter"
+      ],
+      "pattern": "granite",
+      "tile_m": 0.8,
+      "roughness": 0.2,
+      "params": {
+        "base": "#eeede8",
+        "flecks": [
+          "#d9d7d0",
+          "#c9c7c0",
+          "#f7f7f3"
+        ]
+      }
+    },
+    {
+      "id": "oak_butcher",
+      "name": "Масивен дъб (butcher block)",
+      "kinds": [
+        "counter"
+      ],
+      "pattern": "planks",
+      "tile_m": 1.2,
+      "roughness": 0.5,
+      "params": {
+        "colors": [
+          "#c49460",
+          "#b6864f",
+          "#cf9f6a",
+          "#ad7d48"
+        ],
+        "grain": "#7a5128",
+        "plank_w": 0.04,
+        "plank_l": 1.2
+      }
+    },
+    {
+      "id": "deck_wood",
+      "name": "Дървен декинг",
+      "kinds": [
+        "outdoor"
+      ],
+      "pattern": "planks",
+      "tile_m": 2.4,
+      "roughness": 0.7,
+      "params": {
+        "colors": [
+          "#9a6a44",
+          "#8f603c",
+          "#a5744c",
+          "#875a37"
+        ],
+        "grain": "#5b3b22",
+        "plank_w": 0.14,
+        "plank_l": 2.4,
+        "gap": 0.006
+      }
+    },
+    {
+      "id": "stone_paving",
+      "name": "Каменни плочи",
+      "kinds": [
+        "outdoor",
+        "floor"
+      ],
+      "pattern": "tiles",
+      "tile_m": 1.2,
+      "roughness": 0.8,
+      "params": {
+        "colors": [
+          "#cfcac0",
+          "#c5bfb3",
+          "#d6d1c7",
+          "#bdb6a9"
+        ],
+        "grout": "#8f8a80",
+        "cols": 2,
+        "rows": 3,
+        "grout_w": 0.006,
+        "speckle": 0.35
+      }
+    },
+    {
+      "id": "gravel",
+      "name": "Чакъл",
+      "kinds": [
+        "outdoor"
+      ],
+      "pattern": "gravel",
+      "tile_m": 1.0,
+      "roughness": 0.95,
+      "params": {
+        "base": "#6f6d69",
+        "stones": [
+          "#9b9891",
+          "#5b5955",
+          "#b3afa7",
+          "#7d7a74",
+          "#3f3e3c"
+        ]
+      }
+    },
+    {
+      "id": "plaster_white",
+      "name": "Мазилка бяла",
+      "kinds": [
+        "wall"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.0,
+      "roughness": 0.9,
+      "params": {
+        "base": "#f3f0ea"
+      }
+    },
+    {
+      "id": "plaster_warm",
+      "name": "Мазилка топло бяла",
+      "kinds": [
+        "wall"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.0,
+      "roughness": 0.9,
+      "params": {
+        "base": "#efe7da"
+      }
+    },
+    {
+      "id": "lawn",
+      "name": "Трева (терен)",
+      "kinds": [
+        "ground"
+      ],
+      "pattern": "concrete",
+      "tile_m": 3.0,
+      "roughness": 1.0,
+      "params": {
+        "base": "#5a8a37",
+        "dark": "#3f6e28",
+        "light": "#7aa64a"
+      }
+    }
+  ]
+}

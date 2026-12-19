@@ -16,13 +16,15 @@ interface Props {
 }
 
 /** .glb модел, мащабиран да се побере в размера от каталога. Точката за реалистични модели (v0.4). */
-function GltfModel({ url, w, d, h }: { url: string; w: number; d: number; h: number }) {
+function GltfModel({ url, w, d, h, native }: { url: string; w: number; d: number; h: number; native: boolean }) {
   const { scene } = useGLTF(url);
   const obj = useMemo(() => {
     const clone = scene.clone(true);
-    const box = new THREE.Box3().setFromObject(clone);
-    const size = box.getSize(new THREE.Vector3());
-    clone.scale.set(w / size.x, h / size.y, d / size.z);
+    if (!native) {
+      // разтягане до размера от каталога (за модели без реален мащаб)
+      const size = new THREE.Box3().setFromObject(clone).getSize(new THREE.Vector3());
+      clone.scale.set(w / size.x, h / size.y, d / size.z);
+    }
     const b2 = new THREE.Box3().setFromObject(clone);
     const c = b2.getCenter(new THREE.Vector3());
     clone.position.set(-c.x, -b2.min.y, -c.z);
@@ -30,8 +32,22 @@ function GltfModel({ url, w, d, h }: { url: string; w: number; d: number; h: num
       if ((o as THREE.Mesh).isMesh) o.castShadow = o.receiveShadow = true;
     });
     return clone;
-  }, [scene, w, d, h]);
+  }, [scene, w, d, h, native]);
   return <primitive object={obj} />;
+}
+
+/** Стабилно число от id на предмета: един и същ камък/храст изглежда еднакво при всяко зареждане. */
+function seedOf(id: string) {
+  let h = 7;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 100003;
+  return h + 1;
+}
+
+/** Материалите по слотове: подразбиращите се от каталога, презаписани от плана. */
+function slotMaterials(cat: CatalogItem, item: Item) {
+  const out: Record<string, string> = {};
+  for (const s of cat.material_slots ?? []) out[s.slot] = item.materials?.[s.slot] ?? s.default;
+  return out;
 }
 
 function variantColors(cat: CatalogItem, variantId?: string) {
@@ -63,6 +79,8 @@ export function Items({ items, floorY, selectedId, onSelect }: Props) {
         const [sw, sd, sh] = item.size ?? cat.size;
         const [w, d, h] = [M(sw), M(sd), M(sh ?? cat.size[2])];
         const c = variantColors(cat, item.variant);
+        const mats = slotMaterials(cat, item);
+        const seed = seedOf(item.id);
         const baseY = item.base === 'ground' ? 0 : floorY;
         const Build = (cat.model.builder && builders[cat.model.builder]) || fallbackBuilder;
         const selected = item.id === selectedId;
@@ -81,10 +99,10 @@ export function Items({ items, floorY, selectedId, onSelect }: Props) {
           >
             {cat.model.type === 'gltf' && cat.model.url ? (
               <Suspense fallback={<Build w={w} d={d} h={h} c={c} />}>
-                <GltfModel url={cat.model.url} w={w} d={d} h={h} />
+                <GltfModel url={cat.model.url} w={w} d={d} h={h} native={cat.model.fit !== 'stretch'} />
               </Suspense>
             ) : (
-              <Build w={w} d={d} h={h} c={c} />
+              <Build w={w} d={d} h={h} c={c} mats={mats} seed={seed} />
             )}
             {selected && (
               <mesh position={[0, h / 2, 0]}>
