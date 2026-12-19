@@ -1,0 +1,170 @@
+{
+  "schema_version": "1.0",
+  "id": "sample-house-01",
+  "name": "Примерна едноетажна къща",
+  "units": "cm",
+  "source": {
+    "type": "manual",
+    "reader": "claude-chat",
+    "scale_reference": "11.30 m между оси 1 и 4; 11.25 m вертикално",
+    "read_at": "2026-12-19"
+  },
+  "levels": [
+    {
+      "id": "L0",
+      "name": "Партер",
+      "elevation": 12,
+      "ceiling_height": 270,
+      "walls": [
+        { "id": "w1", "start": [30, 0], "end": [450, 0], "thickness": 25, "type": "exterior",
+          "openings": [ { "id": "o1", "type": "window", "offset": 300, "width": 60, "height": 60, "sill": 150 } ] },
+        { "id": "w2", "start": [450, 0], "end": [450, 100], "thickness": 25, "type": "exterior", "openings": [] },
+        { "id": "w3", "start": [450, 100], "end": [1130, 100], "thickness": 25, "type": "exterior",
+          "openings": [
+            { "id": "o2", "type": "entrance", "offset": 55, "width": 100, "height": 215 },
+            { "id": "o3", "type": "window", "offset": 340, "width": 60, "height": 60, "sill": 150 },
+            { "id": "o4", "type": "window", "offset": 530, "width": 70, "height": 60, "sill": 150 }
+          ] },
+        { "id": "w4", "start": [1130, 100], "end": [1130, 870], "thickness": 25, "type": "exterior",
+          "openings": [ { "id": "o5", "type": "window", "offset": 600, "width": 120, "height": 130, "sill": 90 } ] },
+        { "id": "w5", "start": [1130, 870], "end": [450, 870], "thickness": 25, "type": "exterior",
+          "openings": [
+            { "id": "o6", "type": "window", "offset": 50, "width": 100, "height": 130, "sill": 90 },
+            { "id": "o7", "type": "balcony_door", "offset": 190, "width": 90, "height": 220 },
+            { "id": "o8", "type": "balcony_door", "offset": 390, "width": 90, "height": 220 },
+            { "id": "o9", "type": "window", "offset": 520, "width": 120, "height": 130, "sill": 90 }
+          ] },
+        { "id": "w6", "start": [450, 870], "end": [450, 930], "thickness": 25, "type": "exterior", "openings": [] },
+        { "id": "w7", "start": [450, 930], "end": [0, 930], "thickness": 25, "type": "exterior",
+          "openings": [ { "id": "o10", "type": "sliding_door", "offset": 60, "width": 320, "height": 230 } ] },
+        { "id": "w8", "start": [0, 930], "end": [0, 310], "thickness": 25, "type": "exterior",
+          "openings": [
+            { "id": "o11", "type": "window", "offset": 70, "width": 180, "height": 130, "sill": 90 },
+            { "id": "o12", "type": "window", "offset": 360, "width": 180, "height": 130, "sill": 90 }
+          ] },
+        { "id": "w9", "start": [0, 310], "end": [30, 240], "thickness": 25, "type": "exterior", "openings": [], "estimated": true },
+        { "id": "w10", "start": [30, 240], "end": [30, 0], "thickness": 25, "type": "exterior",
+          "openings": [ { "id": "o13", "type": "window", "offset": 90, "width": 90, "height": 100, "sill": 110 } ] },
+        { "id": "i1", "start": [285, 0], "end": [285, 200], "thickness": 12, "type": "interior", "openings": [] },
+        { "id": "i2", "start": [285, 200], "end": [450, 200], "thickness": 12, "type": "interior", "openings": [] },
+        { "id": "i3", "start": [450, 100], "end": [450, 200], "thickness": 12, "type": "interior",
+          "openings": [ { "id": "o14", "type": "door", "offset": 15, "width": 75, "height": 205 } ] },
+        { "id": "i4", "start": [450, 395], "end": [450, 870], "thickness": 12, "type": "interior", "openings": [] },
+        { "id": "i5", "start": [450, 395], "end": [910, 395], "thickness": 12, "type": "interior",
+          "openings": [
+            { "id": "o15", "type": "door", "offset": 235, "width": 80, "height": 205 },
+            { "id": "o16", "type": "door", "offset": 360, "width": 80, "height": 205 }
+          ] },
+        { "id": "i6", "start": [790, 395], "end": [790, 870], "thickness": 12, "type": "interior", "openings": [] },
+        { "id": "i7", "start": [910, 395], "end": [910, 300], "thickness": 12, "type": "interior", "openings": [] },
+        { "id": "i8", "start": [910, 300], "end": [1130, 300], "thickness": 12, "type": "interior", "openings": [] },
+        { "id": "i9", "start": [910, 100], "end": [910, 300], "thickness": 12, "type": "interior",
+          "openings": [ { "id": "o17", "type": "door", "offset": 135, "width": 60, "height": 205, "estimated": true } ] },
+        { "id": "i10", "start": [730, 100], "end": [730, 230], "thickness": 12, "type": "interior", "openings": [] },
+        { "id": "i11", "start": [730, 230], "end": [910, 230], "thickness": 12, "type": "interior",
+          "openings": [ { "id": "o18", "type": "door", "offset": 25, "width": 70, "height": 205 } ] }
+      ],
+      "rooms": [
+        { "id": "r-kitchen", "name": "Кухня", "type": "kitchen", "area_plan_m2": 5.0, "floor_material": "tile", "label_at": [150, 125],
+          "polygon": [[30, 0], [285, 0], [285, 200], [30, 200]] },
+        { "id": "r-storage", "name": "Склад", "type": "storage", "area_plan_m2": 3.0, "floor_material": "tile", "label_at": [367, 110],
+          "polygon": [[285, 0], [450, 0], [450, 200], [285, 200]] },
+        { "id": "r-living", "name": "Дневна", "type": "living", "area_plan_m2": 25.4, "floor_material": "wood", "label_at": [270, 510],
+          "polygon": [[30, 200], [450, 200], [450, 930], [0, 930], [0, 310], [30, 240]] },
+        { "id": "r-hall", "name": "Коридор", "type": "hall", "area_plan_m2": null, "floor_material": "tile", "label_at": [570, 310],
+          "polygon": [[450, 100], [730, 100], [730, 230], [910, 230], [910, 395], [450, 395]] },
+        { "id": "r-wc", "name": "WC", "type": "wc", "area_plan_m2": null, "floor_material": "tile", "label_at": [820, 170],
+          "polygon": [[730, 100], [910, 100], [910, 230], [730, 230]] },
+        { "id": "r-bath", "name": "Баня", "type": "bathroom", "area_plan_m2": 4.2, "floor_material": "tile", "label_at": [1020, 230],
+          "polygon": [[910, 100], [1130, 100], [1130, 300], [910, 300]] },
+        { "id": "r-bed1", "name": "Спалня 1", "type": "bedroom", "area_plan_m2": 13.1, "floor_material": "wood", "label_at": [590, 540],
+          "polygon": [[450, 395], [790, 395], [790, 870], [450, 870]] },
+        { "id": "r-bed2", "name": "Спалня 2", "type": "bedroom", "area_plan_m2": 13.2, "floor_material": "wood", "label_at": [940, 770],
+          "polygon": [[790, 395], [910, 395], [910, 300], [1130, 300], [1130, 870], [790, 870]] }
+      ],
+      "items": [
+        { "id": "k1", "catalog_id": "kitchen_counter", "variant": "white", "position": [126, 42], "rotation": 0, "size": [168, 60, 90], "room": "r-kitchen" },
+        { "id": "k2", "catalog_id": "kitchen_counter", "variant": "white", "position": [72, 131], "rotation": 90, "size": [118, 60, 90], "room": "r-kitchen" },
+        { "id": "k3", "catalog_id": "upper_cabinet", "variant": "white", "position": [126, 30], "rotation": 0, "elevation": 145, "size": [168, 35, 70], "room": "r-kitchen" },
+        { "id": "k4", "catalog_id": "cooktop", "position": [155, 41], "rotation": 0, "elevation": 90, "room": "r-kitchen" },
+        { "id": "k5", "catalog_id": "fridge", "variant": "steel", "position": [244, 46], "rotation": 0, "room": "r-kitchen" },
+        { "id": "s1", "catalog_id": "shelf", "position": [367, 31], "rotation": 0, "size": [141, 38, 200], "room": "r-storage" },
+
+        { "id": "d1", "catalog_id": "dining_table_round", "variant": "walnut", "position": [160, 390], "room": "r-living" },
+        { "id": "d2", "catalog_id": "chair", "variant": "fabric_brown", "position": [241, 415], "rotation": 253, "room": "r-living" },
+        { "id": "d3", "catalog_id": "chair", "variant": "fabric_brown", "position": [161, 475], "rotation": 181, "room": "r-living" },
+        { "id": "d4", "catalog_id": "chair", "variant": "fabric_brown", "position": [80, 417], "rotation": 109, "room": "r-living" },
+        { "id": "d5", "catalog_id": "chair", "variant": "fabric_brown", "position": [109, 322], "rotation": 37, "room": "r-living" },
+        { "id": "d6", "catalog_id": "chair", "variant": "fabric_brown", "position": [209, 321], "rotation": 325, "room": "r-living" },
+
+        { "id": "l1", "catalog_id": "rug", "variant": "sand", "position": [225, 670], "size": [230, 260, 1], "room": "r-living" },
+        { "id": "l2", "catalog_id": "sofa", "variant": "blue_grey", "position": [61, 675], "rotation": 90, "size": [230, 90, 85], "room": "r-living" },
+        { "id": "l3", "catalog_id": "coffee_table", "position": [205, 670], "room": "r-living" },
+        { "id": "l4", "catalog_id": "sofa", "variant": "blue_grey", "position": [190, 868], "rotation": 180, "size": [160, 90, 85], "room": "r-living" },
+        { "id": "l5", "catalog_id": "tv_unit", "variant": "walnut", "position": [422, 675], "rotation": 270, "room": "r-living" },
+        { "id": "l6", "catalog_id": "tv", "position": [428, 675], "rotation": 270, "elevation": 55, "room": "r-living" },
+        { "id": "l7", "catalog_id": "plant_pot", "variant": "terracotta", "position": [55, 290], "room": "r-living" },
+        { "id": "l8", "catalog_id": "plant_pot", "variant": "terracotta", "position": [410, 890], "room": "r-living" },
+
+        { "id": "b1", "catalog_id": "wardrobe", "variant": "white", "position": [566, 433], "rotation": 0, "size": [208, 60, 220], "room": "r-bed1" },
+        { "id": "b2", "catalog_id": "wardrobe", "variant": "white", "position": [754, 650], "rotation": 270, "size": [260, 58, 220], "room": "r-bed1" },
+        { "id": "b3", "catalog_id": "bed_single", "position": [561, 690], "rotation": 90, "room": "r-bed1" },
+        { "id": "b4", "catalog_id": "desk", "position": [585, 825], "rotation": 180, "room": "r-bed1" },
+        { "id": "b5", "catalog_id": "chair", "variant": "fabric_grey", "position": [585, 760], "rotation": 0, "room": "r-bed1" },
+
+        { "id": "m1", "catalog_id": "wardrobe", "variant": "white", "position": [1019, 336], "rotation": 0, "size": [198, 60, 220], "room": "r-bed2" },
+        { "id": "m2", "catalog_id": "wardrobe", "variant": "white", "position": [826, 650], "rotation": 90, "size": [260, 58, 220], "room": "r-bed2" },
+        { "id": "m3", "catalog_id": "bed_double", "variant": "oak", "position": [1015, 570], "rotation": 270, "room": "r-bed2" },
+        { "id": "m4", "catalog_id": "nightstand", "position": [1093, 445], "rotation": 270, "room": "r-bed2" },
+        { "id": "m5", "catalog_id": "nightstand", "position": [1093, 695], "rotation": 270, "room": "r-bed2" },
+
+        { "id": "t1", "catalog_id": "toilet", "position": [871, 140], "rotation": 0, "room": "r-wc" },
+        { "id": "t2", "catalog_id": "sink_pedestal", "position": [768, 133], "rotation": 0, "room": "r-wc" },
+        { "id": "t3", "catalog_id": "shower", "position": [1078, 154], "rotation": 0, "room": "r-bath" },
+        { "id": "t4", "catalog_id": "toilet", "position": [1001, 140], "rotation": 0, "room": "r-bath" },
+        { "id": "t5", "catalog_id": "washer", "position": [1010, 266], "rotation": 180, "room": "r-bath" },
+        { "id": "t6", "catalog_id": "vanity", "variant": "white", "position": [1084, 266], "rotation": 180, "room": "r-bath" },
+
+        { "id": "h1", "catalog_id": "wardrobe", "variant": "white", "position": [669, 137], "rotation": 0, "size": [98, 47, 220], "room": "r-hall" }
+      ]
+    }
+  ],
+  "site": {
+    "ground": "lawn",
+    "surfaces": [
+      { "id": "sf1", "type": "terrace", "name": "Веранда", "height": 12, "material": "tile", "label_at": [220, 1190],
+        "polygon": [[-160, -160], [690, -160], [690, 1100], [600, 1100], [600, 1280], [-160, 1280]] },
+      { "id": "sf2", "type": "terrace", "name": "Паркомясто", "height": 12, "material": "tile", "label_at": [1325, 730],
+        "polygon": [[690, 0], [1120, 0], [1120, -340], [1540, -340], [1540, 1100], [690, 1100]] }
+    ],
+    "items": [
+      { "id": "v1", "catalog_id": "dining_table_round", "variant": "white", "position": [100, 1090], "size": [90, 90, 76] },
+      { "id": "v2", "catalog_id": "chair", "variant": "outdoor", "position": [162, 1132], "rotation": 236 },
+      { "id": "v3", "catalog_id": "chair", "variant": "outdoor", "position": [58, 1152], "rotation": 146 },
+      { "id": "v4", "catalog_id": "chair", "variant": "outdoor", "position": [38, 1048], "rotation": 56 },
+      { "id": "v5", "catalog_id": "chair", "variant": "outdoor", "position": [142, 1028], "rotation": 326 },
+      { "id": "v6", "catalog_id": "plant_pot", "variant": "white", "position": [560, 1010] },
+      { "id": "v7", "catalog_id": "plant_pot", "variant": "white", "position": [-120, 940] },
+      { "id": "v8", "catalog_id": "plant_pot", "variant": "white", "position": [-120, -120] },
+      { "id": "c1", "catalog_id": "car", "variant": "silver", "position": [1325, 400], "rotation": 0 },
+      { "id": "g1", "catalog_id": "tree", "base": "ground", "position": [-450, -350], "scale": 1.1 },
+      { "id": "g2", "catalog_id": "tree", "base": "ground", "position": [1900, 300], "scale": 1.3 },
+      { "id": "g3", "catalog_id": "tree", "base": "ground", "position": [-480, 1400] },
+      { "id": "g4", "catalog_id": "tree", "base": "ground", "position": [1850, 1500], "scale": 1.2 },
+      { "id": "g5", "catalog_id": "tree", "variant": "autumn", "base": "ground", "position": [900, -600], "scale": 0.9 },
+      { "id": "g6", "catalog_id": "tree", "base": "ground", "position": [850, 1650] },
+      { "id": "g7", "catalog_id": "hose_reel", "base": "ground", "position": [1575, 805], "rotation": 90 },
+      { "id": "g8", "catalog_id": "garden_hose", "base": "ground", "position": [1600, 1000],
+        "path": [[1580, 820], [1630, 850], [1710, 960], [1640, 1080], [1590, 1190], [1680, 1290], [1820, 1260]] }
+    ]
+  },
+  "uncertainties": [
+    "Мащабът е взет от котите 11.30 m (оси 1–4) и 11.25 m; очаквана грешка около ±10–15 cm.",
+    "Дебелината на стените не е дадена: приети са 25 cm за външните и 12 cm за вътрешните.",
+    "Скосеният ъгъл в дневната и точните позиции на вратите са приблизителни.",
+    "WC и коридорът нямат площ на плана; площта се изчислява от модела.",
+    "Вратата на банята и посоката на отваряне са предположение.",
+    "Височината на тавана (270 cm) е по подразбиране, не е от чертежа.",
+    "Верандата и паркомястото са опростени до многоъгълници."
+  ]
+}
