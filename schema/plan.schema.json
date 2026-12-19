@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://stroygen.local/schema/plan.schema.json",
+  "title": "StroyGen plan",
+  "description": "Единният формат на StroyGen за жилище: стени, отвори, стаи, обзавеждане и двор. Всички дължини са в сантиметри. Координати: x надясно, y надолу по чертежа.",
+  "type": "object",
+  "required": ["schema_version", "id", "name", "units", "levels"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$" },
+    "name": { "type": "string", "minLength": 1 },
+    "units": { "const": "cm" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "type": { "enum": ["manual", "ai", "cad", "drawn"] },
+        "reader": { "type": "string", "description": "Кой е разчел плана: claude-chat, claude-api, gpt, gemini, user..." },
+        "image": { "type": "string", "description": "Име на файла с оригиналния чертеж в папката на плана" },
+        "scale_reference": { "type": "string" },
+        "read_at": { "type": "string", "format": "date" }
+      }
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/level" }
+    },
+    "site": { "$ref": "#/$defs/site" },
+    "uncertainties": { "type": "array", "items": { "type": "string" } }
+  },
+  "$defs": {
+    "point": {
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "polygon": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/point" },
+      "minItems": 3
+    },
+    "opening": {
+      "type": "object",
+      "required": ["id", "type", "offset", "width", "height"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "enum": ["door", "entrance", "window", "balcony_door", "sliding_door", "opening"] },
+        "offset": { "type": "number", "minimum": 0, "description": "От началото на стената до началото на отвора" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "sill": { "type": "number", "minimum": 0, "default": 0 },
+        "estimated": { "type": "boolean", "default": false }
+      }
+    },
+    "wall": {
+      "type": "object",
+      "required": ["id", "start", "end", "thickness", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "start": { "$ref": "#/$defs/point" },
+        "end": { "$ref": "#/$defs/point" },
+        "thickness": { "type": "number", "exclusiveMinimum": 0 },
+        "type": { "enum": ["exterior", "interior"] },
+        "height": { "type": "number", "exclusiveMinimum": 0, "description": "Ако липсва, се взима ceiling_height на етажа" },
+        "material": { "type": "string" },
+        "openings": { "type": "array", "items": { "$ref": "#/$defs/opening" }, "default": [] },
+        "estimated": { "type": "boolean", "default": false }
+      }
+    },
+    "room": {
+      "type": "object",
+      "required": ["id", "name", "type", "polygon"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "enum": ["living", "kitchen", "dining", "bedroom", "bathroom", "wc", "hall", "storage", "office", "laundry", "garage", "other"] },
+        "polygon": { "$ref": "#/$defs/polygon" },
+        "area_plan_m2": { "type": ["number", "null"], "description": "Площта, написана на чертежа; null ако няма" },
+        "floor_material": { "type": "string", "default": "wood" },
+        "label_at": { "$ref": "#/$defs/point" }
+      }
+    },
+    "item": {
+      "type": "object",
+      "required": ["id", "catalog_id", "position"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "catalog_id": { "type": "string", "description": "id от catalog/catalog.json" },
+        "variant": { "type": "string" },
+        "position": { "$ref": "#/$defs/point", "description": "Центърът на предмета" },
+        "rotation": { "type": "number", "default": 0, "description": "Градуси. 0: лицето гледа към +y (надолу по плана); 90: към +x; 180: към -y; 270: към -x" },
+        "elevation": { "type": "number", "default": 0, "description": "Височина над пода (или земята при base=ground)" },
+        "size": {
+          "type": "array",
+          "items": { "type": "number", "exclusiveMinimum": 0 },
+          "minItems": 2,
+          "maxItems": 3,
+          "description": "[ширина, дълбочина, височина]; ако липсва, се взима от каталога"
+        },
+        "base": { "enum": ["floor", "ground"], "default": "floor" },
+        "path": { "type": "array", "items": { "$ref": "#/$defs/point" }, "description": "За линейни предмети (маркуч, ограда, пътека)" },
+        "scale": { "type": "number", "exclusiveMinimum": 0, "default": 1 },
+        "room": { "type": "string" }
+      }
+    },
+    "level": {
+      "type": "object",
+      "required": ["id", "name", "ceiling_height", "walls", "rooms"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "elevation": { "type": "number", "default": 0, "description": "Котата на готовия под спрямо терена" },
+        "ceiling_height": { "type": "number", "exclusiveMinimum": 0 },
+        "walls": { "type": "array", "items": { "$ref": "#/$defs/wall" } },
+        "rooms": { "type": "array", "items": { "$ref": "#/$defs/room" } },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/item" }, "default": [] }
+      }
+    },
+    "surface": {
+      "type": "object",
+      "required": ["id", "type", "polygon"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "enum": ["terrace", "path", "driveway", "lawn", "pool", "flowerbed"] },
+        "name": { "type": "string" },
+        "polygon": { "$ref": "#/$defs/polygon" },
+        "height": { "type": "number", "default": 0 },
+        "material": { "type": "string" },
+        "label_at": { "$ref": "#/$defs/point" }
+      }
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ground": { "enum": ["lawn", "gravel", "soil", "none"], "default": "lawn" },
+        "surfaces": { "type": "array", "items": { "$ref": "#/$defs/surface" }, "default": [] },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/item" }, "default": [] }
+      }
+    }
+  }
+}

@@ -1,0 +1,2 @@
+# Нужни само при AI_PROVIDER=claude (автоматично разчитане)
+anthropic>=0.40
