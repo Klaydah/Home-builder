@@ -5,6 +5,8 @@ import type { DoorFinish, Level, Opening, Wall } from '../types/plan';
 import { M, pointInPolygon } from '../lib/geometry';
 import { useActive } from '../state/live';
 import { frameMaterial, glassMaterial } from './materials';
+import { roundedBox } from '../lib/rounded';
+import { veneerMaterial } from '../materials/library';
 import { Hinge, Slide } from './Motion';
 
 export const DOOR_FINISHES: Record<DoorFinish, { name: string; color: string }> = {
@@ -19,7 +21,9 @@ const finishMat = Object.fromEntries(
     k,
     k === 'glass'
       ? new THREE.MeshPhysicalMaterial({ color: v.color, roughness: 0.55, transmission: 0.6, transparent: true, opacity: 0.8 })
-      : new THREE.MeshStandardMaterial({ color: v.color, roughness: 0.5 }),
+      : k === 'oak' || k === 'walnut'
+        ? veneerMaterial(v.color, 0.8, 2, 'y')
+        : new THREE.MeshPhysicalMaterial({ color: v.color, roughness: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.3 }),
   ]),
 ) as unknown as Record<DoorFinish, THREE.Material>;
 const steel = new THREE.MeshStandardMaterial({ color: '#b9bcc2', roughness: 0.25, metalness: 0.9 });
@@ -28,9 +32,7 @@ const trim = new THREE.MeshStandardMaterial({ color: '#e4dfd4', roughness: 0.6 }
 function B({ p, s, m }: { p: [number, number, number]; s: [number, number, number]; m: THREE.Material }) {
   if (s.some((x) => x <= 0.001)) return null;
   return (
-    <mesh position={p} material={m} castShadow={m !== glassMaterial} receiveShadow>
-      <boxGeometry args={s} />
-    </mesh>
+    <mesh position={p} material={m} castShadow={m !== glassMaterial} receiveShadow geometry={roundedBox(s[0], s[1], s[2], 0.003)} />
   );
 }
 

@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { Level } from '../types/plan';
-import { M } from '../lib/geometry';
-import { wallMaterials } from './materials';
+import { M, pointInPolygon } from '../lib/geometry';
+import { skirtingMaterial, wallMaterials } from './materials';
 
 interface Piece {
   key: string;
@@ -45,16 +45,32 @@ export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | 
         });
       };
 
+      // перваз само откъм стаите
+      const n = [-dz / L, dx / L];
+      const skirt = (s: number, e: number) => {
+        if (e - s < 0.05) return;
+        const mid = (s + e) / 2;
+        for (const k of [1, -1]) {
+          const px = ax + (dx / L) * mid + n[0] * k * (t / 2 + 0.08), pz = az + (dz / L) * mid + n[1] * k * (t / 2 + 0.08);
+          if (!level.rooms.some((r) => pointInPolygon([px * 100, pz * 100], r.polygon))) continue;
+          const off = k * (t / 2 + 0.006);
+          out.push({ key: `${w.id}-sk-${k}-${s.toFixed(2)}`, position: [ax + (dx / L) * mid + n[0] * off, base + 0.04, az + (dz / L) * mid + n[1] * off], size: [e - s, 0.08, 0.014], rotY: -ang, material: skirtingMaterial, shadow: false });
+        }
+      };
+
       let cur = 0;
       const ops = [...(w.openings ?? [])].sort((p, q) => p.offset - q.offset);
       for (const o of ops) {
         const s = M(o.offset), e = M(o.offset + o.width), sill = M(o.sill ?? 0), top = sill + M(o.height);
         add(cur, s, 0, H, mat);
+        skirt(cur, s);
+        if (sill > 0.1) skirt(s, e);
         add(s, e, 0, Math.min(sill, H), mat);
         add(s, e, Math.min(top, H), H, mat);
         cur = e;
       }
       add(cur, L, 0, H, mat);
+      skirt(cur, L);
 
       // колони в краищата, за да няма дупки в ъглите
       for (const [px, pz] of [[ax, az], [bx, bz]]) {

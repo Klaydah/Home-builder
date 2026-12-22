@@ -74,6 +74,22 @@ function planks(p: PatternParams, tileM: number): Writer {
   };
 }
 
+/** Фурнир за мебели: един лист, без фуги; пори и дълги вълни по дължината (u). */
+function veneer(p: PatternParams): Writer {
+  const base = hex(p.base as string), grain = hex(p.grain as string);
+  const wide = makeFbm(211, 2, 3), warp = makeFbm(223, 3, 3), pore = makeNoise(227, 256), tone = makeFbm(229, 2, 2);
+  return (u, v, o) => {
+    const k = v * 5 + warp(u, v) * 1.1;
+    const ring = Math.pow(0.5 + 0.5 * Math.sin(k * Math.PI * 2 + wide(u, v) * 7), 2.2);
+    const line = pore(u * 10, v * 256), fine = pore(u * 26, v * 128 + 9);
+    const pores = clamp01((line - 0.72) * 3.4);
+    const c = mix(mix(base, grain, 0.08 + ring * 0.2 + (fine - 0.5) * 0.12), grain, pores * 0.45);
+    const t = 0.93 + tone(u, v) * 0.14;
+    o.rgb = c.map((x) => x * t);
+    o.h = 0.7 - pores * 0.5 - ring * 0.05;
+  };
+}
+
 function tileGrid(p: PatternParams, tileM: number, inner: (u: number, v: number, tileIdx: number) => { rgb: number[]; h: number }): Writer {
   const cols = p.cols as number, rows = p.rows as number;
   const gw = (p.grout_w as number) / tileM;
@@ -193,7 +209,7 @@ function plaster(p: PatternParams): Writer {
 }
 
 const PATTERNS: Record<string, (p: PatternParams, tileM: number) => Writer> = {
-  planks, tiles, marble, marble_tiles: marbleTiles, concrete, granite, gravel, plaster,
+  veneer, planks, tiles, marble, marble_tiles: marbleTiles, concrete, granite, gravel, plaster,
 };
 
 /** Връща canvas-и за цвят и normal map. normalStrength: колко „дълбок“ е релефът. */

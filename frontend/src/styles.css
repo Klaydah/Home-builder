@@ -150,3 +150,13 @@ legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
   .prompt { flex-wrap: wrap; justify-content: center; padding: 8px; }
   .swap { padding: 8px; }
 }
+
+/* v0.5: фото */
+.photo { position: absolute; inset: 0; z-index: 40; background: #0b0d14; }
+.photo canvas { width: 100%; height: 100%; display: block; }
+.photobar { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; background: rgba(10, 13, 24, .82); color: #fff; padding: 12px; border-radius: 12px; }
+.photobar span { flex: 1; min-width: 180px; }
+.photobar label { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.photobar input { width: 130px; }
+.progress { position: absolute; left: 12px; right: 12px; top: 4px; height: 3px; background: rgba(255, 255, 255, .2); border-radius: 2px; overflow: hidden; }
+.progress b { display: block; height: 100%; background: #5b8bff; }

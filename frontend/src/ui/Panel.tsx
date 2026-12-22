@@ -230,7 +230,7 @@ export function Panel(p: Props) {
       <div>
         <h3>Снимка и Unreal</h3>
         <div className="btns">
-          <button onClick={p.onPhoto} disabled={p.view === 'plan'}>Снимка PNG</button>
+          <button onClick={p.onPhoto} disabled={p.view === 'plan'}>Фото</button>
           <button onClick={p.onExport} disabled={!!p.busy || p.view === 'plan' || p.view === 'cut'}>{p.busy ?? 'Изнеси .glb'}</button>
         </div>
         <p className="note">{p.view === 'plan' || p.view === 'cut' ? 'Износът иска цели стени: мини на „Отвън“ или „Разходка“.' : 'Файлът .glb се отваря в Unreal, Blender и Twinmotion (папка unreal/).'}</p>

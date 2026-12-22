@@ -13,7 +13,7 @@ export const verb = (cat: CatalogItem | undefined, on: boolean) => (cat?.action 
 const coarse = matchMedia('(pointer: coarse)').matches;
 
 /** Прицел, подсказка какво гледаш, джойстик за телефон. */
-export function WalkHud({ plan, fly, busy, onAct, onSwap, onFly, onSpawn }: { plan: Plan; fly: boolean; busy: boolean; onAct: () => void; onSwap: () => void; onFly: () => void; onSpawn: (room: string) => void }) {
+export function WalkHud({ plan, fly, busy, onPhoto, onAct, onSwap, onFly, onSpawn }: { plan: Plan; fly: boolean; busy: boolean; onPhoto: () => void; onAct: () => void; onSwap: () => void; onFly: () => void; onSpawn: (room: string) => void }) {
   const t = useTarget(), locked = useLocked(), roomId = useCurrentRoom();
   const on = useActive(t?.id ?? '');
   const item = t?.kind === 'item' ? findItem(plan, t.id) : undefined, cat = item && getCatalogItem(item.catalog_id);
@@ -30,6 +30,7 @@ export function WalkHud({ plan, fly, busy, onAct, onSwap, onFly, onSpawn }: { pl
           <option value="">{isApartment(plan) ? 'Избери стая' : 'Навън'}</option>
           {plan.levels[0].rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
+        <button className="primary" onClick={onPhoto}>Фото</button>
         <button aria-pressed={fly} onClick={onFly}>{fly ? 'Кацни' : 'Лети'}</button>
         {!coarse && <button onClick={lock} aria-pressed={locked}>{locked ? 'Esc за мишката' : 'Игрови режим'}</button>}
       </div>

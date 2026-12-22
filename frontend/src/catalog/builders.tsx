@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react';
 import * as THREE from 'three';
+import { roundedBox } from '../lib/rounded';
 import { glassMaterial } from '../scene/materials';
-import { getMaterial, getMaterialDef } from '../materials/library';
+import { getMaterial, getMaterialDef, isWood, veneerMaterial } from '../materials/library';
 import { extraBuilders } from './builders-extra';
 import { openableBuilders } from './openables';
 
@@ -38,10 +39,10 @@ const DARK = '#2a2d33';
 function Box({ x = 0, y = 0, z = 0, w, h, d, color, material, rough = 0.8 }: {
   x?: number; y?: number; z?: number; w: number; h: number; d: number; color?: string; material?: THREE.Material; rough?: number;
 }) {
+  const mat = material ?? (isWood(color) ? veneerMaterial(color!, w, Math.max(h, d), h > w ? 'y' : 'x') : undefined);
   return (
-    <mesh position={[x, y + h / 2, z]} castShadow receiveShadow material={material}>
-      <boxGeometry args={[w, h, d]} />
-      {!material && <meshStandardMaterial color={color} roughness={rough} />}
+    <mesh position={[x, y + h / 2, z]} castShadow receiveShadow material={mat} geometry={roundedBox(w, h, d, Math.min(w, h, d) > 0.09 && !mat ? 0.025 : 0.004)}>
+      {!mat && <meshStandardMaterial color={color} roughness={rough} />}
     </mesh>
   );
 }

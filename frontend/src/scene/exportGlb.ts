@@ -13,6 +13,8 @@ export const registerScene = (h: typeof handle) => {
   return () => void (handle = null);
 };
 
+export const getHandle = () => handle;
+
 function toFloat(attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
   // олекотените модели са с квантувани върхове; Unreal чете сигурно само float
   const out = new Float32Array(attr.count * attr.itemSize);
@@ -34,7 +36,7 @@ function once(src: THREE.BufferGeometry) {
   return g;
 }
 
-function copy(o: THREE.Object3D): THREE.Object3D | null {
+function copy(o: THREE.Object3D, pose = false): THREE.Object3D | null {
   if (o.userData.noExport || !o.visible) return null;
   const mesh = o as THREE.InstancedMesh;
   let out: THREE.Object3D;
@@ -67,33 +69,35 @@ function copy(o: THREE.Object3D): THREE.Object3D | null {
   out.quaternion.copy(o.quaternion);
   out.scale.copy(o.scale);
   const { motion, axis, angle, by } = o.userData;
-  if (motion) {
+  if (motion && !pose) {
     out.userData = { motion, axis, angle, by };
     out.quaternion.identity(); // вратите се изнасят затворени
   }
   for (const ch of o.children) {
-    const x = copy(ch);
+    const x = copy(ch, pose);
     if (x) out.add(x);
   }
   return (out as THREE.Mesh).isMesh || out.children.length ? out : null;
 }
 
-export async function exportHome(): Promise<Blob> {
+/** Копие на дома без квартала, тревата и холограмите. pose: вратите остават както са в момента. */
+export function copyScene({ pose }: { pose: boolean }): THREE.Group {
   if (!handle) throw new Error('Отвори 3D изглед и опитай пак');
   shared.clear();
   const root = new THREE.Group();
   root.name = 'StroyGen';
   for (const c of handle.scene.children) {
-    const x = copy(c);
+    const x = copy(c, pose);
     if (x) root.add(x);
   }
-  const data = (await new GLTFExporter().parseAsync(root, { binary: true, maxTextureSize: 2048 })) as ArrayBuffer;
   shared.clear();
-  return new Blob([data], { type: 'model/gltf-binary' });
+  return root;
 }
 
-export function takePhoto(): Promise<Blob | null> {
-  return new Promise((res) => (handle ? handle.gl.domElement.toBlob(res, 'image/png') : res(null)));
+export async function exportHome(): Promise<Blob> {
+  const root = copyScene({ pose: false });
+  const data = (await new GLTFExporter().parseAsync(root, { binary: true, maxTextureSize: 2048 })) as ArrayBuffer;
+  return new Blob([data], { type: 'model/gltf-binary' });
 }
 
 export function download(blob: Blob, name: string) {

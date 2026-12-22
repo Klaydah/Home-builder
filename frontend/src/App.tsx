@@ -5,10 +5,11 @@ import * as edit from './lib/edit';
 import { suggestForRoom } from './lib/furnish';
 import { M, centroid } from './lib/geometry';
 import { Viewer, type Layers, type Quality, type Selection, type ViewName } from './scene/Viewer';
-import { download, exportHome, takePhoto } from './scene/exportGlb';
+import { download, exportHome } from './scene/exportGlb';
 import { getTarget, resetActive, toggleActive, useCurrentRoom } from './state/live';
 import { Panel } from './ui/Panel';
 import { Plan2D } from './ui/Plan2D';
+import { PhotoMode } from './ui/PhotoMode';
 import { NewProject } from './ui/NewProject';
 import { SwapBar, WalkHud } from './ui/Hud';
 
@@ -35,6 +36,7 @@ export default function App() {
   const [selection, setSelection] = useState<Selection>(null);
   const [spawn, setSpawn] = useState<{ x: number; z: number } | null>(null);
   const [creating, setCreating] = useState(false);
+  const [photo, setPhoto] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState('');
   const history = useRef<{ undo: Plan[]; redo: Plan[] }>({ undo: [], redo: [] });
@@ -98,7 +100,7 @@ export default function App() {
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   keys.current = (e) => {
     const el = document.activeElement as HTMLInputElement | null;
-    if (creating || (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox')) return;
+    if (creating || photo || (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox')) return;
     // e.code: работи еднакво на българска и английска подредба
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); return e.shiftKey ? step('redo', 'undo') : step('undo', 'redo'); }
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY') { e.preventDefault(); return step('redo', 'undo'); }
@@ -139,9 +141,10 @@ export default function App() {
           {!plan ? <p className="empty">Няма планове. Създай нов проект от панела.</p> : view === 'plan' ? (
             <Plan2D plan={plan} selection={selection} onSelect={setSelection} onMove={(id, p) => commit(edit.moveItem(plan, id, p))} />
           ) : (
-            <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} />
+            <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo} />
           )}
-          {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} />}
+          {photo && plan && <PhotoMode plan={plan} indoor={ego && !!room} onClose={() => setPhoto(false)} />}
+          {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection} onPhoto={() => { setSelection(null); setPhoto(true); }} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} />}
           {!ego && !selection && <div className="hint">{view === 'plan' ? 'Влачи мебел, за да я преместиш · Колелце: мащаб' : 'Влачи: въртене · Докосни врата, мебел или холограма'}</div>}
           {plan && (
             <SwapBar
@@ -196,7 +199,7 @@ export default function App() {
           }}
           onWalkHere={walkTo}
           busy={busy}
-          onPhoto={async () => { const b = await takePhoto(); if (b && plan) download(b, `${plan.id}.png`); }}
+          onPhoto={() => { setSelection(null); setPhoto(true); }}
           onExport={async () => {
             if (!plan) return;
             setBusy('Изнасям…');

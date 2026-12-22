@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react';
 import * as THREE from 'three';
+import { roundedBox } from '../lib/rounded';
 import type { Builder } from './builders';
 import { slabMaterial } from './builders';
+import { isWood, veneerMaterial } from '../materials/library';
 import { glassMaterial } from '../scene/materials';
 import { Hinge, Slide } from '../scene/Motion';
 
@@ -14,10 +16,10 @@ const DARK = '#2a2d33', CHROME = '#b9bcc2';
 function Box({ x = 0, y = 0, z = 0, w, h, d, color, rough = 0.7, metal = 0, material, glow }: {
   x?: number; y?: number; z?: number; w: number; h: number; d: number; color?: string; rough?: number; metal?: number; material?: THREE.Material; glow?: number;
 }) {
+  const mat = material ?? (isWood(color) && !glow ? veneerMaterial(color!, w, Math.max(h, d), h > w ? 'y' : 'x') : undefined);
   return (
-    <mesh position={[x, y + h / 2, z]} castShadow receiveShadow material={material}>
-      <boxGeometry args={[Math.max(w, 0.001), Math.max(h, 0.001), Math.max(d, 0.001)]} />
-      {!material && <meshStandardMaterial color={color} roughness={rough} metalness={metal} emissive={glow ? color : '#000000'} emissiveIntensity={glow ?? 0} />}
+    <mesh position={[x, y + h / 2, z]} castShadow receiveShadow material={mat} geometry={roundedBox(Math.max(w, 0.001), Math.max(h, 0.001), Math.max(d, 0.001))}>
+      {!mat && <meshStandardMaterial color={color} roughness={rough} metalness={metal} emissive={glow ? color : '#000000'} emissiveIntensity={glow ?? 0} />}
     </mesh>
   );
 }
