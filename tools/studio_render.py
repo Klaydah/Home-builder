@@ -14,6 +14,11 @@ import bpy
 import mathutils
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+# отрицателно начало (--cam -350,190,1550) argparse го бърка с опция: слепваме го с =
+for k in ("--cam", "--look"):
+    if k in argv:
+        i = argv.index(k)
+        argv[i:i + 2] = [f"{k}={argv[i + 1]}"]
 ap = argparse.ArgumentParser()
 ap.add_argument("glb")
 ap.add_argument("out")
