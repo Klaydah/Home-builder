@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { Level } from '../types/plan';
 import { M } from '../lib/geometry';
-import { doorMaterial, frameMaterial, glassMaterial, wallMaterials } from './materials';
+import { wallMaterials } from './materials';
 
 interface Piece {
   key: string;
@@ -13,16 +13,9 @@ interface Piece {
   shadow: boolean;
 }
 
-/** Какво запълва отвора. null = празен отвор (вътрешните врати се показват отворени). */
-function fillFor(type: string): THREE.Material | null {
-  if (type === 'entrance') return doorMaterial;
-  if (type === 'window' || type === 'balcony_door' || type === 'sliding_door') return glassMaterial;
-  return null;
-}
-
 /**
  * Строи стените на един етаж от сегменти: пълни части между отворите,
- * парапет под прозореца, щурц над отвора и пълнеж (стъкло/врата).
+ * парапет под прозореца и щурц над отвора. Вратите и прозорците са в Openings.tsx.
  * cutHeight (cm) реже стените за изгледите „разрез“ и „отгоре“.
  */
 export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | null }) {
@@ -39,16 +32,16 @@ export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | 
       const t = M(w.thickness);
       const mat = wallMaterials[w.type];
 
-      const add = (s: number, e: number, y0: number, y1: number, m: THREE.Material, depth: number | false = false) => {
+      const add = (s: number, e: number, y0: number, y1: number, m: THREE.Material) => {
         if (e - s < 0.005 || y1 - y0 < 0.005) return;
         const mid = (s + e) / 2;
         out.push({
           key: `${w.id}-${out.length}`,
           position: [ax + (dx / L) * mid, base + (y0 + y1) / 2, az + (dz / L) * mid],
-          size: [e - s, y1 - y0, depth === false ? t : depth],
+          size: [e - s, y1 - y0, t],
           rotY: -ang,
           material: m,
-          shadow: m !== glassMaterial,
+          shadow: true,
         });
       };
 
@@ -59,24 +52,6 @@ export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | 
         add(cur, s, 0, H, mat);
         add(s, e, 0, Math.min(sill, H), mat);
         add(s, e, Math.min(top, H), H, mat);
-        const fill = fillFor(o.type);
-        const fy1 = Math.min(top, H);
-        if (fill && fy1 > sill) {
-          add(s + 0.02, e - 0.02, sill, fy1, fill, 0.03);
-          if (fill === glassMaterial) {
-            // тъмна алуминиева рамка + разделители, както при истинската дограма
-            const f = 0.05, fd = 0.08;
-            add(s, s + f, sill, fy1, frameMaterial, fd);
-            add(e - f, e, sill, fy1, frameMaterial, fd);
-            add(s, e, sill, sill + f, frameMaterial, fd);
-            if (top <= H) add(s, e, fy1 - f, fy1, frameMaterial, fd);
-            const panes = Math.max(1, Math.round((e - s) / 0.9));
-            for (let k = 1; k < panes; k++) {
-              const x = s + ((e - s) * k) / panes;
-              add(x - 0.025, x + 0.025, sill, fy1, frameMaterial, fd);
-            }
-          }
-        }
         cur = e;
       }
       add(cur, L, 0, H, mat);
@@ -90,7 +65,7 @@ export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | 
   }, [level, cutHeight]);
 
   return (
-    <group>
+    <group name="walls">
       {pieces.map((p) => (
         <mesh key={p.key} position={p.position} rotation-y={p.rotY} material={p.material} castShadow={p.shadow} receiveShadow>
           <boxGeometry args={p.size} />

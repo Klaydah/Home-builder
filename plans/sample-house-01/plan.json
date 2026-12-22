@@ -743,11 +743,11 @@
           "variant": "white",
           "position": [
             72,
-            131
+            102
           ],
           "rotation": 90,
           "size": [
-            118,
+            60,
             60,
             90
           ],
@@ -774,20 +774,9 @@
           "room": "r-kitchen"
         },
         {
-          "id": "k4",
-          "catalog_id": "cooktop",
-          "position": [
-            155,
-            41
-          ],
-          "rotation": 0,
-          "elevation": 90,
-          "room": "r-kitchen"
-        },
-        {
           "id": "k5",
           "catalog_id": "fridge",
-          "variant": "steel",
+          "variant": "white",
           "position": [
             244,
             46
@@ -1340,6 +1329,17 @@
           ],
           "rotation": 0,
           "room": "r-storage"
+        },
+        {
+          "id": "k7",
+          "catalog_id": "stove",
+          "variant": "white",
+          "position": [
+            72,
+            163
+          ],
+          "rotation": 90,
+          "room": "r-kitchen"
         }
       ]
     }
@@ -1900,5 +1900,9 @@
     "Височината на тавана (270 cm) е по подразбиране, не е от чертежа.",
     "Верандата и паркомястото са опростени до многоъгълници.",
     "Обзавеждането и дворът са примерни: добавени за демонстрация на каталога, не са от чертежа."
-  ]
+  ],
+  "property": {
+    "type": "house",
+    "world": "suburb"
+  }
 }

@@ -1,0 +1,56 @@
+import { useSyncExternalStore } from 'react';
+
+/** Живо състояние на разходката: не е част от плана и не се записва в plan.json. */
+function createStore<T>(value: T) {
+  const subs = new Set<() => void>();
+  return {
+    get: () => value,
+    set: (v: T) => {
+      if (Object.is(v, value)) return;
+      value = v;
+      subs.forEach((f) => f());
+    },
+    sub: (f: () => void) => {
+      subs.add(f);
+      return () => void subs.delete(f);
+    },
+  };
+}
+
+/* кое е отворено или включено: ключ = id на предмет или отвор */
+const active = createStore<ReadonlySet<string>>(new Set());
+export const isActive = (id: string) => active.get().has(id);
+export const useActive = (id: string) => useSyncExternalStore(active.sub, () => active.get().has(id));
+export function toggleActive(id: string) {
+  const next = new Set(active.get());
+  if (!next.delete(id)) next.add(id);
+  active.set(next);
+}
+export const resetActive = () => active.set(new Set());
+
+/* какво гледа героят в момента */
+export interface Target {
+  id: string;
+  kind: 'item' | 'opening';
+}
+const target = createStore<Target | null>(null);
+export const getTarget = target.get;
+export const setTarget = (t: Target | null) => {
+  const c = target.get();
+  if (c?.id !== t?.id) target.set(t);
+};
+export const useTarget = () => useSyncExternalStore(target.sub, target.get);
+
+/* в коя стая е героят */
+const room = createStore<string | null>(null);
+export const setCurrentRoom = room.set;
+export const useCurrentRoom = () => useSyncExternalStore(room.sub, room.get);
+
+/* заключена мишка („игрови режим“) */
+const locked = createStore(false);
+export const setLocked = locked.set;
+export const isLocked = locked.get;
+export const useLocked = () => useSyncExternalStore(locked.sub, locked.get);
+
+/** Вход от екранния джойстик (телефон): пише го HUD-ът, чете го Walker. */
+export const stick = { x: 0, y: 0, lift: 0 };

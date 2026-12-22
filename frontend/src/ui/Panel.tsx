@@ -1,8 +1,9 @@
 import { useState, type ChangeEvent } from 'react';
-import type { Item, Plan, Room, Surface } from '../types/plan';
+import type { Item, Plan, Room, Surface, WorldName } from '../types/plan';
 import type { CatalogItem } from '../types/catalog';
 import type { Layers, Quality, ViewName } from '../scene/Viewer';
 import { catalog, parsePlanFile } from '../data/sources';
+import { WORLD_NAMES, isApartment, worldOf } from '../lib/project';
 import { polygonAreaM2 } from '../lib/geometry';
 import { materialsOfKind, resolveMaterialId, swatch } from '../materials/library';
 
@@ -32,9 +33,24 @@ interface Props {
   onPatchRoom: (patch: Partial<Room>) => void;
   onPatchSurface: (patch: Partial<Surface>) => void;
   onAddItem: (cat: CatalogItem) => void;
+  onNew: () => void;
+  onDeletePlan?: () => void;
+  onWorld: (w: WorldName) => void;
+  onSuggest: (roomId: string) => void;
+  onWalkHere: (roomId: string) => void;
+  onExport: () => void;
+  onPhoto: () => void;
+  busy: string | null;
 }
 
-const VIEWS: [ViewName, string][] = [['cut', 'Разрез'], ['full', '3D цяла'], ['top', 'Отгоре'], ['yard', 'Двор']];
+const VIEWS: [ViewName, string, string][] = [
+  ['walk', 'Разходка', 'От първо лице'],
+  ['plan', '2D план', 'Влачи мебелите'],
+  ['cut', 'Макет', 'Без покрив'],
+  ['full', 'Отвън', 'Цялата сграда'],
+  ['fly', 'Летене', 'Свободна камера'],
+  ['drone', 'Дрон', 'Обикаля сам'],
+];
 
 function downloadJson(plan: Plan) {
   const blob = new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' });
@@ -63,7 +79,6 @@ function SelectedCard({ s, p }: { s: NonNullable<Selected>; p: Props }) {
   if (s.kind === 'item') {
     const { item, cat } = s;
     if (!cat) return null;
-    const same = catalog.items.filter((c) => c.category === cat.category);
     const nudge = (dx: number, dy: number) => p.onPatchItem({ position: [item.position[0] + dx, item.position[1] + dy] });
     return (
       <div className="sel">
@@ -71,23 +86,7 @@ function SelectedCard({ s, p }: { s: NonNullable<Selected>; p: Props }) {
           <h3>{cat.name}</h3>
           <button className="x" onClick={p.onClearSelection} aria-label="Затвори">×</button>
         </div>
-        <label className="field">
-          Артикул
-          <select value={item.catalog_id} onChange={(e) => p.onPatchItem({ catalog_id: e.target.value, variant: undefined, size: undefined, materials: undefined })}>
-            {same.map((c) => (
-              <option key={c.id} value={c.id}>{c.name}</option>
-            ))}
-          </select>
-        </label>
-        {cat.variants.length > 1 && (
-          <div className="chips">
-            {cat.variants.map((v) => (
-              <button key={v.id} aria-pressed={(item.variant ?? cat.variants[0].id) === v.id} onClick={() => p.onPatchItem({ variant: v.id })}>
-                <i style={{ background: Object.values(v.colors).find((x) => x.startsWith('#')) ?? '#ccc' }} /> {v.name}
-              </button>
-            ))}
-          </div>
-        )}
+        <p className="note">Моделите и цветовете са в лентата под сцената.</p>
         {cat.material_slots?.map((slot) => (
           <div key={slot.slot} className="field">
             {slot.name}
@@ -119,6 +118,7 @@ function SelectedCard({ s, p }: { s: NonNullable<Selected>; p: Props }) {
           Под
           <MaterialChips kinds={['floor', 'wet']} value={room.floor_material} onPick={(id) => p.onPatchRoom({ floor_material: id })} />
         </div>
+        <div className="btns"><button onClick={() => p.onWalkHere(room.id)}>Влез тук</button><button onClick={() => p.onSuggest(room.id)}>Предложи холограми</button></div>
       </div>
     );
   }
@@ -179,7 +179,8 @@ export function Panel(p: Props) {
   const stats = plan && {
     area: plan.levels.flatMap((l) => l.rooms).reduce((s, r) => s + (r.area_plan_m2 ?? polygonAreaM2(r.polygon)), 0),
     rooms: plan.levels.reduce((s, l) => s + l.rooms.length, 0),
-    items: plan.levels.reduce((s, l) => s + (l.items?.length ?? 0), 0) + (plan.site?.items?.length ?? 0),
+    items: plan.levels.reduce((s, l) => s + (l.items?.filter((i) => !i.placeholder).length ?? 0), 0) + (plan.site?.items?.length ?? 0),
+    ghosts: plan.levels.reduce((s, l) => s + (l.items?.filter((i) => i.placeholder).length ?? 0), 0),
   };
   const hh = Math.floor(p.sunHour), mm = Math.round((p.sunHour - hh) * 60);
 
@@ -193,11 +194,23 @@ export function Panel(p: Props) {
           ))}
         </select>
         <div className="btns">
+          <button className="primary" onClick={p.onNew}>+ Нов проект</button>
           <label className="btn file">
             Отвори файл
             <input type="file" accept=".json,application/json" onChange={openFile} />
           </label>
           {plan && <button onClick={() => downloadJson(plan)}>Свали JSON</button>}
+          {p.onDeletePlan && <button className="danger" onClick={p.onDeletePlan}>Изтрий проекта</button>}
+        </div>
+      </div>
+
+
+      <div>
+        <h3>Изглед</h3>
+        <div className="seg">
+          {VIEWS.map(([v, label, sub]) => (
+            <button key={v} aria-pressed={p.view === v} onClick={() => p.onView(v)}>{label}<small>{sub}</small></button>
+          ))}
         </div>
       </div>
 
@@ -205,24 +218,33 @@ export function Panel(p: Props) {
 
       <CatalogBrowser onAdd={p.onAddItem} />
 
-      <div>
-        <h3>Изглед</h3>
-        <div className="seg">
-          {VIEWS.map(([v, label]) => (
-            <button key={v} aria-pressed={p.view === v} onClick={() => p.onView(v)}>{label}</button>
-          ))}
+      {plan && (
+        <div>
+          <h3>Свят наоколо</h3>
+          <select value={worldOf(plan.property)} onChange={(e) => p.onWorld(e.target.value as WorldName)} aria-label="Свят наоколо">
+            {Object.entries(WORLD_NAMES).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
+          </select>
         </div>
+      )}
+
+      <div>
+        <h3>Снимка и Unreal</h3>
+        <div className="btns">
+          <button onClick={p.onPhoto} disabled={p.view === 'plan'}>Снимка PNG</button>
+          <button onClick={p.onExport} disabled={!!p.busy || p.view === 'plan' || p.view === 'cut'}>{p.busy ?? 'Изнеси .glb'}</button>
+        </div>
+        <p className="note">{p.view === 'plan' || p.view === 'cut' ? 'Износът иска цели стени: мини на „Отвън“ или „Разходка“.' : 'Файлът .glb се отваря в Unreal, Blender и Twinmotion (папка unreal/).'}</p>
       </div>
 
       <div>
         <h3>Слоеве и качество</h3>
-        {([['furniture', 'Мебели и обзавеждане'], ['labels', 'Етикети на стаите'], ['yard', 'Двор: трева, растения, кола']] as [keyof Layers, string][]).map(([k, label]) => (
+        {([['furniture', 'Мебели и обзавеждане'], ['labels', 'Етикети на стаите'], ['yard', 'Двор и околност'], ['roof', 'Покрив (отвън)']] as [keyof Layers, string][]).map(([k, label]) => (
           <label key={k} className="tg">
             <input type="checkbox" checked={p.layers[k]} onChange={(e) => p.onLayers({ ...p.layers, [k]: e.target.checked })} /> {label}
           </label>
         ))}
         <label className="tg">
-          <input type="checkbox" checked={p.quality === 'high'} onChange={(e) => p.onQuality(e.target.checked ? 'high' : 'fast')} /> Високо качество (сенки в ъглите)
+          <input type="checkbox" checked={p.quality === 'high'} onChange={(e) => p.onQuality(e.target.checked ? 'high' : 'fast')} /> Високо качество (иска видеокарта)
         </label>
       </div>
 
@@ -235,8 +257,8 @@ export function Panel(p: Props) {
         <dl>
           <div><dt>Площ</dt><dd>{stats.area.toFixed(1)} m²</dd></div>
           <div><dt>Помещения</dt><dd>{stats.rooms}</dd></div>
-          <div><dt>Предмети</dt><dd>{stats.items}</dd></div>
-          <div><dt>В каталога</dt><dd>{catalog.items.length}</dd></div>
+          <div><dt>{stats.ghosts ? 'Чакат избор' : 'Предмети'}</dt><dd>{stats.ghosts || stats.items}</dd></div>
+          <div><dt>{isApartment(plan!) ? 'Етаж' : 'В каталога'}</dt><dd>{isApartment(plan!) ? (plan!.property?.floor ?? 4) : catalog.items.length}</dd></div>
         </dl>
       )}
 

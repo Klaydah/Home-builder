@@ -35,6 +35,10 @@ export interface CatalogItem {
   variants: CatalogVariant[];
   material_slots?: MaterialSlot[];
   realistic?: boolean;
+  /** подобни артикули, между които се сменя (хладилник ↔ хладилник) */
+  family?: string;
+  /** какво прави при докосване: отваря се или се включва */
+  action?: 'open' | 'switch';
   /** polyhaven | khronos | local (лични модели, не се качват в git) */
   source?: string;
   license_note?: string;

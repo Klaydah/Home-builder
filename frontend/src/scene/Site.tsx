@@ -21,10 +21,13 @@ interface Props {
   showGrass: boolean;
   selectedSurface: string | null;
   onSelectSurface: (id: string) => void;
+  /** зони без трева извън парцела (улица, тротоар) */
+  bare?: Surface[];
+  blades: number;
 }
 
 /** Терен (с изрязани басейни), тераси/алеи/паркоместа, басейни и трева с instancing. */
-export function Site({ site, center, showGrass, selectedSurface, onSelectSurface }: Props) {
+export function Site({ site, center, showGrass, selectedSurface, onSelectSurface, bare = [], blades }: Props) {
   const ground = site.ground ?? 'lawn';
   const surfaces = site.surfaces ?? [];
   const pools = surfaces.filter((s) => s.type === 'pool');
@@ -62,7 +65,7 @@ export function Site({ site, center, showGrass, selectedSurface, onSelectSurface
   return (
     <group>
       {ground !== 'none' && (
-        <mesh geometry={groundGeo} position-y={-0.005} receiveShadow material={ground === 'lawn' ? getMaterial('lawn', [1 / 3, 1 / 3]) : groundMaterial(ground)} />
+        <mesh name="ground" userData={{ noExport: true }} geometry={groundGeo} position-y={-0.005} receiveShadow material={ground === 'lawn' ? getMaterial('lawn', [1 / 3, 1 / 3]) : groundMaterial(ground)} />
       )}
       {flatMeshes.map(({ s, geo, mat }) => (
         <mesh key={s.id} geometry={geo} material={mat} receiveShadow onClick={click(s.id)}>
@@ -72,7 +75,7 @@ export function Site({ site, center, showGrass, selectedSurface, onSelectSurface
       {pools.map((p) => (
         <Pool key={p.id} surface={p} selected={selectedSurface === p.id} onClick={click(p.id)} />
       ))}
-      {ground === 'lawn' && showGrass && <Grass surfaces={surfaces} center={center} />}
+      {ground === 'lawn' && showGrass && <Grass surfaces={[...surfaces, ...bare]} center={center} count={blades} />}
     </group>
   );
 }
@@ -137,9 +140,8 @@ function Pool({ surface, selected, onClick }: { surface: Surface; selected: bool
 }
 
 /** Трева: хиляди тънки стръкчета с едно копие на геометрията (instancing). */
-function Grass({ surfaces, center }: { surfaces: Surface[]; center: [number, number] }) {
+function Grass({ surfaces, center, count: N }: { surfaces: Surface[]; center: [number, number]; count: number }) {
   const ref = useRef<THREE.InstancedMesh>(null);
-  const N = 22000;
   const blade = useMemo(() => {
     const g = new THREE.PlaneGeometry(0.035, 1, 1, 3);
     g.translate(0, 0.5, 0);
@@ -177,10 +179,11 @@ function Grass({ surfaces, center }: { surfaces: Surface[]; center: [number, num
     mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-  }, [surfaces, center]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [JSON.stringify(surfaces.map((s) => s.polygon)), center, N]);
 
   return (
-    <instancedMesh ref={ref} args={[blade, undefined, N]} receiveShadow raycast={() => null}>
+    <instancedMesh key={N} ref={ref} args={[blade, undefined, N]} userData={{ noExport: true }} receiveShadow raycast={() => null}>
       <meshStandardMaterial color="#ffffff" roughness={0.9} side={THREE.DoubleSide} />
     </instancedMesh>
   );

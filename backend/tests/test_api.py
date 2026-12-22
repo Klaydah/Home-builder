@@ -32,6 +32,20 @@ def test_unknown_material_is_rejected():
     assert any("lava" in e for e in validate_plan(bad).errors)
 
 
+def test_other_property_needs_a_word():
+    plan = copy.deepcopy(SAMPLE)
+    plan["property"] = {"type": "other"}
+    assert not validate_plan(plan).ok
+    plan["property"] = {"type": "other", "label": "хижа"}
+    assert validate_plan(plan).ok
+
+
+def test_all_bundled_plans_are_valid():
+    for path in get_settings().plans_dir.glob("*/plan.json"):
+        report = validate_plan(json.loads(path.read_text(encoding="utf-8")))
+        assert report.ok, (path, report.errors)
+
+
 def test_opening_outside_wall_is_rejected():
     bad = copy.deepcopy(SAMPLE)
     bad["levels"][0]["walls"][1]["openings"] = [{"id": "x", "type": "window", "offset": 90, "width": 60, "height": 60}]

@@ -491,46 +491,6 @@ const stairs: Builder = ({ w, d, h, c }) => {
   );
 };
 
-/* ---------- лампи ---------- */
-const glow = new THREE.MeshStandardMaterial({ color: '#fff3d6', emissive: '#ffd48a', emissiveIntensity: 2.2, side: THREE.DoubleSide });
-
-const floor_lamp: Builder = ({ w, h, c }) => (
-  <group>
-    <mesh position={[0, 0.01, 0]} castShadow>
-      <cylinderGeometry args={[w * 0.4, w * 0.42, 0.02, 32]} />
-      <meshStandardMaterial color={c.body} roughness={0.35} metalness={0.6} />
-    </mesh>
-    <mesh position={[0, h * 0.42, 0]} castShadow>
-      <cylinderGeometry args={[0.012, 0.012, h * 0.84, 10]} />
-      <meshStandardMaterial color={c.body} roughness={0.35} metalness={0.6} />
-    </mesh>
-    <mesh position={[0, h - 0.14, 0]} castShadow>
-      <cylinderGeometry args={[w * 0.38, w * 0.5, 0.28, 32, 1, true]} />
-      <meshStandardMaterial color={c.shade} roughness={0.8} side={THREE.DoubleSide} />
-    </mesh>
-    <mesh position={[0, h - 0.2, 0]} material={glow}>
-      <sphereGeometry args={[0.04, 12, 8]} />
-    </mesh>
-  </group>
-);
-
-/** Висяща лампа: окачването е на y = h (таван), абажурът виси надолу. */
-const pendant_lamp: Builder = ({ w, h, c }) => (
-  <group>
-    <mesh position={[0, h - (h - 0.2) / 2, 0]}>
-      <cylinderGeometry args={[0.004, 0.004, h - 0.2, 6]} />
-      <meshStandardMaterial color="#111" />
-    </mesh>
-    <mesh position={[0, 0.1, 0]} castShadow>
-      <coneGeometry args={[w / 2, 0.2, 32, 1, true]} />
-      <meshStandardMaterial color={c.body} roughness={0.4} metalness={0.3} side={THREE.DoubleSide} />
-    </mesh>
-    <mesh position={[0, 0.03, 0]} material={glow}>
-      <sphereGeometry args={[0.045, 12, 8]} />
-    </mesh>
-  </group>
-);
-
 /* ---------- дърво ---------- */
 const tree: Builder = ({ w, h, c, seed = 1 }) => {
   const parts = useMemo(() => {
@@ -563,5 +523,5 @@ const tree: Builder = ({ w, h, c, seed = 1 }) => {
 
 export const extraBuilders: Record<string, Builder> = {
   tree,
-  vase_tall, vase_round, floor_vase, painting, rocks, pebbles, bush, aquarium, stairs, floor_lamp, pendant_lamp,
+  vase_tall, vase_round, floor_vase, painting, rocks, pebbles, bush, aquarium, stairs,
 };

@@ -41,7 +41,10 @@ def _material_ids(path: Path) -> frozenset[str]:
 @lru_cache
 def _catalog_ids(path: Path) -> frozenset[str]:
     data = json.loads(path.read_text(encoding="utf-8"))
-    return frozenset(i["id"] for i in data["items"])
+    ids = {i["id"] for i in data["items"]}
+    for extra in sorted(path.parent.glob("local/*.json")):  # лични модели, извън git
+        ids |= {i["id"] for i in json.loads(extra.read_text(encoding="utf-8")).get("items", [])}
+    return frozenset(ids)
 
 
 def _polygon_area_m2(poly: list[list[float]]) -> float:

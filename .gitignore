@@ -27,3 +27,4 @@ Thumbs.db
 catalog/local/
 frontend/public/catalog/local/
 plans/local-*/
+*.tsbuildinfo
