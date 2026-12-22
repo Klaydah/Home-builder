@@ -4,6 +4,18 @@ export type Pt = [number, number];
 
 export type OpeningType = 'door' | 'entrance' | 'window' | 'balcony_door' | 'sliding_door' | 'opening';
 
+export type DoorFinish = 'white' | 'oak' | 'walnut' | 'anthracite' | 'glass';
+
+export type WorldName = 'city' | 'suburb' | 'beach' | 'mountain' | 'forest' | 'field';
+
+export interface Property {
+  type: 'apartment' | 'house' | 'other';
+  /** свободната дума при „друго“ */
+  label?: string;
+  world?: WorldName;
+  floor?: number;
+}
+
 export interface Opening {
   id: string;
   type: OpeningType;
@@ -12,6 +24,7 @@ export interface Opening {
   height: number;
   sill?: number;
   estimated?: boolean;
+  finish?: DoorFinish;
 }
 
 export interface Wall {
@@ -48,6 +61,8 @@ export interface Item {
   path?: Pt[];
   scale?: number;
   room?: string;
+  /** холограма: мястото е запазено, моделът още не е избран */
+  placeholder?: boolean;
   /** слот → id на материал от catalog/materials.json */
   materials?: Record<string, string>;
 }
@@ -74,7 +89,7 @@ export interface Surface {
 }
 
 export interface Site {
-  ground?: 'lawn' | 'gravel' | 'soil' | 'none';
+  ground?: 'lawn' | 'gravel' | 'soil' | 'sand' | 'none';
   surfaces?: Surface[];
   items?: Item[];
 }
@@ -85,6 +100,7 @@ export interface Plan {
   name: string;
   units: 'cm';
   source?: Record<string, string>;
+  property?: Property;
   levels: Level[];
   site?: Site;
   uncertainties?: string[];

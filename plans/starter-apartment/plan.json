@@ -1,0 +1,365 @@
+{
+  "schema_version": "1.0",
+  "id": "starter-apartment",
+  "name": "Начален апартамент, 63 m²",
+  "units": "cm",
+  "source": {
+    "type": "drawn",
+    "reader": "template",
+    "read_at": "2026-12-22"
+  },
+  "property": {
+    "type": "apartment",
+    "world": "city",
+    "floor": 6
+  },
+  "levels": [
+    {
+      "id": "L0",
+      "name": "Апартамент",
+      "elevation": 0,
+      "ceiling_height": 265,
+      "walls": [
+        {
+          "id": "w1",
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            900,
+            0
+          ],
+          "thickness": 25,
+          "type": "exterior",
+          "openings": [
+            {
+              "id": "a1",
+              "type": "balcony_door",
+              "offset": 40,
+              "width": 90,
+              "height": 225
+            },
+            {
+              "id": "a2",
+              "type": "window",
+              "offset": 160,
+              "width": 240,
+              "height": 145,
+              "sill": 80
+            },
+            {
+              "id": "a3",
+              "type": "window",
+              "offset": 590,
+              "width": 200,
+              "height": 145,
+              "sill": 80
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "start": [
+            900,
+            0
+          ],
+          "end": [
+            900,
+            700
+          ],
+          "thickness": 25,
+          "type": "exterior",
+          "openings": [
+            {
+              "id": "a4",
+              "type": "window",
+              "offset": 520,
+              "width": 60,
+              "height": 60,
+              "sill": 150
+            }
+          ]
+        },
+        {
+          "id": "w3",
+          "start": [
+            900,
+            700
+          ],
+          "end": [
+            0,
+            700
+          ],
+          "thickness": 25,
+          "type": "exterior",
+          "openings": [
+            {
+              "id": "a5",
+              "type": "entrance",
+              "offset": 400,
+              "width": 90,
+              "height": 210
+            }
+          ]
+        },
+        {
+          "id": "w4",
+          "start": [
+            0,
+            700
+          ],
+          "end": [
+            0,
+            0
+          ],
+          "thickness": 25,
+          "type": "exterior",
+          "openings": [
+            {
+              "id": "a6",
+              "type": "window",
+              "offset": 90,
+              "width": 130,
+              "height": 145,
+              "sill": 80
+            }
+          ]
+        },
+        {
+          "id": "i1",
+          "start": [
+            0,
+            400
+          ],
+          "end": [
+            900,
+            400
+          ],
+          "thickness": 12,
+          "type": "interior",
+          "openings": [
+            {
+              "id": "a7",
+              "type": "door",
+              "offset": 330,
+              "width": 85,
+              "height": 205
+            },
+            {
+              "id": "a8",
+              "type": "door",
+              "offset": 500,
+              "width": 80,
+              "height": 205
+            }
+          ]
+        },
+        {
+          "id": "i2",
+          "start": [
+            480,
+            0
+          ],
+          "end": [
+            480,
+            400
+          ],
+          "thickness": 12,
+          "type": "interior",
+          "openings": []
+        },
+        {
+          "id": "i3",
+          "start": [
+            300,
+            400
+          ],
+          "end": [
+            300,
+            700
+          ],
+          "thickness": 12,
+          "type": "interior",
+          "openings": [
+            {
+              "id": "a9",
+              "type": "door",
+              "offset": 150,
+              "width": 80,
+              "height": 205
+            }
+          ]
+        },
+        {
+          "id": "i4",
+          "start": [
+            600,
+            400
+          ],
+          "end": [
+            600,
+            700
+          ],
+          "thickness": 12,
+          "type": "interior",
+          "openings": [
+            {
+              "id": "a10",
+              "type": "door",
+              "offset": 150,
+              "width": 75,
+              "height": 205
+            }
+          ]
+        }
+      ],
+      "rooms": [
+        {
+          "id": "r-living",
+          "name": "Дневна с кухня",
+          "type": "living",
+          "polygon": [
+            [
+              0,
+              0
+            ],
+            [
+              480,
+              0
+            ],
+            [
+              480,
+              400
+            ],
+            [
+              0,
+              400
+            ]
+          ],
+          "floor_material": "oak_natural",
+          "label_at": [
+            240,
+            200
+          ]
+        },
+        {
+          "id": "r-bed",
+          "name": "Спалня",
+          "type": "bedroom",
+          "polygon": [
+            [
+              480,
+              0
+            ],
+            [
+              900,
+              0
+            ],
+            [
+              900,
+              400
+            ],
+            [
+              480,
+              400
+            ]
+          ],
+          "floor_material": "oak_white",
+          "label_at": [
+            690,
+            200
+          ]
+        },
+        {
+          "id": "r-office",
+          "name": "Кабинет",
+          "type": "office",
+          "polygon": [
+            [
+              0,
+              400
+            ],
+            [
+              300,
+              400
+            ],
+            [
+              300,
+              700
+            ],
+            [
+              0,
+              700
+            ]
+          ],
+          "floor_material": "oak_smoked",
+          "label_at": [
+            150,
+            550
+          ]
+        },
+        {
+          "id": "r-hall",
+          "name": "Антре",
+          "type": "hall",
+          "polygon": [
+            [
+              300,
+              400
+            ],
+            [
+              600,
+              400
+            ],
+            [
+              600,
+              700
+            ],
+            [
+              300,
+              700
+            ]
+          ],
+          "floor_material": "porcelain_grey",
+          "label_at": [
+            450,
+            550
+          ]
+        },
+        {
+          "id": "r-bath",
+          "name": "Баня",
+          "type": "bathroom",
+          "polygon": [
+            [
+              600,
+              400
+            ],
+            [
+              900,
+              400
+            ],
+            [
+              900,
+              700
+            ],
+            [
+              600,
+              700
+            ]
+          ],
+          "floor_material": "marble_white",
+          "label_at": [
+            750,
+            550
+          ]
+        }
+      ],
+      "items": []
+    }
+  ],
+  "uncertainties": [
+    "Начален шаблон, не е реален имот."
+  ]
+}

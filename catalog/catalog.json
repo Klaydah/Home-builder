@@ -8,6 +8,10 @@
       "name": "Кухня"
     },
     {
+      "id": "appliances",
+      "name": "Бяла техника"
+    },
+    {
       "id": "dining",
       "name": "Трапезария"
     },
@@ -104,6 +108,22 @@
             "body": "#b78a5c",
             "top": "#e9e6e0"
           }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54",
+            "top": "#e9e6e0"
+          }
         }
       ],
       "material_slots": [
@@ -113,7 +133,9 @@
           "kind": "counter",
           "default": "granite_black"
         }
-      ]
+      ],
+      "family": "counter",
+      "action": "open"
     },
     {
       "id": "upper_cabinet",
@@ -128,7 +150,7 @@
       "resizable": true,
       "model": {
         "type": "procedural",
-        "builder": "box_cabinet"
+        "builder": "upper_cabinet"
       },
       "variants": [
         {
@@ -144,8 +166,24 @@
           "colors": {
             "body": "#b78a5c"
           }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
         }
-      ]
+      ],
+      "family": "upper_cabinet",
+      "action": "open"
     },
     {
       "id": "cooktop",
@@ -173,8 +211,8 @@
     },
     {
       "id": "fridge",
-      "name": "Хладилник",
-      "category": "kitchen",
+      "name": "Хладилник с фризер",
+      "category": "appliances",
       "placement": "floor",
       "size": [
         64,
@@ -187,20 +225,15 @@
       },
       "variants": [
         {
-          "id": "steel",
-          "name": "Инокс",
-          "colors": {
-            "body": "#c4c8cf"
-          }
-        },
-        {
           "id": "white",
-          "name": "Бял",
+          "name": "Бяла",
           "colors": {
-            "body": "#f4f4f2"
+            "body": "#f3f4f4"
           }
         }
-      ]
+      ],
+      "family": "fridge",
+      "action": "open"
     },
     {
       "id": "shelf",
@@ -225,7 +258,8 @@
             "body": "#9c6b43"
           }
         }
-      ]
+      ],
+      "family": "wardrobe"
     },
     {
       "id": "dining_table_round",
@@ -258,7 +292,8 @@
             "leg": "#c9c9c9"
           }
         }
-      ]
+      ],
+      "family": "table"
     },
     {
       "id": "chair",
@@ -299,7 +334,8 @@
             "leg": "#5b5f66"
           }
         }
-      ]
+      ],
+      "family": "chair"
     },
     {
       "id": "sofa",
@@ -338,7 +374,8 @@
             "body": "#6b7553"
           }
         }
-      ]
+      ],
+      "family": "sofa"
     },
     {
       "id": "coffee_table",
@@ -362,8 +399,17 @@
             "top": "#8a5a36",
             "leg": "#2a2d33"
           }
+        },
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "top": "#f1efe9",
+            "leg": "#8b8d92"
+          }
         }
-      ]
+      ],
+      "family": "coffee_table"
     },
     {
       "id": "rug",
@@ -410,7 +456,7 @@
       "resizable": true,
       "model": {
         "type": "procedural",
-        "builder": "box_cabinet"
+        "builder": "drawer_unit"
       },
       "variants": [
         {
@@ -426,8 +472,17 @@
           "colors": {
             "body": "#ece8de"
           }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
         }
-      ]
+      ],
+      "family": "tv_unit",
+      "action": "open"
     },
     {
       "id": "tv",
@@ -441,7 +496,7 @@
       ],
       "model": {
         "type": "procedural",
-        "builder": "box_cabinet"
+        "builder": "tv"
       },
       "variants": [
         {
@@ -451,7 +506,9 @@
             "body": "#15171b"
           }
         }
-      ]
+      ],
+      "family": "tv",
+      "action": "switch"
     },
     {
       "id": "plant_pot",
@@ -484,7 +541,8 @@
             "leaf": "#3f7a34"
           }
         }
-      ]
+      ],
+      "family": "plant"
     },
     {
       "id": "wardrobe",
@@ -515,8 +573,24 @@
           "colors": {
             "body": "#b78a5c"
           }
+        },
+        {
+          "id": "walnut",
+          "name": "Орех",
+          "colors": {
+            "body": "#6b4830"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
         }
-      ]
+      ],
+      "family": "wardrobe",
+      "action": "open"
     },
     {
       "id": "bed_single",
@@ -541,8 +615,18 @@
             "linen": "#f6f6f3",
             "blanket": "#7d8fa6"
           }
+        },
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "frame": "#ece8de",
+            "linen": "#f6f6f3",
+            "blanket": "#c9a98a"
+          }
         }
-      ]
+      ],
+      "family": "bed"
     },
     {
       "id": "bed_double",
@@ -577,7 +661,8 @@
             "blanket": "#c9a98a"
           }
         }
-      ]
+      ],
+      "family": "bed"
     },
     {
       "id": "nightstand",
@@ -591,7 +676,7 @@
       ],
       "model": {
         "type": "procedural",
-        "builder": "box_cabinet"
+        "builder": "drawer_unit"
       },
       "variants": [
         {
@@ -600,8 +685,24 @@
           "colors": {
             "body": "#9c6b43"
           }
+        },
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#ece8de"
+          }
+        },
+        {
+          "id": "walnut",
+          "name": "Орех",
+          "colors": {
+            "body": "#6b4830"
+          }
         }
-      ]
+      ],
+      "family": "nightstand",
+      "action": "open"
     },
     {
       "id": "desk",
@@ -625,8 +726,18 @@
             "top": "#9c6b43",
             "leg": "#2a2d33"
           }
+        },
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "top": "#f1efe9",
+            "leg": "#c9c9c9"
+          }
         }
-      ]
+      ],
+      "family": "desk",
+      "action": "open"
     },
     {
       "id": "toilet",
@@ -650,7 +761,9 @@
             "body": "#f6f6f3"
           }
         }
-      ]
+      ],
+      "family": "toilet",
+      "action": "open"
     },
     {
       "id": "sink_pedestal",
@@ -674,7 +787,8 @@
             "body": "#f6f6f3"
           }
         }
-      ]
+      ],
+      "family": "sink"
     },
     {
       "id": "vanity",
@@ -715,7 +829,9 @@
           "kind": "counter",
           "default": "marble_carrara"
         }
-      ]
+      ],
+      "family": "sink",
+      "action": "open"
     },
     {
       "id": "shower",
@@ -739,12 +855,13 @@
             "body": "#f6f6f3"
           }
         }
-      ]
+      ],
+      "family": "shower"
     },
     {
       "id": "washer",
       "name": "Пералня",
-      "category": "bathroom",
+      "category": "appliances",
       "placement": "floor",
       "size": [
         60,
@@ -760,10 +877,12 @@
           "id": "white",
           "name": "Бяла",
           "colors": {
-            "body": "#f6f6f3"
+            "body": "#f3f4f4"
           }
         }
-      ]
+      ],
+      "family": "washer",
+      "action": "open"
     },
     {
       "id": "car",
@@ -801,7 +920,8 @@
             "body": "#1c1e22"
           }
         }
-      ]
+      ],
+      "family": "car"
     },
     {
       "id": "tree",
@@ -834,7 +954,8 @@
             "bark": "#6b4a2f"
           }
         }
-      ]
+      ],
+      "family": "tree"
     },
     {
       "id": "garden_hose",
@@ -913,7 +1034,8 @@
           "colors": {}
         }
       ],
-      "realistic": true
+      "realistic": true,
+      "family": "sofa"
     },
     {
       "id": "sofa_leather",
@@ -937,7 +1059,8 @@
           "colors": {}
         }
       ],
-      "realistic": true
+      "realistic": true,
+      "family": "sofa"
     },
     {
       "id": "armchair_sheen",
@@ -961,7 +1084,8 @@
           "colors": {}
         }
       ],
-      "realistic": true
+      "realistic": true,
+      "family": "armchair"
     },
     {
       "id": "armchair_damask",
@@ -985,7 +1109,8 @@
           "colors": {}
         }
       ],
-      "realistic": true
+      "realistic": true,
+      "family": "armchair"
     },
     {
       "id": "pouf_silk",
@@ -1009,7 +1134,8 @@
           "colors": {}
         }
       ],
-      "realistic": true
+      "realistic": true,
+      "family": "armchair"
     },
     {
       "id": "plant_potted",
@@ -1033,7 +1159,8 @@
           "colors": {}
         }
       ],
-      "realistic": true
+      "realistic": true,
+      "family": "plant"
     },
     {
       "id": "vase_tall",
@@ -1082,7 +1209,8 @@
             "finish": "glass"
           }
         }
-      ]
+      ],
+      "family": "vase"
     },
     {
       "id": "vase_round",
@@ -1123,7 +1251,8 @@
             "finish": "glass"
           }
         }
-      ]
+      ],
+      "family": "vase"
     },
     {
       "id": "floor_vase",
@@ -1158,7 +1287,8 @@
             "branch": "#5a4632"
           }
         }
-      ]
+      ],
+      "family": "plant"
     },
     {
       "id": "painting",
@@ -1216,7 +1346,8 @@
             "art": "botanical"
           }
         }
-      ]
+      ],
+      "family": "painting"
     },
     {
       "id": "rocks",
@@ -1255,7 +1386,8 @@
             "body": "#4a4a4c"
           }
         }
-      ]
+      ],
+      "family": "rock"
     },
     {
       "id": "pebbles",
@@ -1345,7 +1477,8 @@
             "style": "grass"
           }
         }
-      ]
+      ],
+      "family": "bush"
     },
     {
       "id": "aquarium",
@@ -1454,7 +1587,9 @@
             "shade": "#ece6d8"
           }
         }
-      ]
+      ],
+      "family": "floor_lamp",
+      "action": "switch"
     },
     {
       "id": "pendant_lamp",
@@ -1485,7 +1620,9 @@
             "body": "#f2f0eb"
           }
         }
-      ]
+      ],
+      "family": "pendant",
+      "action": "switch"
     },
     {
       "id": "tree_real",
@@ -1516,7 +1653,8 @@
         }
       ],
       "realistic": true,
-      "source": "polyhaven"
+      "source": "polyhaven",
+      "family": "tree"
     },
     {
       "id": "shrub_real",
@@ -1591,7 +1729,8 @@
         }
       ],
       "realistic": true,
-      "source": "polyhaven"
+      "source": "polyhaven",
+      "family": "bush"
     },
     {
       "id": "fern_real",
@@ -1644,7 +1783,8 @@
         }
       ],
       "realistic": true,
-      "source": "polyhaven"
+      "source": "polyhaven",
+      "family": "bush"
     },
     {
       "id": "dandelion_real",
@@ -1761,7 +1901,8 @@
         }
       ],
       "realistic": true,
-      "source": "polyhaven"
+      "source": "polyhaven",
+      "family": "rock"
     },
     {
       "id": "boulder_real",
@@ -1792,7 +1933,8 @@
         }
       ],
       "realistic": true,
-      "source": "polyhaven"
+      "source": "polyhaven",
+      "family": "rock"
     },
     {
       "id": "planter_box_real",
@@ -1989,7 +2131,8 @@
         }
       ],
       "realistic": true,
-      "source": "polyhaven"
+      "source": "polyhaven",
+      "family": "car"
     },
     {
       "id": "aircon_real",
@@ -2063,6 +2206,334 @@
       ],
       "realistic": true,
       "source": "polyhaven"
+    },
+    {
+      "id": "fridge_side",
+      "name": "Хладилник side-by-side",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        91,
+        70,
+        179
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "fridge_side"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "fridge",
+      "action": "open"
+    },
+    {
+      "id": "fridge_small",
+      "name": "Малък хладилник",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        55,
+        57,
+        85
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "fridge_small"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "fridge",
+      "action": "open"
+    },
+    {
+      "id": "stove",
+      "name": "Готварска печка",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        60,
+        60,
+        85
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "stove"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "stove",
+      "action": "open"
+    },
+    {
+      "id": "stove_wide",
+      "name": "Широка печка с две фурни",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        90,
+        60,
+        90
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "stove"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "stove",
+      "action": "open"
+    },
+    {
+      "id": "oven_tower",
+      "name": "Колона с фурна и микровълнова",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        60,
+        60,
+        210
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "oven_tower"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "stove",
+      "action": "open"
+    },
+    {
+      "id": "dishwasher",
+      "name": "Съдомиялна",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        60,
+        60,
+        85
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "dishwasher"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "dishwasher",
+      "action": "open"
+    },
+    {
+      "id": "dishwasher_slim",
+      "name": "Тясна съдомиялна",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        45,
+        60,
+        85
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "dishwasher"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "dishwasher",
+      "action": "open"
+    },
+    {
+      "id": "dryer",
+      "name": "Сушилня",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        60,
+        60,
+        85
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "washer"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "washer",
+      "action": "open"
+    },
+    {
+      "id": "washer_dryer_stack",
+      "name": "Пералня и сушилня в колона",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        60,
+        60,
+        172
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "washer_stack"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "washer",
+      "action": "open"
+    },
+    {
+      "id": "microwave",
+      "name": "Микровълнова",
+      "category": "appliances",
+      "placement": "surface",
+      "size": [
+        49,
+        38,
+        28
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "microwave"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "microwave",
+      "action": "open"
+    },
+    {
+      "id": "hood",
+      "name": "Аспиратор",
+      "category": "appliances",
+      "placement": "wall",
+      "size": [
+        60,
+        48,
+        70
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "hood"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "hood"
+    },
+    {
+      "id": "dining_table_rect",
+      "name": "Правоъгълна маса",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        160,
+        90,
+        75
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "desk"
+      },
+      "variants": [
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "top": "#b78a5c",
+            "leg": "#2a2d33"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "top": "#f1efe9",
+            "leg": "#c9c9c9"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черна",
+          "colors": {
+            "top": "#26272a",
+            "leg": "#1b1c1e"
+          }
+        }
+      ],
+      "family": "table",
+      "resizable": true
     }
   ]
 }

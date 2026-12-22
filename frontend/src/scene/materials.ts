@@ -14,8 +14,6 @@ export const wallMaterials = {
   interior: new THREE.MeshStandardMaterial({ color: '#f7f5f1', roughness: 0.92 }),
 };
 
-export const doorMaterial = new THREE.MeshStandardMaterial({ color: '#6e4a2c', roughness: 0.5 });
-
 export const glassMaterial = new THREE.MeshPhysicalMaterial({
   color: '#dfeef7',
   metalness: 0,
@@ -32,6 +30,6 @@ export const frameMaterial = new THREE.MeshStandardMaterial({ color: '#3b3f45', 
 
 export const groundMaterial = (ground: string) =>
   new THREE.MeshStandardMaterial({
-    color: ground === 'gravel' ? '#b7b2a6' : ground === 'soil' ? '#6d5038' : '#5d8a3a',
+    color: ground === 'gravel' ? '#b7b2a6' : ground === 'soil' ? '#6d5038' : ground === 'sand' ? '#dcc596' : '#5d8a3a',
     roughness: 1,
   });

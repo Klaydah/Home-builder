@@ -71,6 +71,9 @@
       "items": {
         "type": "string"
       }
+    },
+    "property": {
+      "$ref": "#/$defs/property"
     }
   },
   "$defs": {
@@ -134,6 +137,16 @@
         "estimated": {
           "type": "boolean",
           "default": false
+        },
+        "finish": {
+          "enum": [
+            "white",
+            "oak",
+            "walnut",
+            "anthracite",
+            "glass"
+          ],
+          "description": "Вид на вратата"
         }
       }
     },
@@ -310,6 +323,11 @@
             "type": "string"
           },
           "description": "Материал по части (слот → id от catalog/materials.json), напр. {\"top\": \"marble_carrara\"}"
+        },
+        "placeholder": {
+          "type": "boolean",
+          "default": false,
+          "description": "true = холограма: мястото е запазено, моделът още не е избран"
         }
       }
     },
@@ -414,7 +432,8 @@
             "lawn",
             "gravel",
             "soil",
-            "none"
+            "none",
+            "sand"
           ],
           "default": "lawn"
         },
@@ -432,6 +451,56 @@
           },
           "default": []
         }
+      }
+    },
+    "property": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "description": "Вид имот: от него се генерира светът наоколо",
+      "properties": {
+        "type": {
+          "enum": [
+            "apartment",
+            "house",
+            "other"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 2,
+          "description": "Свободната дума при type=other (задължителна), напр. „хижа“"
+        },
+        "world": {
+          "enum": [
+            "city",
+            "suburb",
+            "beach",
+            "mountain",
+            "forest",
+            "field"
+          ]
+        },
+        "floor": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 60,
+          "description": "Етаж на апартамента; 0 = партер"
+        }
+      },
+      "if": {
+        "properties": {
+          "type": {
+            "const": "other"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "label"
+        ]
       }
     }
   }

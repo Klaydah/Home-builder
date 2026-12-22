@@ -1,0 +1,105 @@
+import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
+
+/**
+ * Износ за Unreal, Blender и Twinmotion: целият дом като един .glb.
+ * Имената се пазят (item:fridge:k5, opening:door:o14, hinge), за да ги разпознае скриптът в unreal/.
+ * Квартала, тревата, холограмите и рамките на избора не се изнасят (userData.noExport).
+ */
+let handle: { scene: THREE.Scene; camera: THREE.Camera; gl: THREE.WebGLRenderer } | null = null;
+export const registerScene = (h: typeof handle) => {
+  handle = h;
+  return () => void (handle = null);
+};
+
+function toFloat(attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
+  // олекотените модели са с квантувани върхове; Unreal чете сигурно само float
+  const out = new Float32Array(attr.count * attr.itemSize);
+  for (let i = 0; i < attr.count; i++) for (let k = 0; k < attr.itemSize; k++) out[i * attr.itemSize + k] = attr.getComponent(i, k);
+  return new THREE.BufferAttribute(out, attr.itemSize);
+}
+function plain(src: THREE.BufferGeometry) {
+  const g = new THREE.BufferGeometry();
+  for (const n of ['position', 'normal', 'uv', 'color', 'tangent']) if (src.attributes[n]) g.setAttribute(n, toFloat(src.attributes[n] as THREE.BufferAttribute));
+  if (src.index) g.setIndex(Array.from(src.index.array));
+  return g;
+}
+
+/** Еднаквите модели (6 дървета, 8 саксии) споделят една геометрия във файла. */
+const shared = new Map<string, THREE.BufferGeometry>();
+function once(src: THREE.BufferGeometry) {
+  let g = shared.get(src.uuid);
+  if (!g) shared.set(src.uuid, (g = plain(src)));
+  return g;
+}
+
+function copy(o: THREE.Object3D): THREE.Object3D | null {
+  if (o.userData.noExport || !o.visible) return null;
+  const mesh = o as THREE.InstancedMesh;
+  let out: THREE.Object3D;
+  if (mesh.isInstancedMesh) {
+    // копията се сливат в една мрежа
+    const parts: THREE.BufferGeometry[] = [], m = new THREE.Matrix4(), c = new THREE.Color();
+    for (let i = 0; i < mesh.count; i++) {
+      const g = plain(mesh.geometry);
+      mesh.getMatrixAt(i, m);
+      g.applyMatrix4(m);
+      if (mesh.instanceColor) {
+        mesh.getColorAt(i, c);
+        const n = g.attributes.position.count, a = new Float32Array(n * 3);
+        for (let k = 0; k < n; k++) c.toArray(a, k * 3);
+        g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+      }
+      parts.push(g);
+    }
+    const mat = (mesh.material as THREE.MeshStandardMaterial).clone();
+    mat.vertexColors = !!mesh.instanceColor;
+    out = new THREE.Mesh(mergeGeometries(parts), mat);
+  } else if (mesh.isMesh) {
+    const mat = mesh.material as THREE.Material;
+    if ((mat as THREE.ShaderMaterial).isShaderMaterial) return null; // небе и холограми
+    out = new THREE.Mesh(once(mesh.geometry), mat);
+  } else if ((o as THREE.Light).isLight || (o as THREE.Line).isLine) return null;
+  else out = new THREE.Group();
+  out.name = o.name;
+  out.position.copy(o.position);
+  out.quaternion.copy(o.quaternion);
+  out.scale.copy(o.scale);
+  const { motion, axis, angle, by } = o.userData;
+  if (motion) {
+    out.userData = { motion, axis, angle, by };
+    out.quaternion.identity(); // вратите се изнасят затворени
+  }
+  for (const ch of o.children) {
+    const x = copy(ch);
+    if (x) out.add(x);
+  }
+  return (out as THREE.Mesh).isMesh || out.children.length ? out : null;
+}
+
+export async function exportHome(): Promise<Blob> {
+  if (!handle) throw new Error('Отвори 3D изглед и опитай пак');
+  shared.clear();
+  const root = new THREE.Group();
+  root.name = 'StroyGen';
+  for (const c of handle.scene.children) {
+    const x = copy(c);
+    if (x) root.add(x);
+  }
+  const data = (await new GLTFExporter().parseAsync(root, { binary: true, maxTextureSize: 2048 })) as ArrayBuffer;
+  shared.clear();
+  return new Blob([data], { type: 'model/gltf-binary' });
+}
+
+export function takePhoto(): Promise<Blob | null> {
+  return new Promise((res) => (handle ? handle.gl.domElement.toBlob(res, 'image/png') : res(null)));
+}
+
+export function download(blob: Blob, name: string) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}

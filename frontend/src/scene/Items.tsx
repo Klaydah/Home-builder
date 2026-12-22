@@ -1,4 +1,4 @@
-import { Suspense, useMemo } from 'react';
+import { Component, Suspense, useMemo, type ReactNode } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
@@ -7,16 +7,31 @@ import type { CatalogItem } from '../types/catalog';
 import { getCatalogItem } from '../data/sources';
 import { builders, fallbackBuilder } from '../catalog/builders';
 import { M } from '../lib/geometry';
+import { useActive } from '../state/live';
+import { Ghost, ghostMaterial } from './Ghost';
 
 interface Props {
   items: Item[];
   floorY: number; // кота на пода в метри
   selectedId: string | null;
-  onSelect: (id: string | null) => void;
+  onSelect: (id: string, delta: number) => void;
+  /** леки модели: тежките дървета се заменят с процедурни (телефони, „бързо“ качество) */
+  lite: boolean;
+}
+
+/** Липсващ или повреден .glb не бива да сваля цялата сцена: показва се резервната форма. */
+class ModelGuard extends Component<{ fallback: ReactNode; children: ReactNode }, { bad: boolean }> {
+  state = { bad: false };
+  static getDerivedStateFromError() {
+    return { bad: true };
+  }
+  render() {
+    return this.state.bad ? this.props.fallback : this.props.children;
+  }
 }
 
 /** .glb модел, мащабиран да се побере в размера от каталога. Точката за реалистични модели (v0.4). */
-function GltfModel({ url, w, d, h, native }: { url: string; w: number; d: number; h: number; native: boolean }) {
+function GltfModel({ url, w, d, h, native, ghost }: { url: string; w: number; d: number; h: number; native: boolean; ghost: boolean }) {
   const { scene } = useGLTF(url);
   const obj = useMemo(() => {
     const clone = scene.clone(true);
@@ -31,7 +46,11 @@ function GltfModel({ url, w, d, h, native }: { url: string; w: number; d: number
     clone.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
-      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.castShadow = mesh.receiveShadow = !ghost;
+      if (ghost) {
+        mesh.material = ghostMaterial;
+        return;
+      }
       // листа и цветове с прозрачност: alpha test вместо смесване, за да няма грешки в подреждането и сенките
       for (const m of ([] as THREE.Material[]).concat(mesh.material)) {
         const sm = m as THREE.MeshStandardMaterial;
@@ -43,7 +62,7 @@ function GltfModel({ url, w, d, h, native }: { url: string; w: number; d: number
       }
     });
     return clone;
-  }, [scene, w, d, h, native]);
+  }, [scene, w, d, h, native, ghost]);
   return <primitive object={obj} />;
 }
 
@@ -79,52 +98,58 @@ function Hose({ item, cat }: { item: Item; cat: CatalogItem }) {
   );
 }
 
-export function Items({ items, floorY, selectedId, onSelect }: Props) {
+function OneItem({ item, cat, floorY, selected, onSelect, lite }: { item: Item; cat: CatalogItem; floorY: number; selected: boolean; onSelect: Props['onSelect']; lite: boolean }) {
+  const open = useActive(item.id);
+  const variant = cat.variants.find((v) => v.id === item.variant) ?? cat.variants[0];
+  const [sw, sd, sh] = item.size ?? variant?.size ?? cat.size;
+  const [w, d, h] = [M(sw), M(sd), M(sh ?? cat.size[2])];
+  const heavyTree = lite && cat.id === 'tree_real';
+  const modelUrl = heavyTree ? undefined : (variant?.model_url ?? cat.model.url);
+  const Build = heavyTree ? builders.tree : (cat.model.builder && builders[cat.model.builder]) || fallbackBuilder;
+  const c = heavyTree ? { leaf: '#4c7a3a', bark: '#5d4632' } : variantColors(cat, item.variant);
+  const ghost = !!item.placeholder;
+  const click = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    onSelect(item.id, e.delta);
+  };
+  const body =
+    (cat.model.type === 'gltf' || heavyTree) && modelUrl ? (
+      <ModelGuard key={modelUrl} fallback={fallbackBuilder({ w, d, h, c })}>
+        <Suspense fallback={null}>
+          <GltfModel url={modelUrl} w={w} d={d} h={h} native={cat.model.fit !== 'stretch'} ghost={ghost} />
+        </Suspense>
+      </ModelGuard>
+    ) : (
+      <Build w={w} d={d} h={h} c={c} mats={slotMaterials(cat, item)} seed={seedOf(item.id)} open={open && !ghost} />
+    );
+  return (
+    <group
+      name={`item:${cat.id}:${item.id}`}
+      position={[M(item.position[0]), (item.base === 'ground' ? 0 : floorY) + M(item.elevation ?? 0), M(item.position[1])]}
+      rotation-y={((item.rotation ?? 0) * Math.PI) / 180}
+      scale={item.scale ?? 1}
+      onClick={click}
+    >
+      {/* key: при смяна холограма ↔ модел частите се строят наново с истинските си материали */}
+      {ghost ? <Ghost key={'g' + cat.id}>{body}</Ghost> : <group key={'m' + cat.id}>{body}</group>}
+      {selected && (
+        <mesh position={[0, h / 2, 0]} raycast={() => null} userData={{ noExport: true }}>
+          <boxGeometry args={[w + 0.06, h + 0.06, d + 0.06]} />
+          <meshBasicMaterial color="#1240e0" wireframe />
+        </mesh>
+      )}
+    </group>
+  );
+}
+
+export function Items({ items, floorY, selectedId, onSelect, lite }: Props) {
   return (
     <group>
       {items.map((item) => {
         const cat = getCatalogItem(item.catalog_id);
         if (!cat) return null; // неизвестен артикул: валидацията в backend-а го хваща
         if (cat.model.builder === 'hose') return <Hose key={item.id} item={item} cat={cat} />;
-
-        const variant = cat.variants.find((v) => v.id === item.variant) ?? cat.variants[0];
-        const [sw, sd, sh] = item.size ?? variant?.size ?? cat.size;
-        const modelUrl = variant?.model_url ?? cat.model.url;
-        const [w, d, h] = [M(sw), M(sd), M(sh ?? cat.size[2])];
-        const c = variantColors(cat, item.variant);
-        const mats = slotMaterials(cat, item);
-        const seed = seedOf(item.id);
-        const baseY = item.base === 'ground' ? 0 : floorY;
-        const Build = (cat.model.builder && builders[cat.model.builder]) || fallbackBuilder;
-        const selected = item.id === selectedId;
-        const click = (e: ThreeEvent<MouseEvent>) => {
-          e.stopPropagation();
-          onSelect(item.id);
-        };
-
-        return (
-          <group
-            key={item.id}
-            position={[M(item.position[0]), baseY + M(item.elevation ?? 0), M(item.position[1])]}
-            rotation-y={((item.rotation ?? 0) * Math.PI) / 180}
-            scale={item.scale ?? 1}
-            onClick={click}
-          >
-            {cat.model.type === 'gltf' && modelUrl ? (
-              <Suspense fallback={null}>
-                <GltfModel url={modelUrl} w={w} d={d} h={h} native={cat.model.fit !== 'stretch'} />
-              </Suspense>
-            ) : (
-              <Build w={w} d={d} h={h} c={c} mats={mats} seed={seed} />
-            )}
-            {selected && (
-              <mesh position={[0, h / 2, 0]}>
-                <boxGeometry args={[w + 0.06, h + 0.06, d + 0.06]} />
-                <meshBasicMaterial color="#1240e0" wireframe />
-              </mesh>
-            )}
-          </group>
-        );
+        return <OneItem key={item.id} item={item} cat={cat} floorY={floorY} selected={item.id === selectedId} onSelect={onSelect} lite={lite} />;
       })}
     </group>
   );
