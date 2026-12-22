@@ -191,7 +191,12 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
     samples: () => Math.floor(pt.samples),
     exposure: (v: number) => void (gl.toneMappingExposure = v),
     stop: () => {
-      pt.dispose();
+      // dispose() в тази версия на библиотеката хвърля грешка; картата се освобождава от forceContextLoss по-долу
+      try {
+        pt.dispose();
+      } catch {
+        /* известен дефект на 0.0.23 */
+      }
       quad.dispose();
       clean.dispose();
       sky.dispose();
