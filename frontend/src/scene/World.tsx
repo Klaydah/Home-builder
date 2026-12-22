@@ -13,6 +13,9 @@ import { getMaterial } from '../materials/library';
 export const FLOOR_H = 3;
 export const FOG: Record<WorldName, [number, number]> = { city: [70, 330], suburb: [55, 190], beach: [70, 330], mountain: [80, 360], forest: [22, 95], field: [60, 260] };
 
+const sandMat = new THREE.MeshStandardMaterial({ color: '#dcc596', roughness: 1 });
+const pavingMat = new THREE.MeshStandardMaterial({ color: '#a9a7a1', roughness: 1 });
+
 function rng(text: string) {
   let s = 2166136261;
   for (const ch of text) s = Math.imul(s ^ ch.charCodeAt(0), 16777619);
@@ -254,15 +257,19 @@ export function World({ plan, world, cutaway }: { plan: Plan; world: WorldName; 
     return { below: box(cx, -drop, cz, W, drop - 0.02, D, '#ded8cc', 3), above: box(cx, top, cz, W, 9, D, '#ded8cc', 3) };
   }, [apartment, bx0, bx1, bz0, bz1, drop, plan.levels]);
 
+  // близкият терен е на Site (с изрязани басейни), затова далечният има отвор под него
+  const far = useMemo(() => {
+    const sq = (r: number) => [[-r, -r], [r, -r], [r, r], [-r, r]].map(([x, y]) => new THREE.Vector2(x, y));
+    const s = new THREE.Shape(sq(380));
+    if (!apartment) s.holes = [new THREE.Path(sq(88).reverse())];
+    return new THREE.ShapeGeometry(s);
+  }, [apartment]);
   const sand = world === 'beach';
   return (
     <group userData={{ noExport: true }}>
       <group position-y={-drop}>
         {(apartment || world !== 'suburb') && (
-          <mesh rotation-x={-Math.PI / 2} position={[w.cx, -0.03, w.cz]} receiveShadow raycast={() => null} material={sand || world === 'city' ? undefined : getMaterial('lawn', [130, 130])}>
-            <planeGeometry args={[760, 760]} />
-            {(sand || world === 'city') && <meshStandardMaterial color={sand ? '#dcc596' : '#a9a7a1'} roughness={1} />}
-          </mesh>
+          <mesh geometry={far} rotation-x={-Math.PI / 2} position={[(bx0 + bx1) / 2, -0.03, (bz0 + bz1) / 2]} receiveShadow raycast={() => null} material={sand ? sandMat : world === 'city' ? pavingMat : getMaterial('lawn')} />
         )}
         {w.solid && <mesh geometry={w.solid} castShadow receiveShadow raycast={() => null}><meshStandardMaterial vertexColors roughness={0.9} /></mesh>}
         {w.glassy && <mesh geometry={w.glassy} receiveShadow raycast={() => null}><meshStandardMaterial vertexColors map={facadeTexture()} roughness={0.75} /></mesh>}
