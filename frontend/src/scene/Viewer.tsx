@@ -4,6 +4,7 @@ import { Environment, Html, OrbitControls, Sky } from '@react-three/drei';
 import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import park from '@pmndrs/assets/hdri/park.exr';
+import inside from '@pmndrs/assets/hdri/apartment.exr';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Level, Plan, Surface } from '../types/plan';
@@ -47,6 +48,8 @@ interface Props {
   /** докосване на врата, уред или мебел (delta = изминати пиксели, за да не се бърка с влачене) */
   onTouch: (s: NonNullable<Selection>, delta: number) => void;
   onCenterClick: () => void;
+  /** спира живата картина, докато „Фото“ ползва видеокартата */
+  paused: boolean;
 }
 
 const isEgo = (v: ViewName) => v === 'walk' || v === 'fly';
@@ -135,7 +138,7 @@ function RoomLight({ level }: { level: Level }) {
   const r = level.rooms.find((x) => x.id === id);
   if (!r) return null;
   const c = centroid(r.polygon);
-  return <pointLight position={[M(c[0]), M((level.elevation ?? 0) + level.ceiling_height) - 0.35, M(c[1])]} intensity={9} distance={11} decay={1.5} color="#fff1dc" />;
+  return <pointLight name="helper" position={[M(c[0]), M((level.elevation ?? 0) + level.ceiling_height) - 0.35, M(c[1])]} intensity={9} distance={11} decay={1.5} color="#fff1dc" />;
 }
 
 function Label({ position, title, sub }: { position: [number, number, number]; title: string; sub?: string }) {
@@ -191,13 +194,14 @@ function SceneHandle() {
   return null;
 }
 
-export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn, onSelect, onTouch, onCenterClick }: Props) {
+export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn, onSelect, onTouch, onCenterClick, paused }: Props) {
   const sel = (k: NonNullable<Selection>['kind']) => (selection?.kind === k ? selection.id : null);
   const b = planBounds(plan);
   const center = useMemo(() => new THREE.Vector3(M(b.cx), 0, M(b.cy)), [b.cx, b.cy]);
   const site2 = useMemo<[number, number]>(() => [center.x, center.z], [center]);
   const size = M(b.size);
   const world = worldOf(plan.property), apartment = isApartment(plan), ego = isEgo(view);
+  const room = useCurrentRoom();
   const cut = view === 'cut' ? 105 : null;
   const roof = ego || (layers.roof && cut === null);
   const fog = FOG[world];
@@ -211,11 +215,11 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
   }, [plan, apartment]);
 
   return (
-    <Canvas shadows dpr={quality === 'high' ? [1, 2] : [1, 1.25]} camera={{ fov: 45, near: 0.1, far: 900 }} gl={{ antialias: true, preserveDrawingBuffer: true }} onPointerMissed={(e) => { if (e.type === 'click' && !ego) onSelect(null); }}>
+    <Canvas frameloop={paused ? 'never' : 'always'} shadows dpr={quality === 'high' ? [1, 2] : [1, 1.25]} camera={{ fov: 45, near: 0.1, far: 900 }} gl={{ antialias: true, toneMapping: THREE.AgXToneMapping }} onPointerMissed={(e) => { if (e.type === 'click' && !ego) onSelect(null); }}>
       <SceneHandle />
       <GhostClock />
-      <Environment files={park} environmentIntensity={ego ? 0.38 : 0.9} />
-      {ego && <ambientLight color="#fff0dc" intensity={0.75} />}
+      <Environment files={ego && (apartment || !!room) ? inside : park} environmentIntensity={ego ? 0.7 : 0.9} />
+      {ego && <ambientLight color="#fff0dc" intensity={0.35} />}
       <Sun hour={sunHour} center={center} fog={fog} />
       {quality === 'fast' && <PlainRender />}
       {quality === 'high' && (

@@ -10,8 +10,8 @@ import { getMaterial } from '../materials/library';
 export const floorMaterial = (id?: string) => getMaterial(id);
 
 export const wallMaterials = {
-  exterior: new THREE.MeshStandardMaterial({ color: '#f2efe9', roughness: 0.92 }),
-  interior: new THREE.MeshStandardMaterial({ color: '#f7f5f1', roughness: 0.92 }),
+  exterior: new THREE.MeshStandardMaterial({ color: '#efebe4', roughness: 0.95 }),
+  interior: new THREE.MeshStandardMaterial({ color: '#efece5', roughness: 0.9 }),
 };
 
 export const glassMaterial = new THREE.MeshPhysicalMaterial({
@@ -25,6 +25,8 @@ export const glassMaterial = new THREE.MeshPhysicalMaterial({
   opacity: 0.55,
   depthWrite: false,
 });
+
+export const skirtingMaterial = new THREE.MeshPhysicalMaterial({ color: '#f4f2ed', roughness: 0.45, clearcoat: 0.2 });
 
 export const frameMaterial = new THREE.MeshStandardMaterial({ color: '#3b3f45', roughness: 0.4, metalness: 0.5 });
 
