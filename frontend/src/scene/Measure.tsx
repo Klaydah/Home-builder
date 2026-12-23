@@ -6,11 +6,10 @@ import type { Plan } from '../types/plan';
 import { M } from '../lib/geometry';
 import { findItem } from '../lib/edit';
 import { CASING, clearOf, factsOf, leafOf, openingGeo, rectOf, swingHit } from '../inspect/facts';
-import { card } from '../state/live';
+import { card, useTouch } from '../state/live';
 
 type V = [number, number, number];
 const TONE = { ok: '#2fd07f', warn: '#ffb02e', bad: '#ff4d4d' };
-const COARSE = matchMedia('(pointer: coarse)').matches;
 
 /** Размерна линия с чертички в краищата и число по средата. */
 function Dim({ a, b, tick, label, color = '#ffffff' }: { a: V; b: V; tick: V; label: string; color?: string }) {
@@ -59,10 +58,10 @@ export function Measure({ plan, about, ego }: { plan: Plan; about: { kind: 'item
   }, [plan, about.kind, about.id, l, y0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // картата следва предмета, но не закрива прицела и лентата с бутоните
-  const p = useMemo(() => new THREE.Vector3(), []);
+  const p = useMemo(() => new THREE.Vector3(), []), docked = useTouch();
   useFrame(({ camera, size }) => {
     const el = card.el;
-    if (!el || !s || COARSE) return;
+    if (!el || !s || docked) { if (el && docked) el.style.transform = ''; return; }
     p.copy(s.anchor).project(camera);
     const cw = el.offsetWidth, ch = el.offsetHeight, W = size.width, H = size.height, behind = p.z > 1;
     const px = behind ? W / 2 : ((p.x + 1) / 2) * W, py = behind ? H / 2 : ((1 - p.y) / 2) * H;

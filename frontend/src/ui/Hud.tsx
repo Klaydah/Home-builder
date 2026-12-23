@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent as PE } from 'react';
+import { useProgress } from '@react-three/drei';
 import type { Item, Opening, Plan } from '../types/plan';
 import type { CatalogItem } from '../types/catalog';
 import type { Selection, ViewName } from '../scene/Viewer';
@@ -7,13 +8,13 @@ import { findItem, findOpening, similar } from '../lib/edit';
 import { isApartment } from '../lib/project';
 import { OPENING_NAMES } from '../inspect/facts';
 import { DOOR_FINISHES } from '../scene/Openings';
-import { stick, useActive, useCurrentRoom, useLocked, useTarget } from '../state/live';
+import { stick, useActive, useCurrentRoom, useLocked, useTarget, useTouch } from '../state/live';
 
 export const verb = (cat: CatalogItem | undefined, on: boolean) => (cat?.action === 'switch' ? (on ? 'Изключи' : 'Включи') : on ? 'Затвори' : 'Отвори');
-const coarse = matchMedia('(pointer: coarse)').matches;
 
 /** Прицел, подсказка какво гледаш, джойстик за телефон. */
-export function WalkHud({ plan, fly, busy, info, onInfo, onPhoto, onAct, onSwap, onFly, onSpawn }: { plan: Plan; fly: boolean; busy: boolean; info: boolean; onInfo: () => void; onPhoto: () => void; onAct: () => void; onSwap: () => void; onFly: () => void; onSpawn: (room: string) => void }) {
+export function WalkHud({ plan, fly, busy, info, onInfo, onPhoto, onAct, onSwap, onFly, onSpawn, onExit }: { plan: Plan; fly: boolean; busy: boolean; info: boolean; onInfo: () => void; onPhoto: () => void; onAct: () => void; onSwap: () => void; onFly: () => void; onSpawn: (room: string) => void; onExit: () => void }) {
+  const coarse = useTouch(), full = useFull();
   const t = useTarget(), locked = useLocked(), roomId = useCurrentRoom();
   const on = useActive(t?.id ?? '');
   const item = t?.kind === 'item' ? findItem(plan, t.id) : undefined, cat = item && getCatalogItem(item.catalog_id);
@@ -26,31 +27,53 @@ export function WalkHud({ plan, fly, busy, info, onInfo, onPhoto, onAct, onSwap,
     <>
       <i className="cross" aria-hidden />
       <div className="roombar">
-        <select aria-label="Отиди в стая" value={roomId ?? ''} onChange={(e) => e.target.value && onSpawn(e.target.value)}>
+        {coarse && <button onClick={onExit}>Изход</button>}
+        <select aria-label="Отиди в стая" value={roomId ?? ''} onChange={(e) => { if (e.target.value) onSpawn(e.target.value); e.target.blur(); }}>
           <option value="">{isApartment(plan) ? 'Избери стая' : 'Навън'}</option>
           {plan.levels[0].rooms.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
         </select>
         <button className="primary" onClick={onPhoto}>Фото</button>
         <button aria-pressed={fly} onClick={onFly}>{fly ? 'Кацни' : 'Лети'}</button>
         <button aria-pressed={info} onClick={onInfo} title="Клавиш I">Размери</button>
+        {coarse && document.fullscreenEnabled && <button aria-pressed={full} onClick={toggleFull}>Цял екран</button>}
         {!coarse && <button onClick={lock} aria-pressed={locked}>{locked ? 'Esc за мишката' : 'Игрови режим'}</button>}
       </div>
       {(door || cat) && !busy && (
-        <div className="prompt" role="status">
+        <div className={fly ? 'prompt high' : 'prompt'} role="status">
           <span>{item?.placeholder ? `Холограма: ${cat!.name}` : door ? OPENING_NAMES[door.type] : cat!.name}</span>
           {canAct && <button onClick={onAct}>{!coarse && <kbd>E</kbd>}{verb(cat, on)}</button>}
           <button onClick={onSwap}>{!coarse && <kbd>F</kbd>}{item?.placeholder ? 'Избери модел' : 'Смени'}</button>
         </div>
       )}
+      {help && coarse && !busy && <div className="hint">Ляв палец: ходене · Десен палец: оглеждане</div>}
       {help && !coarse && <div className="hint">WASD: ходене · Влачи: оглеждане · Shift: тичане · E: отвори · F: смени · I: размери · V: летене{fly ? ' · Space/C: нагоре/надолу' : ''}</div>}
-      {coarse && <Stick />}
-      {coarse && fly && (
+      {coarse && !busy && <Stick />}
+      {coarse && fly && !busy && (
         <div className="lift">
           {([[1, '▲', 'Нагоре'], [-1, '▼', 'Надолу']] as const).map(([v, s, l]) => <button key={v} aria-label={l} onPointerDown={() => (stick.lift = v)} onPointerUp={() => (stick.lift = 0)} onPointerLeave={() => (stick.lift = 0)}>{s}</button>)}
         </div>
       )}
     </>
   );
+}
+
+function useFull() {
+  const [on, set] = useState(false);
+  useEffect(() => { const f = () => set(!!document.fullscreenElement); f(); document.addEventListener('fullscreenchange', f); return () => document.removeEventListener('fullscreenchange', f); }, []);
+  return on;
+}
+async function toggleFull() {
+  try {
+    if (document.fullscreenElement) return await document.exitFullscreen();
+    await document.documentElement.requestFullscreen();
+    await (screen.orientation as unknown as { lock?: (o: string) => Promise<void> }).lock?.('landscape');
+  } catch { /* браузърът не позволява: остава обикновеният изглед */ }
+}
+
+/** Докато се свалят модели и текстури: на телефон това трае. */
+export function Loading() {
+  const { active, loaded, total } = useProgress();
+  return active && total > 3 ? <div className="loading" role="status">Зареждам дома… {loaded} от {total}<i><b style={{ width: `${(100 * loaded) / total}%` }} /></i></div> : null;
 }
 
 function Stick() {

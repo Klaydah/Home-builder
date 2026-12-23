@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Html, OrbitControls } from '@react-three/drei';
+import { Html, OrbitControls, PerformanceMonitor } from '@react-three/drei';
 import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import type { Plan } from '../types/plan';
+import { typing } from '../lib/keys';
 import { M, centroid, planBounds, polygonAreaM2 } from '../lib/geometry';
 import { isApartment, worldOf } from '../lib/project';
 import { Walls } from './Walls';
@@ -71,6 +72,8 @@ function CameraRig({ view, center, size }: { view: ViewName; center: THREE.Vecto
   const { camera } = useThree();
   const tween = useRef<{ p0: THREE.Vector3; t0: THREE.Vector3; p1: THREE.Vector3; t1: THREE.Vector3; start: number } | null>(null);
   const first = useRef(true);
+  const keys = useRef(new Set<string>());
+  const [moved, setMoved] = useState(false);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const [cx, cz] = [center.x, center.z];
 
@@ -87,6 +90,34 @@ function CameraRig({ view, center, size }: { view: ViewName; center: THREE.Vecto
     } else tween.current = { p0: camera.position.clone(), t0: ctl.target.clone(), p1: p, t1: t, start: performance.now() };
   }, [view, cx, cz, size, camera, reduce]);
 
+  // WASD и стрелките местят гледката и отвън; дронът спира да се върти, щом го поемеш
+  useEffect(() => {
+    const kd = (e: KeyboardEvent) => {
+      if (typing() || e.ctrlKey || e.metaKey || e.altKey || !/^(Key[WASD]|Arrow)/.test(e.code)) return;
+      e.preventDefault();
+      keys.current.add(e.code);
+      setMoved(true);
+    };
+    const ku = (e: KeyboardEvent) => void keys.current.delete(e.code), clear = () => keys.current.clear();
+    window.addEventListener('keydown', kd);
+    window.addEventListener('keyup', ku);
+    window.addEventListener('blur', clear);
+    return () => { window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); window.removeEventListener('blur', clear); };
+  }, []);
+  useEffect(() => setMoved(false), [view]);
+  useFrame((_, dt) => {
+    const k = keys.current, c = controls.current;
+    if (!k.size || !c) return;
+    tween.current = null;
+    const on = (a: string, b: string) => (k.has(a) || k.has(b) ? 1 : 0), f = on('KeyW', 'ArrowUp') - on('KeyS', 'ArrowDown'), r = on('KeyD', 'ArrowRight') - on('KeyA', 'ArrowLeft');
+    const dir = c.target.clone().sub(camera.position).setY(0).normalize(), s = Math.min(dt, 0.05) * camera.position.distanceTo(c.target) * 0.7;
+    const d = new THREE.Vector3(dir.x * f - dir.z * r, 0, dir.z * f + dir.x * r).multiplyScalar(s);
+    const lim = size * 2.5, nx = c.target.x + d.x, nz = c.target.z + d.z;
+    if (Math.abs(nx - cx) > lim || Math.abs(nz - cz) > lim) return;
+    c.target.add(d);
+    camera.position.add(d);
+  });
+
   useFrame(() => {
     const tw = tween.current, ctl = controls.current;
     if (!tw || !ctl) return;
@@ -97,7 +128,7 @@ function CameraRig({ view, center, size }: { view: ViewName; center: THREE.Vecto
     ctl.update();
     if (k === 1) tween.current = null;
   });
-  return <OrbitControls ref={controls} makeDefault enableDamping autoRotate={view === 'drone' && !reduce} autoRotateSpeed={0.7} maxPolarAngle={Math.PI * 0.495} minDistance={2} maxDistance={size * 5} />;
+  return <OrbitControls ref={controls} makeDefault enableDamping autoRotate={view === 'drone' && !reduce && !moved} autoRotateSpeed={0.7} maxPolarAngle={Math.PI * 0.495} minDistance={2} maxDistance={size * 5} />;
 }
 
 function Label({ position, title, sub }: { position: [number, number, number]; title: string; sub?: string }) {
@@ -165,14 +196,17 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
   const drop = dropOf(plan);
   const lamps = useMemo(() => new Set(lampRooms(plan).map((r) => r.id)), [plan]);
   const touchItem = (id: string, d: number) => onTouch({ kind: 'item', id }, d);
+  /** бавно устройство: по-малко пиксели вместо накъсване */
+  const [slow, setSlow] = useState(false);
   return (
-    <Canvas frameloop={paused ? 'never' : 'always'} shadows dpr={quality === 'high' ? [1, 2] : [1, 1.25]} camera={{ fov: 45, near: 0.1, far: 1500 }} gl={{ antialias: true, toneMapping: THREE.AgXToneMapping }} onPointerMissed={(e) => { if (e.type === 'click' && !ego) onSelect(null); }}>
+    <Canvas frameloop={paused ? 'never' : 'always'} shadows dpr={quality === 'high' ? [1, 2] : slow ? 0.8 : [1, 1.25]} camera={{ fov: 45, near: 0.1, far: 1500 }} gl={{ antialias: true, toneMapping: THREE.AgXToneMapping }} onPointerMissed={(e) => { if (e.type === 'click' && !ego) onSelect(null); }}>
       <SceneHandle />
       <GhostClock />
       <Backdrop world={world} hour={sunHour} center={site2} ground={-drop - 0.02} height={drop ? 9 : 1.7} radius={drop ? 160 : 45} />
       <Sun hour={sunHour} center={center} big={quality === 'high'} />
       <Light plan={plan} world={world} hour={sunHour} quality={quality} inside={cut === null} />
       {quality === 'fast' && <PlainRender />}
+      {quality === 'fast' && <PerformanceMonitor onDecline={() => setSlow(true)} />}
       {quality === 'high' && (
         <EffectComposer multisampling={4}>
           <N8AO aoRadius={0.45} intensity={1.7} distanceFalloff={0.6} halfRes />

@@ -4,14 +4,15 @@ import { bundledPlans, getCatalogItem } from './data/sources';
 import * as edit from './lib/edit';
 import { suggestForRoom } from './lib/furnish';
 import { M, centroid } from './lib/geometry';
+import { typing } from './lib/keys';
 import { Viewer, type Layers, type Quality, type Selection, type ViewName } from './scene/Viewer';
 import { download, exportHome } from './scene/exportGlb';
-import { getTarget, resetActive, toggleActive, useCurrentRoom, useTarget } from './state/live';
+import { getTarget, resetActive, toggleActive, useCurrentRoom, useTarget, useTouch } from './state/live';
 import { Panel } from './ui/Panel';
 import { Plan2D } from './ui/Plan2D';
 import { PhotoMode } from './ui/PhotoMode';
 import { NewProject } from './ui/NewProject';
-import { SwapBar, WalkHud } from './ui/Hud';
+import { Loading, SwapBar, WalkHud } from './ui/Hud';
 import { InfoCard } from './ui/InfoCard';
 
 const KEY = 'stroygen:v1';
@@ -39,7 +40,7 @@ export default function App() {
   const [creating, setCreating] = useState(false);
   const [photo, setPhoto] = useState(false);
   const [info, setInfo] = useState(true);
-  const target = useTarget();
+  const target = useTarget(), touchUi = useTouch();
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState('');
   const history = useRef<{ undo: Plan[]; redo: Plan[] }>({ undo: [], redo: [] });
@@ -102,8 +103,9 @@ export default function App() {
 
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
   keys.current = (e) => {
-    const el = document.activeElement as HTMLInputElement | null;
-    if (creating || photo || (el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && el.type !== 'range' && el.type !== 'checkbox')) return;
+    if (creating || photo || typing()) return;
+    // буквите са за играта: иначе Firefox отваря „Търсене в страницата“ още при първото натискане
+    if (view !== 'plan' && !e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1 && e.code !== 'Space') e.preventDefault();
     // e.code: работи еднакво на българска и английска подредба
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); return e.shiftKey ? step('redo', 'undo') : step('undo', 'redo'); }
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY') { e.preventDefault(); return step('redo', 'undo'); }
@@ -134,7 +136,7 @@ export default function App() {
   }, [plan, selection]);
 
   return (
-    <div className={`app${ego ? ' ego' : ''}`}>
+    <div className={`app${ego ? ' ego' : ''}${touchUi ? ' touch' : ''}`}>
       <header className="top">
         <h1>StroyGen</h1>
         <div className="tools">
@@ -151,9 +153,10 @@ export default function App() {
             <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo} about={about} />
           )}
           {photo && plan && <PhotoMode plan={plan} indoor={ego && !!room} onClose={() => setPhoto(false)} />}
-          {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection} info={info} onInfo={() => setInfo(!info)} onPhoto={() => { setSelection(null); setPhoto(true); }} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} />}
+          {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection} info={info} onInfo={() => setInfo(!info)} onPhoto={() => { setSelection(null); setPhoto(true); }} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} onExit={() => { if (document.fullscreenElement) void document.exitFullscreen(); setSelection(null); setView('cut'); }} />}
+          <Loading />
           {plan && about && <InfoCard key={about.id} plan={plan} about={about} />}
-          {!ego && !selection && <div className="hint">{view === 'plan' ? 'Влачи мебел, за да я преместиш · Колелце: мащаб' : 'Влачи: въртене · Докосни врата, мебел или холограма'}</div>}
+          {!ego && !selection && <div className="hint">{view === 'plan' ? 'Влачи мебел, за да я преместиш · Колелце: мащаб' : 'Влачи: въртене · WASD: местене · Докосни врата, мебел или холограма'}</div>}
           {plan && (
             <SwapBar
               plan={plan}
