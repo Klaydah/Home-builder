@@ -175,9 +175,22 @@ legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
 .dim { display: block; background: rgba(12, 16, 30, .78); color: #fff; font: 600 13px/1 Inter, sans-serif; padding: 4px 6px; border-radius: 5px; white-space: nowrap; }
 .check .items { max-height: 340px; } .check button.bad { border-left: 5px solid #d93a3a; } .check button.warn { border-left: 5px solid #e09a1a; }
 .check .items span { font-weight: 600; } .check .note { margin: 8px 0; }
-@media (pointer: coarse) {
-  .info { opacity: 1; left: 12px; right: 12px; top: 66px; width: auto; max-width: 420px; pointer-events: auto; padding: 8px 12px; max-height: 45%; overflow-y: auto; }
-  .info-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 32px; } .info-top span { display: inline; font-weight: 600; white-space: nowrap; }
-  .info:not(.more) dl, .info:not(.more) p { display: none; }
-  .roombar { right: 12px; overflow-x: auto; } .roombar > * { flex: none; }
-}
+
+/* v0.8: телефонен режим */
+.app.touch .info { opacity: 1; left: 12px; right: 12px; top: 66px; width: auto; max-width: 340px; pointer-events: auto; padding: 8px 12px; max-height: 38%; overflow-y: auto; }
+.touch .info-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 32px; } .touch .info-top span { display: inline; font-weight: 600; white-space: nowrap; }
+.touch .info:not(.more) dl, .touch .info:not(.more) p { display: none; }
+.touch .roombar { right: 12px; overflow-x: auto; scrollbar-width: none; } .touch .roombar > * { flex: none; }
+.app.touch.ego { height: 100dvh; min-height: 0; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+.touch.ego .top, .touch.ego .panel { display: none; }
+.app.touch.ego .work { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+.touch .stick { width: 132px; height: 132px; left: max(18px, env(safe-area-inset-left)); bottom: max(22px, env(safe-area-inset-bottom)); }
+.touch .stick::before { content: ''; position: absolute; inset: -26px; border-radius: 50%; }
+.touch .prompt { left: auto; right: max(14px, env(safe-area-inset-right)); top: auto; bottom: max(22px, env(safe-area-inset-bottom)); margin: 0; flex-direction: column; align-items: stretch; background: none; padding: 0; max-width: calc(100% - 190px); }
+.touch .prompt.high { bottom: 176px; }
+.touch .prompt span { background: rgba(10, 13, 24, .72); border-radius: 8px; padding: 4px 10px; font-size: 14px; text-align: center; }
+.touch .prompt button { min-height: 54px; min-width: 124px; border-radius: 27px; touch-action: manipulation; }
+.touch.ego .hint { left: 50%; bottom: auto; top: 45%; transform: translate(-50%, -50%); font-size: 15px; padding: 10px 14px; width: max-content; max-width: calc(100% - 24px); text-align: center; }
+.loading { position: absolute; right: 12px; bottom: 12px; background: rgba(10, 13, 24, .78); color: #fff; font-size: 14px; padding: 8px 12px; border-radius: 8px; pointer-events: none; z-index: 14; }
+.touch.ego .loading { right: auto; left: 50%; bottom: auto; top: 58%; transform: translateX(-50%); white-space: nowrap; }
+.loading i { display: block; height: 3px; margin-top: 6px; background: rgba(255, 255, 255, .25); border-radius: 2px; overflow: hidden; } .loading b { display: block; height: 100%; background: #7da2ff; }

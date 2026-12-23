@@ -6,6 +6,7 @@ import { catalog, parsePlanFile } from '../data/sources';
 import { WORLD_NAMES, isApartment, worldOf } from '../lib/project';
 import { polygonAreaM2 } from '../lib/geometry';
 import { HomeCheck } from './InfoCard';
+import { setTouch, useTouch } from '../state/live';
 import { materialsOfKind, resolveMaterialId, swatch } from '../materials/library';
 
 type Selected =
@@ -165,6 +166,7 @@ function CatalogBrowser({ onAdd }: { onAdd: (c: CatalogItem) => void }) {
 }
 
 export function Panel(p: Props) {
+  const touchUi = useTouch();
   const { plan } = p;
 
   const openFile = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -215,6 +217,8 @@ export function Panel(p: Props) {
           ))}
         </div>
       </div>
+
+      <label className="tg"><input type="checkbox" checked={touchUi} onChange={(e) => setTouch(e.target.checked)} /> Телефонен режим: джойстик на екрана</label>
 
       {p.selected && <SelectedCard s={p.selected} p={p} />}
 

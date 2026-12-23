@@ -5,10 +5,10 @@ import type { Item, Plan } from '../types/plan';
 import { getCatalogItem } from '../data/sources';
 import { blocked, buildColliders, itemSize, openYaw, resolve, roomAt, spawnPoint, toLocal } from '../lib/collision';
 import { M, pointInPolygon } from '../lib/geometry';
+import { typing } from '../lib/keys';
 import { isActive, isLocked, setCurrentRoom, setLocked, setTarget, stick, type Target } from '../state/live';
 
 const EYE = 1.65;
-const typing = () => /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '') && (document.activeElement as HTMLInputElement).type !== 'range';
 
 interface Props {
   plan: Plan;
@@ -76,7 +76,7 @@ export function Walker({ plan, fly, outdoor, spawn, onCenterClick }: Props) {
     const up = (e: PointerEvent) => { if (drag?.id === e.pointerId) drag = null; };
     const lockedClick = (e: MouseEvent) => { if (isLocked()) { e.stopImmediatePropagation(); click.current(); } };
     const lock = () => setLocked(document.pointerLockElement === el);
-    const kd = (e: KeyboardEvent) => { if (!typing()) { keys.current.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); } };
+    const kd = (e: KeyboardEvent) => { if (!typing() && !e.ctrlKey && !e.metaKey && !e.altKey) { keys.current.add(e.code); if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); } };
     const ku = (e: KeyboardEvent) => void keys.current.delete(e.code);
     const clear = () => keys.current.clear();
     el.addEventListener('pointerdown', down);
@@ -120,7 +120,7 @@ export function Walker({ plan, fly, outdoor, spawn, onCenterClick }: Props) {
     const n = Math.max(1, Math.hypot(f, r));
     f /= n;
     r /= n;
-    const speed = (fly ? 5 : 2.1) * (has('ShiftLeft', 'ShiftRight') ? 2.1 : 1) * dt;
+    const speed = (fly ? 5 : 2.1) * (has('ShiftLeft', 'ShiftRight') ? 2.1 : Math.hypot(stick.x, stick.y) > 0.95 ? 1.5 : 1) * dt; // джойстик докрай = бърза крачка
     const sx = Math.sin(yaw), cz = Math.cos(yaw);
     if (fly) {
       const cp = Math.cos(pitch);

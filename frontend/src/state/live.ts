@@ -52,6 +52,14 @@ export const setLocked = locked.set;
 export const isLocked = locked.get;
 export const useLocked = () => useSyncExternalStore(locked.sub, locked.get);
 
+/* екранен джойстик: сам на телефон, по избор навсякъде */
+const TOUCH = 'stroygen:touch';
+const phone = typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches;
+const saved = (() => { try { return localStorage.getItem(TOUCH); } catch { return null; } })();
+const touch = createStore(saved ? saved === '1' : phone);
+export const setTouch = (v: boolean) => { touch.set(v); try { localStorage.setItem(TOUCH, v ? '1' : '0'); } catch { /* без запис */ } };
+export const useTouch = () => useSyncExternalStore(touch.sub, touch.get);
+
 /** Вход от екранния джойстик (телефон): пише го HUD-ът, чете го Walker. */
 export const stick = { x: 0, y: 0, lift: 0 };
 
