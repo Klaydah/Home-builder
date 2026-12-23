@@ -16,17 +16,17 @@ interface Want {
 
 const SETS: Record<string, Want[]> = {
   kitchen: [{ cat: 'fridge' }, { cat: 'stove' }, { cat: 'dishwasher' }, { cat: 'kitchen_counter' }],
-  living: [{ cat: 'sofa' }, { cat: 'tv_unit' }, { cat: 'tv', on: { elevation: 55 } }, { cat: 'coffee_table', at: 'center' }, { cat: 'plant_pot' }, { cat: 'floor_lamp' }],
-  dining: [{ cat: 'dining_table_round', at: 'center' }],
-  bedroom: [{ cat: 'bed_double' }, { cat: 'wardrobe' }, { cat: 'nightstand' }],
+  living: [{ cat: 'own_sofa_3' }, { cat: 'ph_modern_wooden_cabinet' }, { cat: 'tv', on: { elevation: 88 } }, { cat: 'ph_modern_coffee_table_01', at: 'center' }, { cat: 'ph_potted_plant_01' }, { cat: 'floor_lamp' }],
+  dining: [{ cat: 'ph_dining_table', at: 'center' }],
+  bedroom: [{ cat: 'own_bed_double' }, { cat: 'wardrobe' }, { cat: 'nightstand' }, { cat: 'ph_potted_plant_01' }],
   bathroom: [{ cat: 'shower' }, { cat: 'toilet' }, { cat: 'vanity' }, { cat: 'washer' }],
   wc: [{ cat: 'toilet' }, { cat: 'sink_pedestal' }],
   hall: [{ cat: 'wardrobe', size: [100, 45, 220] }],
-  storage: [{ cat: 'shelf' }],
+  storage: [{ cat: 'ph_steel_frame_shelves_01' }],
   laundry: [{ cat: 'washer' }, { cat: 'dryer' }],
-  office: [{ cat: 'desk' }, { cat: 'shelf' }, { cat: 'sofa', size: [160, 85, 85] }],
-  garage: [{ cat: 'car' }, { cat: 'shelf' }],
-  other: [{ cat: 'dining_table_round', at: 'center' }],
+  office: [{ cat: 'desk' }, { cat: 'ph_steel_frame_shelves_01' }, { cat: 'own_sofa_2' }],
+  garage: [{ cat: 'car' }, { cat: 'ph_steel_frame_shelves_03' }],
+  other: [{ cat: 'ph_round_wooden_table_02', at: 'center' }],
 };
 
 type Rect = [number, number, number, number]; // x0, y0, x1, y1
@@ -106,13 +106,13 @@ export function suggestForRoom(level: Level, room: Room, existing: Item[] = []):
         }
     } else {
       // диванът и телевизорът търсят срещуположни стени
-      const sofa = out.find((i) => i.catalog_id === 'sofa');
-      const list = want.cat === 'tv_unit' && sofa
+      const sofa = out.find((i) => getCatalogItem(i.catalog_id)?.family === 'sofa');
+      const list = cat.family === 'tv_unit' && sofa
         ? [...edges].sort((p, q) => facing(p.n, sofa) - facing(q.n, sofa))
         : edges;
       for (const e of list) {
         const rot = (Math.round((Math.atan2(e.n[0], e.n[1]) * 180) / Math.PI) + 360) % 360;
-        const mid = want.cat === 'bed_double' || want.cat === 'sofa' || want.cat === 'tv_unit';
+        const mid = ['bed', 'sofa', 'tv_unit'].includes(cat.family ?? '');
         const steps: number[] = [];
         for (let t = GAP + w / 2; t <= e.len - GAP - w / 2 + 0.1; t += 5) steps.push(t);
         if (mid) steps.sort((x, y) => Math.abs(x - e.len / 2) - Math.abs(y - e.len / 2));

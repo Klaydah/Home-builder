@@ -48,3 +48,12 @@ HDRI осветлението (`park`) идва от пакета `@pmndrs/asset
 3. Сложи го в `frontend/public/catalog/models/`.
 4. Добави запис в `catalog/catalog.json` с `"model": {"type": "gltf", "url": "/catalog/models/<име>.glb", "fit": "native"}` и реалния размер в `size`.
 5. Добави ред в тази таблица.
+
+## v0.6
+**Poly Haven, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/)** (посочването не е задължително, но е прието):
+
+- Модели (54): `vintage_electric_kettle`, `tea_set_01`, `wooden_bowl_01`, `food_pears_asian_01`, `electric_stove`, `dining_chair_02`, `dining_table`, `round_wooden_table_01`, `round_wooden_table_02`, `bar_chair_round_01`, `mid_century_lounge_chair`, `modern_arm_chair_01`, `armchair_01`, `greenchair_01`, `ottoman_01`, `sofa_01`, `sofa_02`, `modern_wooden_cabinet`, `modern_coffee_table_01`, `coffee_table_round_01`, `side_table_01`, `side_table_tall_01`, `classicnightstand_01`, `painted_wooden_nightstand`, `metal_office_desk`, `steel_frame_shelves_01`, `steel_frame_shelves_03`, `wooden_bookshelf_worn`, `drawer_cabinet`, `vintage_cabinet_01`, `potted_plant_01`, `potted_plant_02`, `potted_plant_04`, `throw_pillows_01`, `book_encyclopedia_set_01`, `chess_set`, `ceramic_vase_01`, `ceramic_vase_02`, `ceramic_vase_03`, `brass_vase_01`, `wicker_basket_01`, `outdoor_table_chair_set_01`, `wooden_picnic_table`, `wooden_lantern_01`, `stone_fire_pit`, `garden_hose_wall_mounted_01`, `modern_ceiling_lamp_01`, `hanging_industrial_lamp`, `ceiling_fan`, `desk_lamp_arm_01`, `industrial_wall_lamp`, `fancy_picture_frame_01`, `ornate_mirror_01`, `wall_clock`. `tree_small_lite.glb` е олекотена от нас версия на `tree_small_02`.
+- Материали в `frontend/public/catalog/textures/`: laminate_floor_02/03, wood_floor, herringbone_parquet, wood_floor_deck, concrete_pavement, gravel_floor_02, patio_tiles, leafy_grass, granite_tile, long_white_tiles, oak_veneer_01, walnut_veneer, teak_veneer, beige_wall_001, white_stucco, poly_wool_herringbone, curly_teddy_natural, rough_linen, grey_roof_tiles_02, coast_sand_01 (част от тях с наша корекция на цвета).
+- Панорами в `frontend/public/catalog/worlds/`: suburban_garden, construction_yard, spiaggia_di_mondello, alps_field, meadow_2, belfast_farmhouse.
+
+**Собствени модели** (8), направени в Blender със симулация на плат от `tools/assets/make_soft.py`: `own_chair`, `own_sofa_3`, `own_sofa_2`, `own_armchair`, `own_bed_double`, `own_bed_queen`, `own_bed_single`, `own_curtain`.

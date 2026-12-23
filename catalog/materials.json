@@ -1,6 +1,6 @@
 {
-  "materials_version": "1.0",
-  "notes": "Материали за подове, плотове, баня и двор. pattern + params се генерират процедурно (frontend/src/materials/procedural.ts). По-късно всеки запис може да получи maps: {color, normal, roughness} с истински PBR текстури и те ще имат предимство. tile_m = колко метра покрива един повтарящ се фрагмент.",
+  "materials_version": "1.1",
+  "notes": "Материали за подове, плотове, баня и двор. pattern + params се генерират процедурно (frontend/src/materials/procedural.ts). maps = сканирани PBR текстури от Poly Haven (CC0), имат предимство пред pattern; roughness тогава е множител. tile_m = колко метра покрива един повтарящ се фрагмент.",
   "kinds": [
     {
       "id": "floor",
@@ -40,8 +40,8 @@
         "floor"
       ],
       "pattern": "planks",
-      "tile_m": 1.6,
-      "roughness": 0.55,
+      "tile_m": 1.7,
+      "roughness": 1.11,
       "params": {
         "colors": [
           "#c9a173",
@@ -52,6 +52,12 @@
         "grain": "#8a5f36",
         "plank_w": 0.18,
         "plank_l": 1.6
+      },
+      "avg": "#ad906f",
+      "maps": {
+        "color": "/catalog/textures/oak_natural/color.webp",
+        "normal": "/catalog/textures/oak_natural/normal.webp",
+        "roughness": "/catalog/textures/oak_natural/rough.webp"
       }
     },
     {
@@ -61,8 +67,8 @@
         "floor"
       ],
       "pattern": "planks",
-      "tile_m": 1.6,
-      "roughness": 0.5,
+      "tile_m": 1.7,
+      "roughness": 0.96,
       "params": {
         "colors": [
           "#7a5638",
@@ -73,6 +79,12 @@
         "grain": "#3e2a19",
         "plank_w": 0.2,
         "plank_l": 1.6
+      },
+      "avg": "#6c5137",
+      "maps": {
+        "color": "/catalog/textures/oak_smoked/color.webp",
+        "normal": "/catalog/textures/oak_smoked/normal.webp",
+        "roughness": "/catalog/textures/oak_smoked/rough.webp"
       }
     },
     {
@@ -82,8 +94,8 @@
         "floor"
       ],
       "pattern": "planks",
-      "tile_m": 1.4,
-      "roughness": 0.45,
+      "tile_m": 1.7,
+      "roughness": 0.85,
       "params": {
         "colors": [
           "#5c3a24",
@@ -94,6 +106,12 @@
         "grain": "#2e1c10",
         "plank_w": 0.14,
         "plank_l": 1.4
+      },
+      "avg": "#4b3724",
+      "maps": {
+        "color": "/catalog/textures/walnut/color.webp",
+        "normal": "/catalog/textures/walnut/normal.webp",
+        "roughness": "/catalog/textures/walnut/rough.webp"
       }
     },
     {
@@ -103,8 +121,8 @@
         "floor"
       ],
       "pattern": "planks",
-      "tile_m": 1.6,
-      "roughness": 0.6,
+      "tile_m": 1.7,
+      "roughness": 1.27,
       "params": {
         "colors": [
           "#e3d6c3",
@@ -115,6 +133,12 @@
         "grain": "#b8a48a",
         "plank_w": 0.2,
         "plank_l": 1.6
+      },
+      "avg": "#c7b5a3",
+      "maps": {
+        "color": "/catalog/textures/oak_white/color.webp",
+        "normal": "/catalog/textures/oak_white/normal.webp",
+        "roughness": "/catalog/textures/oak_white/rough.webp"
       }
     },
     {
@@ -210,8 +234,8 @@
         "outdoor"
       ],
       "pattern": "tiles",
-      "tile_m": 0.6,
-      "roughness": 0.75,
+      "tile_m": 2.15,
+      "roughness": 1.02,
       "params": {
         "colors": [
           "#b5643f",
@@ -224,6 +248,12 @@
         "rows": 2,
         "grout_w": 0.008,
         "speckle": 0.3
+      },
+      "avg": "#aa825c",
+      "maps": {
+        "color": "/catalog/textures/terracotta/color.webp",
+        "normal": "/catalog/textures/terracotta/normal.webp",
+        "roughness": "/catalog/textures/terracotta/rough.webp"
       }
     },
     {
@@ -367,8 +397,8 @@
         "outdoor"
       ],
       "pattern": "planks",
-      "tile_m": 2.4,
-      "roughness": 0.7,
+      "tile_m": 1.8,
+      "roughness": 1.36,
       "params": {
         "colors": [
           "#9a6a44",
@@ -380,6 +410,12 @@
         "plank_w": 0.14,
         "plank_l": 2.4,
         "gap": 0.006
+      },
+      "avg": "#69452d",
+      "maps": {
+        "color": "/catalog/textures/deck_wood/color.webp",
+        "normal": "/catalog/textures/deck_wood/normal.webp",
+        "roughness": "/catalog/textures/deck_wood/rough.webp"
       }
     },
     {
@@ -390,8 +426,8 @@
         "floor"
       ],
       "pattern": "tiles",
-      "tile_m": 1.2,
-      "roughness": 0.8,
+      "tile_m": 1.8,
+      "roughness": 0.99,
       "params": {
         "colors": [
           "#cfcac0",
@@ -404,6 +440,12 @@
         "rows": 3,
         "grout_w": 0.006,
         "speckle": 0.35
+      },
+      "avg": "#bbae9d",
+      "maps": {
+        "color": "/catalog/textures/stone_paving/color.webp",
+        "normal": "/catalog/textures/stone_paving/normal.webp",
+        "roughness": "/catalog/textures/stone_paving/rough.webp"
       }
     },
     {
@@ -413,8 +455,8 @@
         "outdoor"
       ],
       "pattern": "gravel",
-      "tile_m": 1.0,
-      "roughness": 0.95,
+      "tile_m": 2,
+      "roughness": 1.9,
       "params": {
         "base": "#6f6d69",
         "stones": [
@@ -424,6 +466,12 @@
           "#7d7a74",
           "#3f3e3c"
         ]
+      },
+      "avg": "#aaa79b",
+      "maps": {
+        "color": "/catalog/textures/gravel/color.webp",
+        "normal": "/catalog/textures/gravel/normal.webp",
+        "roughness": "/catalog/textures/gravel/rough.webp"
       }
     },
     {
@@ -459,12 +507,259 @@
         "ground"
       ],
       "pattern": "concrete",
-      "tile_m": 3.0,
-      "roughness": 1.0,
+      "tile_m": 2,
+      "roughness": 1.39,
       "params": {
         "base": "#5a8a37",
         "dark": "#3f6e28",
         "light": "#7aa64a"
+      },
+      "avg": "#6a793a",
+      "maps": {
+        "color": "/catalog/textures/lawn/color.webp",
+        "normal": "/catalog/textures/lawn/normal.webp",
+        "roughness": "/catalog/textures/lawn/rough.webp"
+      }
+    },
+    {
+      "id": "oak_rustic",
+      "name": "Дъб рустик",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.08,
+      "roughness": 0.87,
+      "avg": "#92714f",
+      "maps": {
+        "color": "/catalog/textures/oak_rustic/color.webp",
+        "normal": "/catalog/textures/oak_rustic/normal.webp",
+        "roughness": "/catalog/textures/oak_rustic/rough.webp"
+      }
+    },
+    {
+      "id": "herringbone",
+      "name": "Паркет рибена кост",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 3.4,
+      "roughness": 3.67,
+      "avg": "#a17b54",
+      "maps": {
+        "color": "/catalog/textures/herringbone/color.webp",
+        "normal": "/catalog/textures/herringbone/normal.webp",
+        "roughness": "/catalog/textures/herringbone/rough.webp"
+      }
+    },
+    {
+      "id": "slate",
+      "name": "Шисти антрацит",
+      "kinds": [
+        "floor",
+        "wet",
+        "outdoor"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.3,
+      "roughness": 0.92,
+      "avg": "#4d4f4e",
+      "maps": {
+        "color": "/catalog/textures/slate/color.webp",
+        "normal": "/catalog/textures/slate/normal.webp",
+        "roughness": "/catalog/textures/slate/rough.webp"
+      }
+    },
+    {
+      "id": "wall_tile_long",
+      "name": "Плочки кит-кат",
+      "kinds": [
+        "wet"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.27,
+      "roughness": 0.91,
+      "avg": "#ddd9ce",
+      "maps": {
+        "color": "/catalog/textures/wall_tile_long/color.webp",
+        "normal": "/catalog/textures/wall_tile_long/normal.webp",
+        "roughness": "/catalog/textures/wall_tile_long/rough.webp"
+      }
+    },
+    {
+      "id": "veneer_oak",
+      "name": "Фурнир дъб",
+      "kinds": [
+        "veneer"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.83,
+      "roughness": 0.94,
+      "avg": "#a9845b",
+      "maps": {
+        "color": "/catalog/textures/veneer_oak/color.webp",
+        "normal": "/catalog/textures/veneer_oak/normal.webp",
+        "roughness": "/catalog/textures/veneer_oak/rough.webp"
+      }
+    },
+    {
+      "id": "veneer_walnut",
+      "name": "Фурнир орех",
+      "kinds": [
+        "veneer"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.8,
+      "roughness": 0.8,
+      "avg": "#634c3a",
+      "maps": {
+        "color": "/catalog/textures/veneer_walnut/color.webp",
+        "normal": "/catalog/textures/veneer_walnut/normal.webp",
+        "roughness": "/catalog/textures/veneer_walnut/rough.webp"
+      }
+    },
+    {
+      "id": "veneer_teak",
+      "name": "Фурнир тик",
+      "kinds": [
+        "veneer"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1,
+      "roughness": 0.76,
+      "avg": "#a1774f",
+      "maps": {
+        "color": "/catalog/textures/veneer_teak/color.webp",
+        "normal": "/catalog/textures/veneer_teak/normal.webp",
+        "roughness": "/catalog/textures/veneer_teak/rough.webp"
+      }
+    },
+    {
+      "id": "plaster",
+      "name": "Мазилка гладка",
+      "kinds": [
+        "wall"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 3,
+      "roughness": 1.45,
+      "avg": "#dad2ca",
+      "maps": {
+        "color": "/catalog/textures/plaster/color.webp",
+        "normal": "/catalog/textures/plaster/normal.webp",
+        "roughness": "/catalog/textures/plaster/rough.webp"
+      }
+    },
+    {
+      "id": "stucco",
+      "name": "Мазилка фасадна",
+      "kinds": [
+        "wall"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2,
+      "roughness": 1.08,
+      "avg": "#e3dfdc",
+      "maps": {
+        "color": "/catalog/textures/stucco/color.webp",
+        "normal": "/catalog/textures/stucco/normal.webp",
+        "roughness": "/catalog/textures/stucco/rough.webp"
+      }
+    },
+    {
+      "id": "fabric",
+      "name": "Плат",
+      "kinds": [
+        "fabric"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 0.27,
+      "roughness": 1.1,
+      "avg": "#b7b7b5",
+      "maps": {
+        "color": "/catalog/textures/fabric/color.webp",
+        "normal": "/catalog/textures/fabric/normal.webp",
+        "roughness": "/catalog/textures/fabric/rough.webp"
+      }
+    },
+    {
+      "id": "boucle",
+      "name": "Букле",
+      "kinds": [
+        "fabric"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 0.334,
+      "roughness": 1.35,
+      "avg": "#e2d2c1",
+      "maps": {
+        "color": "/catalog/textures/boucle/color.webp",
+        "normal": "/catalog/textures/boucle/normal.webp",
+        "roughness": "/catalog/textures/boucle/rough.webp"
+      }
+    },
+    {
+      "id": "linen",
+      "name": "Лен",
+      "kinds": [
+        "fabric"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 0.27,
+      "roughness": 1.28,
+      "avg": "#cdd3dc",
+      "maps": {
+        "color": "/catalog/textures/linen/color.webp",
+        "normal": "/catalog/textures/linen/normal.webp",
+        "roughness": "/catalog/textures/linen/rough.webp"
+      }
+    },
+    {
+      "id": "roof_slate",
+      "name": "Плочи за покрив",
+      "kinds": [
+        "roof"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.5,
+      "roughness": 1.23,
+      "avg": "#787a78",
+      "maps": {
+        "color": "/catalog/textures/roof_slate/color.webp",
+        "normal": "/catalog/textures/roof_slate/normal.webp",
+        "roughness": "/catalog/textures/roof_slate/rough.webp"
+      }
+    },
+    {
+      "id": "sand",
+      "name": "Пясък",
+      "kinds": [
+        "outdoor",
+        "ground"
+      ],
+      "pattern": "photo",
+      "tile_m": 6,
+      "roughness": 1,
+      "params": {},
+      "avg": "#82735b",
+      "maps": {
+        "color": "/catalog/textures/sand/color.webp",
+        "normal": "/catalog/textures/sand/normal.webp",
+        "roughness": "/catalog/textures/sand/rough.webp"
       }
     }
   ]

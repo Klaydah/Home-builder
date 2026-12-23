@@ -1,26 +1,29 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Environment, Html, OrbitControls, Sky } from '@react-three/drei';
+import { Html, OrbitControls } from '@react-three/drei';
 import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
-import park from '@pmndrs/assets/hdri/park.exr';
-import inside from '@pmndrs/assets/hdri/apartment.exr';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
-import type { Level, Plan, Surface } from '../types/plan';
+import type { Plan } from '../types/plan';
 import { M, centroid, planBounds, polygonAreaM2 } from '../lib/geometry';
 import { isApartment, worldOf } from '../lib/project';
-import { useCurrentRoom } from '../state/live';
 import { Walls } from './Walls';
 import { Openings } from './Openings';
 import { Floors } from './Floors';
 import { Items } from './Items';
 import { Site } from './Site';
 import { Roof } from './Roof';
-import { FOG, World, lotOf } from './World';
+import { World, dropOf } from './World';
+import { Backdrop } from './Backdrop';
+import { Light, Sun } from './Light';
+import { installGi } from '../gi/shader';
+import { lampRooms } from '../gi/input';
 import { Walker } from './Walker';
 import { GhostClock } from './Ghost';
 import { registerScene } from './exportGlb';
+
+installGi(); // преди първия материал
 
 export type ViewName = 'walk' | 'fly' | 'plan' | 'cut' | 'full' | 'drone';
 
@@ -94,53 +97,6 @@ function CameraRig({ view, center, size }: { view: ViewName; center: THREE.Vecto
   return <OrbitControls ref={controls} makeDefault enableDamping autoRotate={view === 'drone' && !reduce} autoRotateSpeed={0.7} maxPolarAngle={Math.PI * 0.495} minDistance={2} maxDistance={size * 5} />;
 }
 
-function Sun({ hour, center, fog }: { hour: number; center: THREE.Vector3; fog: [number, number] }) {
-  const light = useRef<THREE.DirectionalLight>(null);
-  const { scene } = useThree();
-  const [cx, cz] = [center.x, center.z];
-  const { dir, s } = useMemo(() => {
-    const f = (hour - 6) / 14, el = Math.max(0.06, Math.sin(Math.PI * f) * 1.1), az = Math.PI * f;
-    return { dir: new THREE.Vector3(-Math.cos(az) * Math.cos(el), Math.sin(el), 0.47 * Math.cos(el) + 0.2).normalize(), s: Math.sin(el) };
-  }, [hour]);
-  useEffect(() => {
-    const l = light.current;
-    if (!l) return;
-    l.position.set(cx, 0, cz).addScaledVector(dir, 45);
-    l.target.position.set(cx, 0, cz);
-    l.target.updateMatrixWorld();
-    l.color.set('#ffa25c').lerp(new THREE.Color('#fff6e8'), Math.min(1, s * 1.3));
-    scene.fog = new THREE.Fog(new THREE.Color('#f0d2b4').lerp(new THREE.Color('#cfe0ee'), Math.min(1, s * 1.4)), fog[0], fog[1]);
-  }, [dir, s, cx, cz, scene, fog]);
-  return (
-    <>
-      <Sky distance={4500} sunPosition={dir.toArray()} turbidity={4} rayleigh={1.2} mieCoefficient={0.004} mieDirectionalG={0.85} />
-      <hemisphereLight args={['#ffffff', '#7d8f5c', 0.1 + 0.25 * s]} />
-      <directionalLight
-        ref={light}
-        castShadow
-        intensity={0.6 + 2.2 * s}
-        shadow-mapSize={[2048, 2048]}
-        shadow-bias={-0.0004}
-        shadow-normalBias={0.03}
-        shadow-camera-left={-22}
-        shadow-camera-right={22}
-        shadow-camera-top={22}
-        shadow-camera-bottom={-22}
-        shadow-camera-far={110}
-      />
-    </>
-  );
-}
-
-/** Една мека таванна светлина, която следва стаята на героя: евтино, но стаите не са тъмни. */
-function RoomLight({ level }: { level: Level }) {
-  const id = useCurrentRoom();
-  const r = level.rooms.find((x) => x.id === id);
-  if (!r) return null;
-  const c = centroid(r.polygon);
-  return <pointLight name="helper" position={[M(c[0]), M((level.elevation ?? 0) + level.ceiling_height) - 0.35, M(c[1])]} intensity={9} distance={11} decay={1.5} color="#fff1dc" />;
-}
-
 function Label({ position, title, sub }: { position: [number, number, number]; title: string; sub?: string }) {
   return (
     <Html position={position} center zIndexRange={[10, 0]} style={{ pointerEvents: 'none' }}>
@@ -201,36 +157,28 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
   const site2 = useMemo<[number, number]>(() => [center.x, center.z], [center]);
   const size = M(b.size);
   const world = worldOf(plan.property), apartment = isApartment(plan), ego = isEgo(view);
-  const room = useCurrentRoom();
   const cut = view === 'cut' ? 105 : null;
   const roof = ego || (layers.roof && cut === null);
-  const fog = FOG[world];
+  const drop = dropOf(plan);
+  const lamps = useMemo(() => new Set(lampRooms(plan).map((r) => r.id)), [plan]);
   const touchItem = (id: string, d: number) => onTouch({ kind: 'item', id }, d);
-  // улицата е без трева
-  const bare = useMemo<Surface[]>(() => {
-    if (apartment || !plan.site) return [];
-    const l = lotOf(plan), far = 6000, cm = (n: number) => n * 100;
-    const [x0, x1, z0, z1] = l.street === 'n' ? [-far, far, cm(l.z0) - 1100, cm(l.z0)] : l.street === 's' ? [-far, far, cm(l.z1), cm(l.z1) + 1100] : l.street === 'w' ? [cm(l.x0) - 1100, cm(l.x0), -far, far] : [cm(l.x1), cm(l.x1) + 1100, -far, far];
-    return [{ id: 'street', type: 'path', polygon: [[x0, z0], [x1, z0], [x1, z1], [x0, z1]] }];
-  }, [plan, apartment]);
-
   return (
-    <Canvas frameloop={paused ? 'never' : 'always'} shadows dpr={quality === 'high' ? [1, 2] : [1, 1.25]} camera={{ fov: 45, near: 0.1, far: 900 }} gl={{ antialias: true, toneMapping: THREE.AgXToneMapping }} onPointerMissed={(e) => { if (e.type === 'click' && !ego) onSelect(null); }}>
+    <Canvas frameloop={paused ? 'never' : 'always'} shadows dpr={quality === 'high' ? [1, 2] : [1, 1.25]} camera={{ fov: 45, near: 0.1, far: 1500 }} gl={{ antialias: true, toneMapping: THREE.AgXToneMapping }} onPointerMissed={(e) => { if (e.type === 'click' && !ego) onSelect(null); }}>
       <SceneHandle />
       <GhostClock />
-      <Environment files={ego && (apartment || !!room) ? inside : park} environmentIntensity={ego ? 0.7 : 0.9} />
-      {ego && <ambientLight color="#fff0dc" intensity={0.35} />}
-      <Sun hour={sunHour} center={center} fog={fog} />
+      <Backdrop world={world} hour={sunHour} center={site2} ground={-drop - 0.02} height={drop ? 9 : 1.7} radius={drop ? 160 : 45} />
+      <Sun hour={sunHour} center={center} big={quality === 'high'} />
+      <Light plan={plan} world={world} hour={sunHour} quality={quality} inside={cut === null} />
       {quality === 'fast' && <PlainRender />}
       {quality === 'high' && (
         <EffectComposer multisampling={4}>
-          <N8AO aoRadius={0.6} intensity={2.2} distanceFalloff={0.6} halfRes />
+          <N8AO aoRadius={0.45} intensity={1.7} distanceFalloff={0.6} halfRes />
           <ToneMapping mode={ToneMappingMode.AGX} />
         </EffectComposer>
       )}
       {ego ? <Walker plan={plan} fly={view === 'fly'} outdoor={!apartment} spawn={spawn} onCenterClick={onCenterClick} /> : <CameraRig view={view} center={center} size={size} />}
 
-      {(layers.yard || ego) && <World plan={plan} world={world} cutaway={!roof} />}
+      {(layers.yard || ego) && <World plan={plan} cutaway={!roof} />}
 
       {plan.levels.map((lvl) => {
         const floorY = M(lvl.elevation ?? 0);
@@ -239,8 +187,7 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
             <Floors level={lvl} selectedRoom={sel('room')} onSelectRoom={(id) => { if (!ego) onSelect({ kind: 'room', id }); }} />
             <Walls level={lvl} cutHeight={cut} />
             <Openings level={lvl} cut={cut} selectedId={sel('opening')} onPick={(id, d) => onTouch({ kind: 'opening', id }, d)} />
-            {roof && <Roof level={lvl} flat={!apartment} />}
-            {ego && <RoomLight level={lvl} />}
+            {roof && <Roof level={lvl} flat={!apartment} lamps={lamps} />}
             {layers.furniture && <Items items={lvl.items ?? []} floorY={floorY} selectedId={sel('item')} onSelect={touchItem} lite={quality === 'fast'} />}
             {layers.labels && cut !== null &&
               lvl.rooms.map((r) => {
@@ -258,8 +205,9 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
             site={plan.site}
             center={site2}
             showGrass={layers.yard}
-            bare={bare}
-            blades={quality === 'high' ? 34000 : 9000}
+            world={world}
+            reach={ego ? 26 : 75}
+            blades={quality === 'high' ? 60000 : 9000}
             selectedSurface={sel('surface')}
             onSelectSurface={(id) => { if (!ego) onSelect({ kind: 'surface', id }); }}
           />

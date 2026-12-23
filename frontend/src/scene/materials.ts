@@ -9,10 +9,12 @@ import { getMaterial } from '../materials/library';
 /** UV на ShapeGeometry/ExtrudeGeometry са в метри, затова библиотеката сама слага repeat = 1 / tile_m. */
 export const floorMaterial = (id?: string) => getMaterial(id);
 
-export const wallMaterials = {
-  exterior: new THREE.MeshStandardMaterial({ color: '#efebe4', roughness: 0.95 }),
-  interior: new THREE.MeshStandardMaterial({ color: '#efece5', roughness: 0.9 }),
-};
+/** Боята е цветът, снимката дава само грапавините на мазилката. */
+function painted(id: string, color: string) {
+  const src = getMaterial(id) as THREE.MeshStandardMaterial;
+  return new THREE.MeshStandardMaterial({ color, normalMap: src.normalMap, normalScale: new THREE.Vector2(0.7, 0.7), roughnessMap: src.roughnessMap, roughness: src.roughness, shadowSide: THREE.DoubleSide });
+}
+export const wallMaterials = { exterior: painted('stucco', '#efebe4'), interior: painted('plaster', '#f0ede7') };
 
 export const glassMaterial = new THREE.MeshPhysicalMaterial({
   color: '#dfeef7',
@@ -29,9 +31,3 @@ export const glassMaterial = new THREE.MeshPhysicalMaterial({
 export const skirtingMaterial = new THREE.MeshPhysicalMaterial({ color: '#f4f2ed', roughness: 0.45, clearcoat: 0.2 });
 
 export const frameMaterial = new THREE.MeshStandardMaterial({ color: '#3b3f45', roughness: 0.4, metalness: 0.5 });
-
-export const groundMaterial = (ground: string) =>
-  new THREE.MeshStandardMaterial({
-    color: ground === 'gravel' ? '#b7b2a6' : ground === 'soil' ? '#6d5038' : ground === 'sand' ? '#dcc596' : '#5d8a3a',
-    roughness: 1,
-  });

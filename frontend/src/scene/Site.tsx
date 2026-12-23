@@ -4,7 +4,9 @@ import type { ThreeEvent } from '@react-three/fiber';
 import type { Pt, Site as SiteT, Surface } from '../types/plan';
 import { M, pointInPolygon } from '../lib/geometry';
 import { getMaterial, getMaterialDef } from '../materials/library';
-import { groundMaterial } from './materials';
+import { averageColor } from '../materials/library';
+import { PANO } from './worlds';
+import type { WorldName } from '../types/plan';
 
 const DEFAULT_SURFACE_MATERIAL: Record<string, string> = {
   terrace: 'stone_paving',
@@ -21,20 +23,45 @@ interface Props {
   showGrass: boolean;
   selectedSurface: string | null;
   onSelectSurface: (id: string) => void;
-  /** зони без трева извън парцела (улица, тротоар) */
-  bare?: Surface[];
+  world: WorldName;
+  /** докъде стига нашата трева, метри; по-нататък е снимката */
+  reach: number;
   blades: number;
 }
 
+
 /** Терен (с изрязани басейни), тераси/алеи/паркоместа, басейни и трева с instancing. */
-export function Site({ site, center, showGrass, selectedSurface, onSelectSurface, bare = [], blades }: Props) {
+let fade: THREE.Texture | null = null;
+/** Нашата трева прелива в тревата от снимката: цветът се изравнява, краят избледнява. */
+function lawnMaterial(id: string, world: WorldName, center: [number, number], GROUND_R: number) {
+  const m = (getMaterial(id) as THREE.MeshStandardMaterial).clone();
+  if (!fade) {
+    const c = document.createElement('canvas'), g = (c.width = c.height = 256, c.getContext('2d')!), r = g.createRadialGradient(128, 128, 58, 128, 128, 126);
+    r.addColorStop(0, '#fff'); r.addColorStop(0.5, '#999'); r.addColorStop(1, '#000');
+    g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+    fade = new THREE.CanvasTexture(c);
+  }
+  const a = fade.clone();
+  a.needsUpdate = true;
+  a.repeat.setScalar(1 / (2 * GROUND_R));
+  a.offset.set(0.5 - center[0] / (2 * GROUND_R), 0.5 + center[1] / (2 * GROUND_R));
+  m.alphaMap = a; m.transparent = true; m.depthWrite = false;
+  m.color.copy(lawnTint(world, averageColor(id)));
+  return m;
+}
+function lawnTint(world: WorldName, base: number[]) {
+  const g = PANO[world].ground;
+  return new THREE.Color(...(g.map((v, i) => Math.min(3, (v * 0.72) / base[i])) as [number, number, number]));
+}
+
+export function Site({ site, center, showGrass, selectedSurface, onSelectSurface, world, blades, reach }: Props) {
   const ground = site.ground ?? 'lawn';
   const surfaces = site.surfaces ?? [];
   const pools = surfaces.filter((s) => s.type === 'pool');
   const flat = surfaces.filter((s) => s.type !== 'pool' && s.type !== 'lawn');
 
   const groundGeo = useMemo(() => {
-    const R = 90;
+    const R = reach;
     const shape = new THREE.Shape([
       new THREE.Vector2(center[0] - R, -(center[1] - R)),
       new THREE.Vector2(center[0] + R, -(center[1] - R)),
@@ -45,8 +72,9 @@ export function Site({ site, center, showGrass, selectedSurface, onSelectSurface
     const g = new THREE.ShapeGeometry(shape);
     g.rotateX(-Math.PI / 2);
     return g;
-  }, [center, pools]);
+  }, [center, pools, reach]);
 
+  const lawn = useMemo(() => lawnMaterial(ground === 'sand' ? 'sand' : ground === 'lawn' ? 'lawn' : 'gravel', world, center, reach), [ground, world, center, reach]);
   const flatMeshes = useMemo(
     () =>
       flat.map((s) => {
@@ -64,9 +92,7 @@ export function Site({ site, center, showGrass, selectedSurface, onSelectSurface
 
   return (
     <group>
-      {ground !== 'none' && (
-        <mesh name="ground" userData={{ noExport: true }} geometry={groundGeo} position-y={-0.005} receiveShadow material={ground === 'lawn' ? getMaterial('lawn', [1 / 3, 1 / 3]) : groundMaterial(ground)} />
-      )}
+      {ground !== 'none' && <mesh name="ground" userData={{ noExport: true }} geometry={groundGeo} position-y={-0.005} renderOrder={-5} receiveShadow material={lawn} />}
       {flatMeshes.map(({ s, geo, mat }) => (
         <mesh key={s.id} geometry={geo} material={mat} receiveShadow onClick={click(s.id)}>
           {selectedSurface === s.id && <Outline poly={s.polygon} y={M(s.height ?? 0) + 0.01} />}
@@ -75,7 +101,7 @@ export function Site({ site, center, showGrass, selectedSurface, onSelectSurface
       {pools.map((p) => (
         <Pool key={p.id} surface={p} selected={selectedSurface === p.id} onClick={click(p.id)} />
       ))}
-      {ground === 'lawn' && showGrass && <Grass surfaces={[...surfaces, ...bare]} center={center} count={blades} />}
+      {ground === 'lawn' && showGrass && <Grass surfaces={surfaces} world={world} center={center} count={blades} />}
     </group>
   );
 }
@@ -87,6 +113,25 @@ function Outline({ poly, y }: { poly: Pt[]; y: number }) {
       <lineBasicMaterial color="#1240e0" />
     </lineLoop>
   );
+}
+
+/** Вода с леки вълнички: нормалите са сума от няколко синуса, затова се повтарят без шев. */
+let waterMat: THREE.MeshPhysicalMaterial | null = null;
+function water() {
+  if (waterMat) return waterMat;
+  const N = 256, px = new Uint8Array(N * N * 4), K = [[1, 2, 0.3], [3, -1, 1.7], [-2, 4, 4.1], [5, 3, 2.2], [-6, 5, 0.9], [7, -8, 5.3], [11, 6, 3.1]];
+  for (let y = 0; y < N; y++)
+    for (let x = 0; x < N; x++) {
+      let a = 0, b = 0;
+      for (const [u, v, f] of K) { const c = Math.cos(((u * x + v * y) / N) * Math.PI * 2 + f) / Math.hypot(u, v); a += c * u * 0.06; b += c * v * 0.06; }
+      px.set([127 + a * 127, 127 + b * 127, 250, 255], (y * N + x) * 4);
+    }
+  const t = new THREE.DataTexture(px, N, N);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  t.repeat.setScalar(0.35);
+  t.needsUpdate = true;
+  return (waterMat = new THREE.MeshPhysicalMaterial({ color: '#2f9fbd', roughness: 0.03, normalMap: t, normalScale: new THREE.Vector2(0.35, 0.35), ior: 1.33, transparent: true, opacity: 0.5, depthWrite: false }));
 }
 
 /** Басейн: облицован с мозайка, вода и каменен борд. Полигонът е вътрешният ръб. */
@@ -130,9 +175,7 @@ function Pool({ surface, selected, onClick }: { surface: Surface; selected: bool
         </mesh>
       ))}
       <mesh geometry={parts.floor} position-y={-depth} material={getMaterial(surface.material ?? 'mosaic_blue')} receiveShadow />
-      <mesh geometry={parts.floor} position-y={-0.1}>
-        <meshPhysicalMaterial color="#3fa9c4" roughness={0.04} metalness={0} transmission={0.55} thickness={1} ior={1.33} transparent opacity={0.78} />
-      </mesh>
+      <mesh geometry={parts.floor} position-y={-0.1} material={water()} />
       <mesh geometry={parts.copingGeo} material={getMaterial('stone_paving')} receiveShadow castShadow />
       {selected && <Outline poly={surface.polygon} y={0.06} />}
     </group>
@@ -140,10 +183,10 @@ function Pool({ surface, selected, onClick }: { surface: Surface; selected: bool
 }
 
 /** Трева: хиляди тънки стръкчета с едно копие на геометрията (instancing). */
-function Grass({ surfaces, center, count: N }: { surfaces: Surface[]; center: [number, number]; count: number }) {
+function Grass({ surfaces, world, center, count: N }: { surfaces: Surface[]; world: WorldName; center: [number, number]; count: number }) {
   const ref = useRef<THREE.InstancedMesh>(null);
   const blade = useMemo(() => {
-    const g = new THREE.PlaneGeometry(0.035, 1, 1, 3);
+    const g = new THREE.PlaneGeometry(0.009, 1, 1, 3);
     g.translate(0, 0.5, 0);
     const p = g.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) {
@@ -165,22 +208,23 @@ function Grass({ surfaces, center, count: N }: { surfaces: Surface[]; center: [n
     let seed = 42;
     const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     for (let guard = 0; n < N && guard < N * 3; guard++) {
-      const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 22;
+      const a = rnd() * Math.PI * 2, r = Math.pow(rnd(), 0.62) * 17;
       const x = center[0] + Math.cos(a) * r, z = center[1] + Math.sin(a) * r;
       if (polys.some((p) => pointInPolygon([x * 100, z * 100], p))) continue;
       d.position.set(x, 0, z);
       d.rotation.set(0, rnd() * Math.PI * 2, 0);
-      d.scale.set(1, 0.06 + rnd() * 0.1, 1);
+      d.scale.set(1, 0.025 + rnd() * 0.055 * (1 - r / 30), 1);
       d.updateMatrix();
       mesh.setMatrixAt(n, d.matrix);
-      mesh.setColorAt(n, col.setHSL(0.22 + rnd() * 0.07, 0.5, 0.25 + rnd() * 0.15));
+      const g = PANO[world].ground, k = 0.55 + rnd() * 0.7;
+      mesh.setColorAt(n, col.setRGB(g[0] * k * (0.8 + rnd() * 0.5), g[1] * k, g[2] * k));
       n++;
     }
     mesh.count = n;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [JSON.stringify(surfaces.map((s) => s.polygon)), center, N]);
+  }, [JSON.stringify(surfaces.map((s) => s.polygon)), center, N, world]);
 
   return (
     <instancedMesh key={N} ref={ref} args={[blade, undefined, N]} userData={{ noExport: true }} receiveShadow raycast={() => null}>

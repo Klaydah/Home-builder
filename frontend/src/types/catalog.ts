@@ -41,6 +41,8 @@ export interface CatalogItem {
   action?: 'open' | 'switch';
   /** polyhaven | khronos | local (лични модели, не се качват в git) */
   source?: string;
+  /** среден цвят на модела: оцветява отразената от него светлина */
+  tint?: string;
   license_note?: string;
 }
 

@@ -46,6 +46,8 @@ export interface Room {
   polygon: Pt[];
   area_plan_m2?: number | null;
   floor_material?: string;
+  /** облицовка на стените; баня и WC имат плочки и без него, 'none' ги маха */
+  wall_material?: string;
   label_at?: Pt;
 }
 

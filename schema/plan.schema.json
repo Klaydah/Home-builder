@@ -247,6 +247,10 @@
           "type": "string",
           "default": "wood"
         },
+        "wall_material": {
+          "type": "string",
+          "description": "Облицовка на стените (id от catalog/materials.json). Баня и WC имат плочки по подразбиране; none ги маха."
+        },
         "label_at": {
           "$ref": "#/$defs/point"
         }

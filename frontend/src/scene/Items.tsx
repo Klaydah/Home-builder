@@ -7,6 +7,7 @@ import type { CatalogItem } from '../types/catalog';
 import { getCatalogItem } from '../data/sources';
 import { builders, fallbackBuilder } from '../catalog/builders';
 import { M } from '../lib/geometry';
+import { SMALL, shrink } from '../materials/library';
 import { useActive } from '../state/live';
 import { Ghost, ghostMaterial } from './Ghost';
 
@@ -31,10 +32,10 @@ class ModelGuard extends Component<{ fallback: ReactNode; children: ReactNode },
 }
 
 /** .glb модел, мащабиран да се побере в размера от каталога. Точката за реалистични модели (v0.4). */
-function GltfModel({ url, w, d, h, native, ghost }: { url: string; w: number; d: number; h: number; native: boolean; ghost: boolean }) {
+function GltfModel({ url, w, d, h, native, ghost, c: paint }: { url: string; w: number; d: number; h: number; native: boolean; ghost: boolean; c: Record<string, string> }) {
   const { scene } = useGLTF(url);
   const obj = useMemo(() => {
-    const clone = scene.clone(true);
+    const clone = scene.clone(true), painted = new Map<THREE.Material, THREE.Material>();
     if (!native) {
       // разтягане до размера от каталога (за модели без реален мащаб)
       const size = new THREE.Box3().setFromObject(clone).getSize(new THREE.Vector3());
@@ -51,8 +52,18 @@ function GltfModel({ url, w, d, h, native, ghost }: { url: string; w: number; d:
         mesh.material = ghostMaterial;
         return;
       }
+      // нашите меки мебели: вариантът сменя цвета на плата по името на материала
+      const repaint = (m: THREE.Material) => {
+        const hex = paint[m.name];
+        if (!hex) return m;
+        let p = painted.get(m) as THREE.MeshStandardMaterial | undefined;
+        if (!p) { p = m.clone() as THREE.MeshStandardMaterial; p.color.set(hex); if (url.includes('curtain')) { p.defines = { ...p.defines, GI_THIN: '' }; p.side = THREE.DoubleSide; } painted.set(m, p); }
+        return p;
+      };
+      mesh.material = Array.isArray(mesh.material) ? mesh.material.map(repaint) : repaint(mesh.material);
       // листа и цветове с прозрачност: alpha test вместо смесване, за да няма грешки в подреждането и сенките
       for (const m of ([] as THREE.Material[]).concat(mesh.material)) {
+        if (SMALL) for (const v of Object.values(m)) if ((v as THREE.Texture)?.isTexture) shrink(v as THREE.Texture, 512);
         const sm = m as THREE.MeshStandardMaterial;
         if (sm.transparent && sm.map && sm.opacity === 1) {
           sm.transparent = false;
@@ -62,7 +73,7 @@ function GltfModel({ url, w, d, h, native, ghost }: { url: string; w: number; d:
       }
     });
     return clone;
-  }, [scene, w, d, h, native, ghost]);
+  }, [scene, w, d, h, native, ghost, paint, url]);
   return <primitive object={obj} />;
 }
 
@@ -80,8 +91,9 @@ function slotMaterials(cat: CatalogItem, item: Item) {
   return out;
 }
 
+const NONE: Record<string, string> = {};
 function variantColors(cat: CatalogItem, variantId?: string) {
-  return (cat.variants.find((v) => v.id === variantId) ?? cat.variants[0])?.colors ?? {};
+  return (cat.variants.find((v) => v.id === variantId) ?? cat.variants[0])?.colors ?? NONE;
 }
 
 function Hose({ item, cat }: { item: Item; cat: CatalogItem }) {
@@ -104,19 +116,19 @@ function OneItem({ item, cat, floorY, selected, onSelect, lite }: { item: Item; 
   const [sw, sd, sh] = item.size ?? variant?.size ?? cat.size;
   const [w, d, h] = [M(sw), M(sd), M(sh ?? cat.size[2])];
   const heavyTree = lite && cat.id === 'tree_real';
-  const modelUrl = heavyTree ? undefined : (variant?.model_url ?? cat.model.url);
-  const Build = heavyTree ? builders.tree : (cat.model.builder && builders[cat.model.builder]) || fallbackBuilder;
-  const c = heavyTree ? { leaf: '#4c7a3a', bark: '#5d4632' } : variantColors(cat, item.variant);
+  const modelUrl = heavyTree ? '/catalog/models/tree_small_lite.glb' : (variant?.model_url ?? cat.model.url);
+  const Build = (cat.model.builder && builders[cat.model.builder]) || fallbackBuilder;
+  const c = variantColors(cat, item.variant);
   const ghost = !!item.placeholder;
   const click = (e: ThreeEvent<MouseEvent>) => {
     e.stopPropagation();
     onSelect(item.id, e.delta);
   };
   const body =
-    (cat.model.type === 'gltf' || heavyTree) && modelUrl ? (
+    cat.model.type === 'gltf' && modelUrl ? (
       <ModelGuard key={modelUrl} fallback={fallbackBuilder({ w, d, h, c })}>
         <Suspense fallback={null}>
-          <GltfModel url={modelUrl} w={w} d={d} h={h} native={cat.model.fit !== 'stretch'} ghost={ghost} />
+          <GltfModel url={modelUrl} w={w} d={d} h={h} native={cat.model.fit !== 'stretch'} ghost={ghost} c={c} />
         </Suspense>
       </ModelGuard>
     ) : (

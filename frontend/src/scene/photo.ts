@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { PhysicalSpotLight, WebGLPathTracer } from 'three-gpu-pathtracer';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
-import { EXRLoader } from 'three/examples/jsm/loaders/EXRLoader.js';
-import type { Plan, WorldName } from '../types/plan';
+import type { Plan } from '../types/plan';
 import { worldOf } from '../lib/project';
 import { M, pointInPolygon } from '../lib/geometry';
+import { loadSky } from './worlds';
 import { copyScene, getHandle } from './exportGlb';
 
 /**
@@ -12,16 +12,6 @@ import { copyScene, getHandle } from './exportGlb';
  * Светлината се отразява от стените, както в Blender Cycles; картината се изчиства с всяка проба.
  * Работи върху копие на сцената, за да не пипа живите материали.
  */
-/** Истинска снимка на небето и околността (CC0) според света. */
-const SKY: Record<WorldName, () => Promise<{ default: string }>> = {
-  city: () => import('@pmndrs/assets/hdri/city.exr'),
-  forest: () => import('@pmndrs/assets/hdri/forest.exr'),
-  mountain: () => import('@pmndrs/assets/hdri/forest.exr'),
-  beach: () => import('@pmndrs/assets/hdri/sky.exr'),
-  field: () => import('@pmndrs/assets/hdri/park.exr'),
-  suburb: () => import('@pmndrs/assets/hdri/park.exr'),
-};
-
 /**
  * Светлинни портали: мек прожектор пред всеки прозорец, насочен навътре.
  * Лъчите намират прозореца веднага, вместо случайно, и стаята се изчиства десетки пъти по-бързо.
@@ -97,16 +87,18 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
   const h = getHandle();
   if (!h) throw new Error('Няма отворена 3D сцена');
   const scene = new THREE.Scene();
-  scene.add(copyScene({ pose: true }));
-  const sky = await new EXRLoader().setDataType(THREE.FloatType).loadAsync((await SKY[worldOf(o.plan.property)]()).default);
-  // слънцето е отделна светлина; без таван на яркостта няколко пиксела от снимката стават бели точки по стените
-  const px = sky.image.data as unknown as Float32Array;
-  for (let i = 0; i < px.length; i += 4) {
-    const k = Math.max(px[i], px[i + 1], px[i + 2]);
-    if (k > 3) for (let c = 0; c < 3; c++) px[i + c] *= 3 / k;
+  const copy = copyScene({ pose: true });
+  // снимка отвътре: дърветата са милиони триъгълници, а през прозореца се вижда панорамата
+  const eye = h.camera.position, indoors = o.plan.levels[0].rooms.some((r) => pointInPolygon([eye.x * 100, eye.z * 100], r.polygon));
+  if (indoors) {
+    const far: THREE.Object3D[] = [];
+    copy.traverse((x) => { if (/^item:(tree|shrub|fern|dandelion|boulder|rock)/.test(x.name)) far.push(x); });
+    far.forEach((x) => x.removeFromParent());
   }
+  scene.add(copy);
+  const { env } = await loadSky(worldOf(o.plan.property));
+  const sky = env.clone();
   sky.needsUpdate = true;
-  sky.mapping = THREE.EquirectangularReflectionMapping;
   scene.environment = scene.background = sky;
   scene.environmentIntensity = 1.3;
   scene.backgroundIntensity = 0.75;
@@ -127,6 +119,7 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
       m.castShadow = false;
       m.side = THREE.DoubleSide;
     }
+    m.aoMap = null; // сенките в ъглите ги смятат самите лъчи; спестява текстури
     if (m.emissiveIntensity && m.emissiveIntensity < 0.4) m.emissiveIntensity = 0;
     seen.set(src, m);
     return m;
@@ -139,10 +132,17 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
   // слънцето и включените лампи
   h.scene.updateMatrixWorld(true);
   h.scene.traverse((x) => {
+    if (x.name === 'lamp-disc') {
+      const c = new THREE.PointLight('#ffe3bd', 4, 0, 2);
+      x.getWorldPosition(c.position);
+      c.position.y -= 0.15;
+      scene.add(c);
+      return;
+    }
     const l = x as THREE.Light;
     if (!l.isLight || l.name === 'helper') return;
     if ((l as THREE.DirectionalLight).isDirectionalLight) {
-      const d = l as THREE.DirectionalLight, c = new THREE.DirectionalLight(d.color, d.intensity * 3);
+      const d = l as THREE.DirectionalLight, c = new THREE.DirectionalLight(d.color, d.intensity * 1.6);
       d.getWorldPosition(c.position);
       d.target.getWorldPosition(c.target.position);
       scene.add(c, c.target);

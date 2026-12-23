@@ -11,16 +11,28 @@ export function PhotoMode({ plan, indoor, onClose }: { plan: Plan; indoor: boole
   const [err, setErr] = useState('');
   const [exp, setExp] = useState(indoor ? 1.6 : 0.9);
   const phone = matchMedia('(pointer: coarse)').matches;
+  // ако видеопаметта не стигне, започва отначало с по-малки текстури
+  const [size, setSize] = useState(phone || (import.meta.env.DEV && (window as { __photo?: number }).__photo) ? 512 : 1024);
   const goal = phone ? 150 : 400;
 
   useEffect(() => {
     let raf = 0, last = -1, dead = false;
     const box = canvas.current!.parentElement!.getBoundingClientRect(), test = import.meta.env.DEV && (window as { __photo?: number }).__photo;
     const w = test || Math.min(phone ? 900 : 1920, Math.round(box.width * Math.min(devicePixelRatio, 1.5)));
+    const lost = (e: Event) => {
+      if (dead) return;
+      e.preventDefault();
+      dead = true;
+      if (size > 128) setSize(size / 2);
+      else setErr('Видеопаметта не стига за „Фото“. Затвори другите раздели и опитай пак.');
+    };
+    const el = canvas.current!;
+    el.addEventListener('webglcontextlost', lost);
+    setN(0);
     // първо се показва съобщението, после тежката подготовка
     const t = setTimeout(async () => {
       try {
-        const r = await startPhoto(canvas.current!, { plan, width: w, height: Math.round((w * box.height) / box.width), textures: test || phone ? 512 : 1024, bounces: 6, exposure: exp });
+        const r = await startPhoto(canvas.current!, { plan, width: w, height: Math.round((w * box.height) / box.width), textures: size, bounces: 6, exposure: exp });
         if (dead) return r.stop();
         run.current = r;
       } catch (e) {
@@ -36,6 +48,7 @@ export function PhotoMode({ plan, indoor, onClose }: { plan: Plan; indoor: boole
       loop();
     }, 60);
     return () => {
+      el.removeEventListener('webglcontextlost', lost);
       dead = true;
       clearTimeout(t);
       cancelAnimationFrame(raf);
@@ -43,11 +56,11 @@ export function PhotoMode({ plan, indoor, onClose }: { plan: Plan; indoor: boole
       run.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [size]);
 
   return (
     <div className="photo">
-      <canvas ref={canvas} />
+      <canvas key={size} ref={canvas} />
       <div className="photobar">
         <div className="progress"><b style={{ width: `${Math.min(100, (n / goal) * 100)}%` }} /></div>
         <span role="status">{err || (n === 0 ? 'Подготвям сцената…' : n >= goal ? 'Готово' : `Изчиствам картината: ${Math.round((n / goal) * 100)}%`)}</span>
