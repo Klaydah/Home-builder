@@ -494,7 +494,7 @@
           "name": "Склад",
           "type": "storage",
           "area_plan_m2": 3.0,
-          "floor_material": "concrete_polished",
+          "floor_material": "porcelain_grey",
           "label_at": [
             367,
             110
@@ -684,7 +684,7 @@
           "name": "Спалня 2",
           "type": "bedroom",
           "area_plan_m2": 13.2,
-          "floor_material": "oak_smoked",
+          "floor_material": "oak_natural",
           "label_at": [
             940,
             770
@@ -721,7 +721,7 @@
         {
           "id": "k1",
           "catalog_id": "kitchen_counter",
-          "variant": "white",
+          "variant": "oak",
           "position": [
             126,
             42
@@ -740,7 +740,7 @@
         {
           "id": "k2",
           "catalog_id": "kitchen_counter",
-          "variant": "white",
+          "variant": "oak",
           "position": [
             72,
             102
@@ -759,7 +759,7 @@
         {
           "id": "k3",
           "catalog_id": "upper_cabinet",
-          "variant": "white",
+          "variant": "oak",
           "position": [
             126,
             30
@@ -783,170 +783,6 @@
           ],
           "rotation": 0,
           "room": "r-kitchen"
-        },
-        {
-          "id": "s1",
-          "catalog_id": "shelf",
-          "position": [
-            367,
-            31
-          ],
-          "rotation": 0,
-          "size": [
-            141,
-            38,
-            200
-          ],
-          "room": "r-storage"
-        },
-        {
-          "id": "d1",
-          "catalog_id": "dining_table_round",
-          "variant": "walnut",
-          "position": [
-            160,
-            390
-          ],
-          "room": "r-living"
-        },
-        {
-          "id": "d2",
-          "catalog_id": "chair",
-          "variant": "fabric_brown",
-          "position": [
-            241,
-            415
-          ],
-          "rotation": 253,
-          "room": "r-living"
-        },
-        {
-          "id": "d3",
-          "catalog_id": "chair",
-          "variant": "fabric_brown",
-          "position": [
-            161,
-            475
-          ],
-          "rotation": 181,
-          "room": "r-living"
-        },
-        {
-          "id": "d4",
-          "catalog_id": "chair",
-          "variant": "fabric_brown",
-          "position": [
-            80,
-            417
-          ],
-          "rotation": 109,
-          "room": "r-living"
-        },
-        {
-          "id": "d5",
-          "catalog_id": "chair",
-          "variant": "fabric_brown",
-          "position": [
-            109,
-            322
-          ],
-          "rotation": 37,
-          "room": "r-living"
-        },
-        {
-          "id": "d6",
-          "catalog_id": "chair",
-          "variant": "fabric_brown",
-          "position": [
-            209,
-            321
-          ],
-          "rotation": 325,
-          "room": "r-living"
-        },
-        {
-          "id": "l1",
-          "catalog_id": "rug",
-          "variant": "sand",
-          "position": [
-            225,
-            670
-          ],
-          "size": [
-            230,
-            260,
-            1
-          ],
-          "room": "r-living"
-        },
-        {
-          "id": "l2",
-          "catalog_id": "sofa_leather",
-          "position": [
-            61,
-            675
-          ],
-          "rotation": 90,
-          "room": "r-living"
-        },
-        {
-          "id": "l3",
-          "catalog_id": "coffee_table",
-          "position": [
-            205,
-            670
-          ],
-          "room": "r-living"
-        },
-        {
-          "id": "l4",
-          "catalog_id": "sofa_velvet",
-          "position": [
-            190,
-            862
-          ],
-          "rotation": 180,
-          "room": "r-living"
-        },
-        {
-          "id": "l5",
-          "catalog_id": "tv_unit",
-          "variant": "walnut",
-          "position": [
-            422,
-            675
-          ],
-          "rotation": 270,
-          "room": "r-living"
-        },
-        {
-          "id": "l6",
-          "catalog_id": "tv",
-          "position": [
-            428,
-            675
-          ],
-          "rotation": 270,
-          "elevation": 55,
-          "room": "r-living"
-        },
-        {
-          "id": "l7",
-          "catalog_id": "plant_potted",
-          "position": [
-            55,
-            290
-          ],
-          "room": "r-living"
-        },
-        {
-          "id": "l8",
-          "catalog_id": "plant_potted",
-          "position": [
-            405,
-            880
-          ],
-          "room": "r-living"
         },
         {
           "id": "b1",
@@ -981,37 +817,6 @@
           "room": "r-bed1"
         },
         {
-          "id": "b3",
-          "catalog_id": "bed_single",
-          "position": [
-            561,
-            690
-          ],
-          "rotation": 90,
-          "room": "r-bed1"
-        },
-        {
-          "id": "b4",
-          "catalog_id": "desk",
-          "position": [
-            585,
-            825
-          ],
-          "rotation": 180,
-          "room": "r-bed1"
-        },
-        {
-          "id": "b5",
-          "catalog_id": "chair",
-          "variant": "fabric_grey",
-          "position": [
-            585,
-            760
-          ],
-          "rotation": 0,
-          "room": "r-bed1"
-        },
-        {
           "id": "m1",
           "catalog_id": "wardrobe",
           "variant": "white",
@@ -1041,37 +846,6 @@
             58,
             220
           ],
-          "room": "r-bed2"
-        },
-        {
-          "id": "m3",
-          "catalog_id": "bed_double",
-          "variant": "oak",
-          "position": [
-            1015,
-            570
-          ],
-          "rotation": 270,
-          "room": "r-bed2"
-        },
-        {
-          "id": "m4",
-          "catalog_id": "nightstand",
-          "position": [
-            1093,
-            445
-          ],
-          "rotation": 270,
-          "room": "r-bed2"
-        },
-        {
-          "id": "m5",
-          "catalog_id": "nightstand",
-          "position": [
-            1093,
-            695
-          ],
-          "rotation": 270,
           "room": "r-bed2"
         },
         {
@@ -1155,145 +929,6 @@
           "room": "r-hall"
         },
         {
-          "id": "l9",
-          "catalog_id": "armchair_sheen",
-          "position": [
-            330,
-            560
-          ],
-          "rotation": 311,
-          "room": "r-living"
-        },
-        {
-          "id": "l10",
-          "catalog_id": "pouf_silk",
-          "position": [
-            300,
-            770
-          ],
-          "room": "r-living"
-        },
-        {
-          "id": "l11",
-          "catalog_id": "floor_lamp",
-          "variant": "brass",
-          "position": [
-            55,
-            515
-          ],
-          "room": "r-living"
-        },
-        {
-          "id": "l12",
-          "catalog_id": "floor_vase",
-          "variant": "white",
-          "position": [
-            40,
-            895
-          ],
-          "room": "r-living"
-        },
-        {
-          "id": "l13",
-          "catalog_id": "painting",
-          "variant": "mist_forest",
-          "position": [
-            443,
-            470
-          ],
-          "rotation": 270,
-          "elevation": 120,
-          "size": [
-            100,
-            4,
-            70
-          ],
-          "room": "r-living"
-        },
-        {
-          "id": "l14",
-          "catalog_id": "vase_tall",
-          "variant": "black",
-          "position": [
-            425,
-            605
-          ],
-          "elevation": 50,
-          "room": "r-living"
-        },
-        {
-          "id": "d7",
-          "catalog_id": "vase_round",
-          "variant": "glass_clear",
-          "position": [
-            160,
-            390
-          ],
-          "elevation": 76,
-          "room": "r-living"
-        },
-        {
-          "id": "d8",
-          "catalog_id": "pendant_lamp",
-          "variant": "black",
-          "position": [
-            160,
-            390
-          ],
-          "elevation": 210,
-          "room": "r-living"
-        },
-        {
-          "id": "b6",
-          "catalog_id": "painting",
-          "variant": "minimal_lines",
-          "position": [
-            458,
-            690
-          ],
-          "rotation": 90,
-          "elevation": 110,
-          "size": [
-            90,
-            4,
-            60
-          ],
-          "room": "r-bed1"
-        },
-        {
-          "id": "m6",
-          "catalog_id": "painting",
-          "variant": "sunset_sea",
-          "position": [
-            1116,
-            570
-          ],
-          "rotation": 270,
-          "elevation": 125,
-          "size": [
-            120,
-            4,
-            60
-          ],
-          "room": "r-bed2"
-        },
-        {
-          "id": "m7",
-          "catalog_id": "vase_round",
-          "variant": "blue",
-          "position": [
-            1093,
-            445
-          ],
-          "elevation": 50,
-          "size": [
-            18,
-            18,
-            20
-          ],
-          "room": "r-bed2"
-        },
-        {
           "id": "t7",
           "catalog_id": "painting",
           "variant": "botanical",
@@ -1340,6 +975,518 @@
           ],
           "rotation": 90,
           "room": "r-kitchen"
+        },
+        {
+          "id": "d1",
+          "catalog_id": "ph_round_wooden_table_01",
+          "position": [
+            172,
+            385
+          ],
+          "scale": 0.76,
+          "room": "r-living"
+        },
+        {
+          "id": "d2",
+          "catalog_id": "own_chair",
+          "position": [
+            240,
+            410
+          ],
+          "rotation": 250,
+          "variant": "cream",
+          "room": "r-living"
+        },
+        {
+          "id": "d3",
+          "catalog_id": "own_chair",
+          "position": [
+            169,
+            457
+          ],
+          "rotation": 178,
+          "variant": "cream",
+          "room": "r-living"
+        },
+        {
+          "id": "d4",
+          "catalog_id": "own_chair",
+          "position": [
+            103,
+            405
+          ],
+          "rotation": 106,
+          "variant": "cream",
+          "room": "r-living"
+        },
+        {
+          "id": "d5",
+          "catalog_id": "own_chair",
+          "position": [
+            132,
+            325
+          ],
+          "rotation": 34,
+          "variant": "cream",
+          "room": "r-living"
+        },
+        {
+          "id": "d6",
+          "catalog_id": "own_chair",
+          "position": [
+            216,
+            328
+          ],
+          "rotation": 322,
+          "variant": "cream",
+          "room": "r-living"
+        },
+        {
+          "id": "d8",
+          "catalog_id": "ph_ceramic_vase_02",
+          "position": [
+            172,
+            385
+          ],
+          "elevation": 76,
+          "scale": 0.8,
+          "room": "r-living"
+        },
+        {
+          "id": "d9",
+          "catalog_id": "ph_modern_ceiling_lamp_01",
+          "position": [
+            172,
+            385
+          ],
+          "elevation": 175,
+          "room": "r-living"
+        },
+        {
+          "id": "l1",
+          "catalog_id": "rug",
+          "position": [
+            215,
+            675
+          ],
+          "variant": "sand",
+          "size": [
+            230,
+            300,
+            1
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "l2",
+          "catalog_id": "own_sofa_3",
+          "position": [
+            72,
+            675
+          ],
+          "rotation": 90,
+          "variant": "sand",
+          "room": "r-living"
+        },
+        {
+          "id": "l3",
+          "catalog_id": "ph_modern_coffee_table_01",
+          "position": [
+            192,
+            675
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "l4",
+          "catalog_id": "ph_mid_century_lounge_chair",
+          "position": [
+            215,
+            838
+          ],
+          "rotation": 155,
+          "room": "r-living"
+        },
+        {
+          "id": "l5",
+          "catalog_id": "ph_modern_wooden_cabinet",
+          "position": [
+            416,
+            675
+          ],
+          "rotation": 270,
+          "room": "r-living"
+        },
+        {
+          "id": "l6",
+          "catalog_id": "tv",
+          "position": [
+            438,
+            675
+          ],
+          "rotation": 270,
+          "elevation": 88,
+          "room": "r-living"
+        },
+        {
+          "id": "l7",
+          "catalog_id": "ph_potted_plant_01",
+          "position": [
+            48,
+            268
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "l8",
+          "catalog_id": "ph_potted_plant_01",
+          "position": [
+            412,
+            868
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "l9",
+          "catalog_id": "ph_chess_set",
+          "position": [
+            192,
+            690
+          ],
+          "elevation": 39,
+          "scale": 0.7,
+          "room": "r-living"
+        },
+        {
+          "id": "l10",
+          "catalog_id": "ph_ceramic_vase_01",
+          "position": [
+            420,
+            585
+          ],
+          "elevation": 68,
+          "room": "r-living"
+        },
+        {
+          "id": "l11",
+          "catalog_id": "ph_book_encyclopedia_set_01",
+          "position": [
+            420,
+            762
+          ],
+          "rotation": 270,
+          "elevation": 68,
+          "room": "r-living"
+        },
+        {
+          "id": "l12",
+          "catalog_id": "floor_lamp",
+          "position": [
+            70,
+            535
+          ],
+          "variant": "black",
+          "room": "r-living"
+        },
+        {
+          "id": "l13",
+          "catalog_id": "ph_side_table_01",
+          "position": [
+            62,
+            818
+          ],
+          "rotation": 90,
+          "scale": 0.9,
+          "room": "r-living"
+        },
+        {
+          "id": "l14",
+          "catalog_id": "ph_potted_plant_04",
+          "position": [
+            62,
+            818
+          ],
+          "elevation": 50,
+          "room": "r-living"
+        },
+        {
+          "id": "cu1",
+          "catalog_id": "own_curtain",
+          "position": [
+            22,
+            870
+          ],
+          "rotation": 90,
+          "variant": "ivory",
+          "size": [
+            55,
+            13,
+            266
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "cu2",
+          "catalog_id": "own_curtain",
+          "position": [
+            22,
+            668
+          ],
+          "rotation": 90,
+          "variant": "ivory",
+          "size": [
+            55,
+            13,
+            266
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "cu3",
+          "catalog_id": "own_curtain",
+          "position": [
+            22,
+            582
+          ],
+          "rotation": 90,
+          "variant": "ivory",
+          "size": [
+            55,
+            13,
+            266
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "cu4",
+          "catalog_id": "own_curtain",
+          "position": [
+            22,
+            378
+          ],
+          "rotation": 90,
+          "variant": "ivory",
+          "size": [
+            55,
+            13,
+            266
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "cu5",
+          "catalog_id": "own_curtain",
+          "position": [
+            48,
+            908
+          ],
+          "rotation": 180,
+          "variant": "ivory",
+          "size": [
+            70,
+            13,
+            266
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "cu6",
+          "catalog_id": "own_curtain",
+          "position": [
+            404,
+            908
+          ],
+          "rotation": 180,
+          "variant": "ivory",
+          "size": [
+            70,
+            13,
+            266
+          ],
+          "room": "r-living"
+        },
+        {
+          "id": "b3",
+          "catalog_id": "own_bed_single",
+          "position": [
+            572,
+            700
+          ],
+          "rotation": 90,
+          "variant": "sage",
+          "room": "r-bed1"
+        },
+        {
+          "id": "b4",
+          "catalog_id": "desk",
+          "position": [
+            590,
+            828
+          ],
+          "rotation": 180,
+          "variant": "oak",
+          "room": "r-bed1"
+        },
+        {
+          "id": "b5",
+          "catalog_id": "ph_modern_arm_chair_01",
+          "position": [
+            590,
+            560
+          ],
+          "scale": 0.9,
+          "room": "r-bed1"
+        },
+        {
+          "id": "b7",
+          "catalog_id": "ph_desk_lamp_arm_01",
+          "position": [
+            548,
+            836
+          ],
+          "rotation": 200,
+          "elevation": 76,
+          "scale": 0.6,
+          "room": "r-bed1"
+        },
+        {
+          "id": "b6",
+          "catalog_id": "ph_fancy_picture_frame_01",
+          "position": [
+            459,
+            700
+          ],
+          "rotation": 90,
+          "elevation": 130,
+          "room": "r-bed1"
+        },
+        {
+          "id": "m3",
+          "catalog_id": "own_bed_double",
+          "position": [
+            1012,
+            575
+          ],
+          "rotation": 270,
+          "variant": "grey",
+          "room": "r-bed2"
+        },
+        {
+          "id": "m4",
+          "catalog_id": "nightstand",
+          "position": [
+            1094,
+            452
+          ],
+          "rotation": 270,
+          "variant": "oak",
+          "room": "r-bed2"
+        },
+        {
+          "id": "m5",
+          "catalog_id": "nightstand",
+          "position": [
+            1094,
+            698
+          ],
+          "rotation": 270,
+          "variant": "oak",
+          "room": "r-bed2"
+        },
+        {
+          "id": "m7",
+          "catalog_id": "ph_ceramic_vase_03",
+          "position": [
+            1094,
+            452
+          ],
+          "elevation": 50,
+          "scale": 0.7,
+          "room": "r-bed2"
+        },
+        {
+          "id": "m6",
+          "catalog_id": "painting",
+          "position": [
+            1115,
+            575
+          ],
+          "rotation": 270,
+          "variant": "mist_forest",
+          "elevation": 135,
+          "size": [
+            120,
+            4,
+            60
+          ],
+          "room": "r-bed2"
+        },
+        {
+          "id": "m8",
+          "catalog_id": "ph_potted_plant_02",
+          "position": [
+            1090,
+            828
+          ],
+          "scale": 0.85,
+          "room": "r-bed2"
+        },
+        {
+          "id": "s1",
+          "catalog_id": "ph_steel_frame_shelves_01",
+          "position": [
+            367,
+            36
+          ],
+          "room": "r-storage"
+        },
+        {
+          "id": "cu8",
+          "catalog_id": "own_curtain",
+          "position": [
+            640,
+            848
+          ],
+          "rotation": 180,
+          "variant": "grey",
+          "size": [
+            45,
+            13,
+            266
+          ],
+          "room": "r-bed1"
+        },
+        {
+          "id": "cu9",
+          "catalog_id": "own_curtain",
+          "position": [
+            475,
+            848
+          ],
+          "rotation": 180,
+          "variant": "grey",
+          "size": [
+            45,
+            13,
+            266
+          ],
+          "room": "r-bed1"
+        },
+        {
+          "id": "cu10",
+          "catalog_id": "own_curtain",
+          "position": [
+            1098,
+            848
+          ],
+          "rotation": 180,
+          "variant": "grey",
+          "size": [
+            45,
+            13,
+            266
+          ],
+          "room": "r-bed2"
         }
       ]
     }
@@ -1453,84 +1600,6 @@
     ],
     "items": [
       {
-        "id": "v1",
-        "catalog_id": "dining_table_round",
-        "variant": "white",
-        "position": [
-          100,
-          1090
-        ],
-        "size": [
-          90,
-          90,
-          76
-        ]
-      },
-      {
-        "id": "v2",
-        "catalog_id": "chair",
-        "variant": "outdoor",
-        "position": [
-          162,
-          1132
-        ],
-        "rotation": 236
-      },
-      {
-        "id": "v3",
-        "catalog_id": "chair",
-        "variant": "outdoor",
-        "position": [
-          58,
-          1152
-        ],
-        "rotation": 146
-      },
-      {
-        "id": "v4",
-        "catalog_id": "chair",
-        "variant": "outdoor",
-        "position": [
-          38,
-          1048
-        ],
-        "rotation": 56
-      },
-      {
-        "id": "v5",
-        "catalog_id": "chair",
-        "variant": "outdoor",
-        "position": [
-          142,
-          1028
-        ],
-        "rotation": 326
-      },
-      {
-        "id": "v6",
-        "catalog_id": "plant_potted",
-        "position": [
-          560,
-          1010
-        ]
-      },
-      {
-        "id": "v7",
-        "catalog_id": "plant_potted",
-        "position": [
-          -120,
-          940
-        ]
-      },
-      {
-        "id": "v8",
-        "catalog_id": "plant_potted",
-        "position": [
-          -120,
-          -120
-        ]
-      },
-      {
         "id": "c1",
         "catalog_id": "covered_car_real",
         "position": [
@@ -1549,30 +1618,12 @@
         ]
       },
       {
-        "id": "g2",
-        "catalog_id": "tree_real",
-        "base": "ground",
-        "position": [
-          1900,
-          300
-        ]
-      },
-      {
         "id": "g3",
         "catalog_id": "tree_real",
         "base": "ground",
         "position": [
           -480,
           1400
-        ]
-      },
-      {
-        "id": "g4",
-        "catalog_id": "tree_real",
-        "base": "ground",
-        "position": [
-          1850,
-          1500
         ]
       },
       {
@@ -1583,25 +1634,6 @@
           900,
           -600
         ]
-      },
-      {
-        "id": "g6",
-        "catalog_id": "tree_real",
-        "base": "ground",
-        "position": [
-          250,
-          1800
-        ]
-      },
-      {
-        "id": "g7",
-        "catalog_id": "hose_reel",
-        "base": "ground",
-        "position": [
-          1575,
-          805
-        ],
-        "rotation": 90
       },
       {
         "id": "g8",
@@ -1654,18 +1686,13 @@
       },
       {
         "id": "y2",
-        "catalog_id": "rocks",
-        "variant": "sandstone",
+        "catalog_id": "boulder_real",
         "base": "ground",
         "position": [
           1640,
           1560
         ],
-        "size": [
-          90,
-          70,
-          35
-        ]
+        "scale": 0.35
       },
       {
         "id": "y3",
@@ -1684,73 +1711,58 @@
       },
       {
         "id": "y4",
-        "catalog_id": "bush",
-        "variant": "hydrangea",
+        "catalog_id": "shrub_real",
+        "variant": "a",
         "base": "ground",
         "position": [
           -290,
           120
-        ]
+        ],
+        "scale": 0.6
       },
       {
         "id": "y5",
-        "catalog_id": "bush",
-        "variant": "boxwood",
+        "catalog_id": "shrub_real",
+        "variant": "c",
         "base": "ground",
         "position": [
           -290,
           860
         ],
-        "size": [
-          90,
-          90,
-          80
-        ]
+        "scale": 0.6
       },
       {
         "id": "y6",
-        "catalog_id": "bush",
-        "variant": "lavender",
+        "catalog_id": "shrub_real",
+        "variant": "b",
         "base": "ground",
         "position": [
           420,
           1420
         ],
-        "size": [
-          160,
-          70,
-          55
-        ]
+        "scale": 0.6
       },
       {
         "id": "y7",
-        "catalog_id": "bush",
-        "variant": "grass",
+        "catalog_id": "shrub_real",
+        "variant": "d",
         "base": "ground",
         "position": [
           1640,
           150
         ],
-        "size": [
-          90,
-          90,
-          100
-        ]
+        "scale": 0.6
       },
       {
         "id": "y8",
-        "catalog_id": "bush",
-        "variant": "lavender",
+        "catalog_id": "shrub_real",
+        "variant": "c",
         "base": "ground",
         "position": [
           1000,
           1760
         ],
-        "size": [
-          300,
-          70,
-          55
-        ]
+        "scale": 0.6
       },
       {
         "id": "p1",
@@ -1887,6 +1899,74 @@
         "position": [
           -200,
           1660
+        ]
+      },
+      {
+        "id": "v1",
+        "catalog_id": "ph_outdoor_table_chair_set_01",
+        "position": [
+          110,
+          1090
+        ],
+        "rotation": 90
+      },
+      {
+        "id": "v6",
+        "catalog_id": "ph_potted_plant_01",
+        "position": [
+          560,
+          1010
+        ]
+      },
+      {
+        "id": "v7",
+        "catalog_id": "ph_potted_plant_02",
+        "position": [
+          -120,
+          940
+        ]
+      },
+      {
+        "id": "v8",
+        "catalog_id": "ph_potted_plant_01",
+        "position": [
+          -120,
+          -120
+        ]
+      },
+      {
+        "id": "v9",
+        "catalog_id": "ph_stone_fire_pit",
+        "base": "ground",
+        "position": [
+          450,
+          1650
+        ]
+      },
+      {
+        "id": "v10",
+        "catalog_id": "ph_wooden_lantern_01",
+        "position": [
+          30,
+          960
+        ]
+      },
+      {
+        "id": "g2",
+        "catalog_id": "tree_real",
+        "base": "ground",
+        "position": [
+          1900,
+          300
+        ]
+      },
+      {
+        "id": "g4",
+        "catalog_id": "tree_real",
+        "base": "ground",
+        "position": [
+          1850,
+          1500
         ]
       }
     ]

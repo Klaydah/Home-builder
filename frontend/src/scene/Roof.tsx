@@ -1,10 +1,11 @@
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { Level, Pt } from '../types/plan';
-import { M } from '../lib/geometry';
+import { M, centroid } from '../lib/geometry';
 
-const ceilingMat = new THREE.MeshStandardMaterial({ color: '#fbfaf7', roughness: 0.95, side: THREE.DoubleSide, emissive: '#fff6e6', emissiveIntensity: 0.32 });
-const roofMat = new THREE.MeshStandardMaterial({ color: '#54575c', roughness: 0.9 });
+const ceilingMat = new THREE.MeshStandardMaterial({ color: '#fbfaf7', roughness: 0.95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
+const lampMat = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffe2b8', emissiveIntensity: 1.6 });
+const roofMat = new THREE.MeshStandardMaterial({ color: '#54575c', roughness: 0.9, shadowSide: THREE.DoubleSide });
 const eaveMat = new THREE.MeshStandardMaterial({ color: '#ece8e0', roughness: 0.8 });
 
 /** Външният контур: свързва външните стени край до край. null, ако не се затваря. */
@@ -47,7 +48,7 @@ const slab = (poly: Pt[], depth: number) => {
 };
 
 /** Таван и плосък покрив със стреха. Скатните покриви са следваща стъпка. */
-export function Roof({ level, flat }: { level: Level; flat: boolean }) {
+export function Roof({ level, flat, lamps }: { level: Level; flat: boolean; lamps: Set<string> }) {
   const y = M((level.elevation ?? 0) + level.ceiling_height);
   const g = useMemo(() => {
     const o = outline(level);
@@ -59,7 +60,15 @@ export function Roof({ level, flat }: { level: Level; flat: boolean }) {
   }, [level, flat]);
   return (
     <group position-y={y} name="roof">
-      {g.ceilings.map((c, i) => <mesh key={i} geometry={c} material={ceilingMat} castShadow receiveShadow />)}
+      {g.ceilings.map((c, i) => <mesh key={i} geometry={c} material={ceilingMat} position-y={-0.006} castShadow receiveShadow />)}
+      {level.rooms.filter((r) => lamps.has(r.id)).map((r) => {
+        const c = r.label_at ?? centroid(r.polygon);
+        return (
+          <mesh key={r.id} position={[M(c[0]), -0.03, M(c[1])]} material={lampMat} name="lamp-disc">
+            <cylinderGeometry args={[0.17, 0.17, 0.055, 40]} />
+          </mesh>
+        );
+      })}
       {g.eave && <mesh geometry={g.eave} material={eaveMat} position-y={0.04} castShadow receiveShadow />}
       {g.roof && <mesh geometry={g.roof} material={roofMat} position-y={0.2} castShadow receiveShadow />}
     </group>

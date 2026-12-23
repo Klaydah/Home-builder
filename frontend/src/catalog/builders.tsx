@@ -60,6 +60,14 @@ function Cyl({ x = 0, y = 0, z = 0, r, h, color, seg = 24, rough = 0.7 }: {
 
 const box_cabinet: Builder = ({ w, d, h, c }) => <Box w={w} h={h} d={d} color={c.body} />;
 
+/** Килим: истинска къдрава тъкан, оцветена по варианта. */
+const rugs = new Map<string, THREE.Material>();
+const rug: Builder = ({ w, d, c }) => {
+  const key = [c.body, w.toFixed(2), d.toFixed(2)].join();
+  let m = rugs.get(key);
+  if (!m) { m = (slabMaterial('boucle', w, d) as THREE.MeshStandardMaterial).clone(); (m as THREE.MeshStandardMaterial).color.set(c.body); rugs.set(key, m); }
+  return <mesh position-y={0.007} material={m} receiveShadow><boxGeometry args={[w, 0.014, d]} /></mesh>;
+};
 const flat: Builder = ({ w, d, h, c }) => <Box w={w} h={Math.max(h, 0.008)} d={d} color={c.body} />;
 
 const shelf: Builder = ({ w, d, h, c }) => (
@@ -174,7 +182,7 @@ const hose_reel: Builder = ({ w, d, h, c }) => (
 );
 
 export const builders: Record<string, Builder> = {
-  box_cabinet, flat, shelf, round_table, chair, sofa, coffee_table, bed, sink_pedestal, shower, car, plant_pot, hose_reel,
+  box_cabinet, flat, rug, shelf, round_table, chair, sofa, coffee_table, bed, sink_pedestal, shower, car, plant_pot, hose_reel,
   ...extraBuilders,
   ...openableBuilders,
 };
