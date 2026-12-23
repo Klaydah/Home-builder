@@ -2,20 +2,21 @@ import { useMemo } from 'react';
 import * as THREE from 'three';
 import type { Level } from '../types/plan';
 import { M, pointInPolygon } from '../lib/geometry';
-import { skirtingMaterial, wallMaterials } from './materials';
+import { Edges } from '@react-three/drei';
+import type { ThreeEvent } from '@react-three/fiber';
+import { paintMaterial, skirtingMaterial, wallMaterials } from './materials';
 import { getMaterial } from '../materials/library';
+import { PAINTS, coatOf } from '../lib/openings';
 
-const TILED: Record<string, string> = { bathroom: 'wall_tile_long', wc: 'wall_tile_long' };
-
-/** Кутия с UV в метри, за да е мазилката еднакво едра навсякъде. */
+/** Кутия с UV в метри. u0, v0: откъде започва по стената, за да не се чупят фугите над и до прозорците. */
 const cache = new Map<string, THREE.BufferGeometry>();
-function metreBox(w: number, h: number, d: number) {
-  const key = [w, h, d].map((v) => v.toFixed(3)).join();
+function metreBox(w: number, h: number, d: number, u0: number = 0, v0: number = 0) {
+  const key = [w, h, d, u0, v0].map((v) => v.toFixed(3)).join();
   let g = cache.get(key);
   if (!g) {
     g = new THREE.BoxGeometry(w, h, d);
     const u = g.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < u.count; i++) { const f = i >> 2; u.setXY(i, u.getX(i) * (f < 2 ? d : w), u.getY(i) * (f === 2 || f === 3 ? d : h)); }
+    for (let i = 0; i < u.count; i++) { const f = i >> 2; u.setXY(i, u.getX(i) * (f < 2 ? d : w) + (f === 4 ? u0 : f === 5 ? -u0 - w : 0), u.getY(i) * (f === 2 || f === 3 ? d : h) + (f === 2 || f === 3 ? 0 : v0)); }
     cache.set(key, g);
   }
   return g;
@@ -28,6 +29,9 @@ interface Piece {
   rotY: number;
   material: THREE.Material;
   shadow: boolean;
+  uv?: [number, number];
+  wall: string;
+  room?: string;
 }
 
 /**
@@ -35,7 +39,7 @@ interface Piece {
  * парапет под прозореца и щурц над отвора. Вратите и прозорците са в Openings.tsx.
  * cutHeight (cm) реже стените за изгледите „разрез“ и „отгоре“.
  */
-export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | null }) {
+export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cutHeight: number | null; selected?: string; onPick?: (wall: string, room: string | null, delta: number) => void }) {
   const pieces = useMemo(() => {
     const out: Piece[] = [];
     const base = M(level.elevation ?? 0);
@@ -47,7 +51,8 @@ export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | 
       if (L < 1e-4) continue;
       const ang = Math.atan2(dz, dx);
       const t = M(w.thickness);
-      const mat = wallMaterials[w.type];
+      const facade = w.type === 'exterior' ? level.facade : undefined;
+      const mat = facade?.material ? getMaterial(facade.material) : facade?.color ? paintMaterial(facade.color, true) : wallMaterials[w.type];
 
       const add = (s: number, e: number, y0: number, y1: number, m: THREE.Material) => {
         if (e - s < 0.005 || y1 - y0 < 0.005) return;
@@ -59,19 +64,21 @@ export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | 
           rotY: -ang,
           material: m,
           shadow: true,
+          uv: [s, y0],
+          wall: w.id,
         });
       };
 
       // перваз само откъм стаите
       const n = [-dz / L, dx / L];
-      /** плочки от пода до тавана, 1 cm пред стената; отворите остават свободни */
-      const panels = (s: number, e: number, k: number, id: string, opening: number) => {
+      /** боя или облицовка от пода до тавана, 4–10 mm пред стената; отворите остават свободни */
+      const panels = (s: number, e: number, k: number, m: THREE.Material, th: number, room: string, opening: number) => {
         const o = opening < 0 ? undefined : ops.find((x) => Math.abs(M(x.offset) - opening) < 0.005);
         const bands: [number, number][] = o ? [[0, M(o.sill ?? 0)], [M((o.sill ?? 0) + o.height), H]] : [[0, H]];
         for (const [y0, y1] of bands) {
           if (Math.min(y1, H) - y0 < 0.02) continue;
-          const mid = (s + e) / 2, off = k * (t / 2 + 0.005), top = Math.min(y1, H);
-          out.push({ key: `${w.id}-t-${k}-${s.toFixed(2)}-${y0.toFixed(2)}`, position: [ax + (dx / L) * mid + n[0] * off, base + (y0 + top) / 2, az + (dz / L) * mid + n[1] * off], size: [e - s, top - y0, 0.01], rotY: -ang, material: getMaterial(id), shadow: false });
+          const mid = (s + e) / 2, off = k * (t / 2 + th / 2), top = Math.min(y1, H);
+          out.push({ key: `${w.id}-t-${k}-${s.toFixed(2)}-${y0.toFixed(2)}`, position: [ax + (dx / L) * mid + n[0] * off, base + (y0 + top) / 2, az + (dz / L) * mid + n[1] * off], size: [e - s, top - y0, th], rotY: -ang, material: m, shadow: false, uv: [s, y0], wall: w.id, room });
         }
       };
       const ops = [...(w.openings ?? [])].sort((p, q) => p.offset - q.offset);
@@ -87,11 +94,12 @@ export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | 
           let from = s, room = roomAt(s + 0.02);
           const flush = (to: number) => {
             if (!room || to - from < 0.03) return;
-            const tile = room.wall_material ?? TILED[room.type];
-            if (tile && tile !== 'none') return panels(from, to, k, tile, under || !!ops.find((x) => Math.abs(M(x.offset) - s) < 0.005) ? s : -1);
+            const coat = coatOf(room, w.id), color = coat.color ?? PAINTS[0][0], at = ops.some((x) => Math.abs(M(x.offset) - s) < 0.005) ? s : -1;
+            if (coat.material) return panels(from, to, k, getMaterial(coat.material), 0.01, room.id, at);
+            panels(from, to, k, paintMaterial(color), 0.004, room.id, at);
             if (under) return; // под врата няма перваз
             const mid = (from + to) / 2, off = k * (t / 2 + 0.006);
-            out.push({ key: `${w.id}-sk-${k}-${from.toFixed(2)}`, position: [ax + (dx / L) * mid + n[0] * off, base + 0.04, az + (dz / L) * mid + n[1] * off], size: [to - from, 0.08, 0.014], rotY: -ang, material: skirtingMaterial, shadow: false });
+            out.push({ key: `${w.id}-sk-${k}-${from.toFixed(2)}`, position: [ax + (dx / L) * mid + n[0] * off, base + 0.04, az + (dz / L) * mid + n[1] * off], size: [to - from, 0.08, 0.016], rotY: -ang, material: skirtingMaterial, shadow: false, wall: w.id, room: room.id });
           };
           for (let m = s + 0.05; m < e; m += 0.05) {
             const r = roomAt(m);
@@ -106,7 +114,7 @@ export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | 
         const s = M(o.offset), e = M(o.offset + o.width), sill = M(o.sill ?? 0), top = sill + M(o.height);
         add(cur, s, 0, H, mat);
         skirt(cur, s);
-        if (sill > 0.1 || w.type === 'interior') skirt(s, e);
+        skirt(s, e);
         add(s, e, 0, Math.min(sill, H), mat);
         add(s, e, Math.min(top, H), H, mat);
         cur = e;
@@ -116,16 +124,28 @@ export function Walls({ level, cutHeight }: { level: Level; cutHeight: number | 
 
       // колони в краищата, за да няма дупки в ъглите
       for (const [px, pz] of [[ax, az], [bx, bz]]) {
-        out.push({ key: `${w.id}-post-${px}-${pz}`, position: [px, base + H / 2, pz], size: [t, H, t], rotY: 0, material: mat, shadow: true });
+        out.push({ key: `${w.id}-post-${px}-${pz}`, position: [px, base + H / 2, pz], size: [t, H, t], rotY: 0, material: mat, shadow: true, wall: w.id });
       }
     }
     return out;
   }, [level, cutHeight]);
 
+  /** коя стая гледа тази страна на стената: точка на 15 cm пред допрялото място */
+  const roomAt = (h: THREE.Intersection) => {
+    if (h.object.userData.room) return h.object.userData.room as string;
+    const n = h.face!.normal.clone().transformDirection(h.object.matrixWorld);
+    return level.rooms.find((r) => pointInPolygon([(h.point.x + n.x * 0.15) * 100, (h.point.z + n.z * 0.15) * 100], r.polygon))?.id ?? null;
+  };
+  const pick = (p: Piece) => (e: ThreeEvent<MouseEvent>) => {
+    if (!onPick || !e.face) return;
+    e.stopPropagation();
+    onPick(p.wall, roomAt(e), e.delta);
+  };
   return (
-    <group name="walls">
+    <group name="walls" userData={{ roomAt }}>
       {pieces.map((p) => (
-        <mesh key={p.key} position={p.position} rotation-y={p.rotY} material={p.material} geometry={metreBox(...p.size)} castShadow={p.shadow} receiveShadow>
+        <mesh key={p.key} name={`wall:${p.wall}:${p.room ?? 'core'}`} userData={{ wall: p.wall, room: p.room }} position={p.position} rotation-y={p.rotY} material={p.material} geometry={metreBox(...p.size, ...(p.uv ?? []))} castShadow={p.shadow} receiveShadow onClick={onPick ? pick(p) : undefined}>
+          {selected === p.wall && !p.room && p.uv && <Edges color="#ffc933" toneMapped={false} userData={{ noExport: true }} />}
         </mesh>
       ))}
     </group>

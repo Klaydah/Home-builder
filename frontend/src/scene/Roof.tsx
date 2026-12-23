@@ -4,6 +4,8 @@ import type { Level, Pt } from '../types/plan';
 import { M, centroid } from '../lib/geometry';
 
 const ceilingMat = new THREE.MeshStandardMaterial({ color: '#fbfaf7', roughness: 0.95, side: THREE.DoubleSide, shadowSide: THREE.DoubleSide });
+const tinted = new Map<string, THREE.Material>();
+const ceiling = (c: string) => { let m = tinted.get(c); if (!m) { const n = ceilingMat.clone(); n.color.set(c); tinted.set(c, (m = n)); } return m; };
 const lampMat = new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#ffe2b8', emissiveIntensity: 1.6 });
 const roofMat = new THREE.MeshStandardMaterial({ color: '#54575c', roughness: 0.9, shadowSide: THREE.DoubleSide });
 const eaveMat = new THREE.MeshStandardMaterial({ color: '#ece8e0', roughness: 0.8 });
@@ -60,7 +62,7 @@ export function Roof({ level, flat, lamps }: { level: Level; flat: boolean; lamp
   }, [level, flat]);
   return (
     <group position-y={y} name="roof">
-      {g.ceilings.map((c, i) => <mesh key={i} geometry={c} material={ceilingMat} position-y={-0.006} castShadow receiveShadow />)}
+      {g.ceilings.map((c, i) => <mesh key={i} geometry={c} material={level.rooms[i].ceiling_color ? ceiling(level.rooms[i].ceiling_color!) : ceilingMat} position-y={-0.006} castShadow receiveShadow />)}
       {level.rooms.filter((r) => lamps.has(r.id)).map((r) => {
         const c = r.label_at ?? centroid(r.polygon);
         return (

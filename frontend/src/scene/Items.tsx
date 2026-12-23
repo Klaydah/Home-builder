@@ -1,4 +1,4 @@
-import { Component, Suspense, useMemo, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useMemo, type ReactNode } from 'react';
 import { Edges, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
@@ -31,9 +31,10 @@ class ModelGuard extends Component<{ fallback: ReactNode; children: ReactNode },
   }
 }
 
+const WARM = new THREE.Color('#ffc27a');
 /** .glb модел, мащабиран да се побере в размера от каталога. Точката за реалистични модели (v0.4). */
-function GltfModel({ url, w, d, h, native, ghost, c: paint }: { url: string; w: number; d: number; h: number; native: boolean; ghost: boolean; c: Record<string, string> }) {
-  const { scene } = useGLTF(url);
+function GltfModel({ url, w, d, h, native, ghost, c: paint, lit }: { url: string; w: number; d: number; h: number; native: boolean; ghost: boolean; c: Record<string, string>; /** лампа: null = не е лампа */ lit: boolean | null }) {
+  const { scene } = useGLTF(url), lamp = lit !== null;
   const obj = useMemo(() => {
     const clone = scene.clone(true), painted = new Map<THREE.Material, THREE.Material>();
     if (!native) {
@@ -56,9 +57,9 @@ function GltfModel({ url, w, d, h, native, ghost, c: paint }: { url: string; w: 
       // нашите меки мебели: вариантът сменя цвета на плата по името на материала
       const repaint = (m: THREE.Material) => {
         const hex = paint[m.name];
-        if (!hex) return m;
+        if (!hex && !lamp) return m;
         let p = painted.get(m) as THREE.MeshStandardMaterial | undefined;
-        if (!p) { p = m.clone() as THREE.MeshStandardMaterial; p.color.set(hex); if (url.includes('curtain')) { p.defines = { ...p.defines, GI_THIN: '' }; p.side = THREE.DoubleSide; } painted.set(m, p); }
+        if (!p) { p = m.clone() as THREE.MeshStandardMaterial; if (hex) p.color.set(hex); if (lamp) { p.emissiveMap = p.map; p.userData.glow = p.color.clone().multiply(WARM); } if (url.includes('curtain')) { p.defines = { ...p.defines, GI_THIN: '' }; p.side = THREE.DoubleSide; } painted.set(m, p); }
         return p;
       };
       mesh.material = Array.isArray(mesh.material) ? mesh.material.map(repaint) : repaint(mesh.material);
@@ -74,7 +75,11 @@ function GltfModel({ url, w, d, h, native, ghost, c: paint }: { url: string; w: 
       }
     });
     return clone;
-  }, [scene, w, d, h, native, ghost, paint, url]);
+  }, [scene, w, d, h, native, ghost, paint, url, lamp]);
+  useEffect(() => {
+    if (!lamp) return;
+    obj.traverse((o) => { for (const m of ([] as THREE.Material[]).concat((o as THREE.Mesh).material ?? [])) if (m.userData.glow) (m as THREE.MeshStandardMaterial).emissive.copy(m.userData.glow).multiplyScalar(lit ? 0.55 : 0); });
+  }, [obj, lamp, lit]);
   return <primitive object={obj} />;
 }
 
@@ -129,15 +134,16 @@ function OneItem({ item, cat, floorY, selected, onSelect, lite }: { item: Item; 
     cat.model.type === 'gltf' && modelUrl ? (
       <ModelGuard key={modelUrl} fallback={fallbackBuilder({ w, d, h, c })}>
         <Suspense fallback={null}>
-          <GltfModel url={modelUrl} w={w} d={d} h={h} native={cat.model.fit !== 'stretch'} ghost={ghost} c={c} />
+          <GltfModel url={modelUrl} w={w} d={d} h={h} native={cat.model.fit !== 'stretch'} ghost={ghost} c={c} lit={cat.light ? open && !ghost : null} />
         </Suspense>
       </ModelGuard>
     ) : (
-      <Build w={w} d={d} h={h} c={c} mats={slotMaterials(cat, item)} seed={seedOf(item.id)} open={open && !ghost} />
+      <ModelGuard fallback={fallbackBuilder({ w, d, h, c })}><Suspense fallback={null}><Build w={w} d={d} h={h} c={c} mats={slotMaterials(cat, item)} seed={seedOf(item.id)} open={open && !ghost} /></Suspense></ModelGuard>
     );
   return (
     <group
       name={`item:${cat.id}:${item.id}`}
+      userData={{ target: { kind: 'item', id: item.id, colors: cat.variants.length > 1 ? cat.variants.map((v) => v.colors) : undefined } }}
       position={[M(item.position[0]), (item.base === 'ground' ? 0 : floorY) + M(item.elevation ?? 0), M(item.position[1])]}
       rotation-y={((item.rotation ?? 0) * Math.PI) / 180}
       scale={item.scale ?? 1}
@@ -145,6 +151,7 @@ function OneItem({ item, cat, floorY, selected, onSelect, lite }: { item: Item; 
     >
       {/* key: при смяна холограма ↔ модел частите се строят наново с истинските си материали */}
       {ghost ? <Ghost key={'g' + cat.id}>{body}</Ghost> : <group key={'m' + cat.id}>{body}</group>}
+      {cat.light && open && !ghost && <pointLight position={[cat.light[0], cat.light[1], cat.light[2]]} intensity={1.3 * cat.light[3]} distance={2.8} decay={1.8} color="#ffd9a3" />}
       {selected && (
         <mesh position={[0, h / 2, 0]} raycast={() => null} userData={{ noExport: true }}>
           <boxGeometry args={[w + 0.06, h + 0.06, d + 0.06]} />

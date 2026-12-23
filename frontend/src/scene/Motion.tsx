@@ -29,5 +29,5 @@ export function Slide({ open, by, position = [0, 0, 0], children }: {
       THREE.MathUtils.damp(g.position.z, position[2] + (open ? by[2] : 0), 6, t),
     );
   });
-  return <group ref={ref} name="slide" userData={{ motion: 'slide', by }}>{children}</group>;
+  return <group ref={ref} name="slide" userData={{ motion: 'slide', by, rest: position }}>{children}</group>;
 }

@@ -1,5 +1,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import type { Plan, Room } from '../types/plan';
+import { M, centroid, polygonAreaM2 } from '../lib/geometry';
+import { PAINTS } from '../lib/openings';
+import { spawnPoint } from '../lib/collision';
+import { lampItems } from '../gi/input';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 
 /**
@@ -14,6 +19,18 @@ export const registerScene = (h: typeof handle) => {
 };
 
 export const getHandle = () => handle;
+
+/** Стената или подът точно пред погледа. */
+export function wallAhead(): { kind: 'room'; id: string; wall?: string } | null {
+  const group = handle?.scene.getObjectByName('walls');
+  if (!handle || !group) return null;
+  const r = new THREE.Raycaster(undefined, undefined, 0, 7);
+  r.setFromCamera(new THREE.Vector2(0, 0), handle.camera);
+  const h = r.intersectObject(group, true).find((x) => x.object.userData.wall);
+  if (!h) return null;
+  const pick = group.userData.roomAt as (h: THREE.Intersection) => string | null, id = pick(h);
+  return id ? { kind: 'room', id, wall: h.object.userData.wall as string } : null;
+}
 
 function toFloat(attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
   // олекотените модели са с квантувани върхове; Unreal чете сигурно само float
@@ -41,6 +58,8 @@ function once(src: THREE.BufferGeometry) {
  * затова подаваме същата снимка: металността е 0 и каналът ѝ не влияе. Плътните снимки излизат като JPEG.
  */
 const outMats = new Map<THREE.Material, THREE.Material>();
+/** Unreal слива едноименни материали: името остава разпознаваемо (body_12), но е единствено. */
+const nameOut = (n: string) => `${(n || 'mat').replace(/[^A-Za-z0-9]+/g, '_')}_${outMats.size}`;
 function forExport(m: THREE.Material): THREE.Material {
   const src = m as THREE.MeshStandardMaterial;
   if (!src.isMeshStandardMaterial) return m;
@@ -50,10 +69,24 @@ function forExport(m: THREE.Material): THREE.Material {
     if (out.roughnessMap && !out.metalnessMap) out.metalnessMap = out.roughnessMap;
     const alpha = out.transparent || out.alphaTest > 0;
     for (const t of [out.map, out.normalMap, out.roughnessMap, out.metalnessMap, out.aoMap, out.emissiveMap]) if (t) t.userData.mimeType = alpha && t === out.map ? 'image/png' : 'image/jpeg';
+    out.name = nameOut(m.name);
     outMats.set(m, out);
   }
   return out;
 }
+
+/**
+ * Описът за Unreal: кое се движи, кое свети и какви цветове има. Пътува в самия .glb: extras.stroygen на корена.
+ * Имената на частите са само от букви, цифри и _, за да стигнат непроменени до Unreal.
+ */
+interface Part { motion: string; axis?: string; angle?: number; by?: number[]; group: string; p: number[] }
+interface Manifest {
+  version: 1; home: string; y0: number; ceiling: number; spawn: { x: number; z: number; yaw: number };
+  parts: Record<string, Part>; targets: Record<string, { kind: string; id: string; colors?: Record<string, string>[] }>; walls: Record<string, [string, string]>;
+  rooms: { id: string; name: string; x: number; z: number; area: number }[]; lamps: { id: string; p: number[]; k: number; room?: string }[]; paints: string[];
+}
+let man: Manifest | null = null, group = '', serial = 0;
+const label = (n: string) => `${n.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '')}_${++serial}`;
 
 function copy(o: THREE.Object3D, pose = false): THREE.Object3D | null {
   if (o.userData.solid && !pose) {
@@ -91,18 +124,27 @@ function copy(o: THREE.Object3D, pose = false): THREE.Object3D | null {
   } else if ((o as THREE.Light).isLight || (o as THREE.Line).isLine) return null;
   else out = new THREE.Group();
   out.name = o.name;
+  const was = group;
+  if (man && !pose) {
+    const t = o.userData.target as { kind: string; id: string; colors?: Record<string, string>[] } | undefined;
+    if (t) { out.name = label(o.name); man.targets[out.name] = t; group = t.id; }
+    else if (o.userData.wall) { out.name = label(o.name); man.walls[out.name] = [o.userData.wall, o.userData.room ?? '']; }
+  }
   out.position.copy(o.position);
   out.quaternion.copy(o.quaternion);
   out.scale.copy(o.scale);
   const { motion, axis, angle, by } = o.userData;
   if (motion && !pose) {
     out.userData = { motion, axis, angle, by };
-    out.quaternion.identity(); // вратите се изнасят затворени
+    if (man) { out.name = label(motion); man.parts[out.name] = { motion, axis, angle, by, group, p: o.getWorldPosition(new THREE.Vector3()).toArray() }; }
+    if (o.userData.rest) out.position.fromArray(o.userData.rest as number[]);
+    else out.quaternion.identity(); // вратите се изнасят затворени
   }
   for (const ch of o.children) {
     const x = copy(ch, pose);
     if (x) out.add(x);
   }
+  group = was;
   return (out as THREE.Mesh).isMesh || out.children.length ? out : null;
 }
 
@@ -120,8 +162,16 @@ export function copyScene({ pose }: { pose: boolean }): THREE.Group {
   return root;
 }
 
-export async function exportHome(): Promise<Blob> {
+export async function exportHome(plan: Plan): Promise<Blob> {
+  const l = plan.levels[0], s = spawnPoint(plan), at = (r: Room) => r.label_at ?? centroid(r.polygon);
+  serial = 0;
+  man = {
+    version: 1, home: plan.id, y0: M(l.elevation ?? 0), ceiling: M(l.ceiling_height), spawn: s, parts: {}, targets: {}, walls: {}, paints: PAINTS.map(([h]) => h),
+    rooms: l.rooms.map((r) => ({ id: r.id, name: r.name, x: M(at(r)[0]), z: M(at(r)[1]), area: polygonAreaM2(r.polygon) })), lamps: lampItems(plan).map(({ id, p, k, room }) => ({ id, p, k, room })),
+  };
   const root = copyScene({ pose: false });
+  root.userData = { stroygen: man };
+  man = null;
   const data = (await new GLTFExporter().parseAsync(root, { binary: true, maxTextureSize: 2048 })) as ArrayBuffer;
   outMats.clear();
   return new Blob([data], { type: 'model/gltf-binary' });

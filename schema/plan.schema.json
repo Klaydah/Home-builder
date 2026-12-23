@@ -144,9 +144,68 @@
             "oak",
             "walnut",
             "anthracite",
-            "glass"
+            "glass",
+            "black",
+            "grey",
+            "sage",
+            "navy"
           ],
           "description": "Вид на вратата"
+        },
+        "style": {
+          "enum": [
+            "flat",
+            "panel",
+            "glazed"
+          ],
+          "description": "Крило: гладко, касетирано или остъклено"
+        },
+        "mode": {
+          "enum": [
+            "turn",
+            "double",
+            "slide",
+            "tilt",
+            "fixed"
+          ],
+          "default": "turn",
+          "description": "Как се отваря: на панти, двукрило, плъзгащо, на проветряване, не се отваря"
+        },
+        "swing": {
+          "enum": [
+            "in",
+            "out"
+          ],
+          "default": "in",
+          "description": "in: към стаята; при вътрешна врата към стаята откъм (-uy, ux) на стената. out: обратно"
+        },
+        "hinge": {
+          "enum": [
+            "left",
+            "right"
+          ],
+          "description": "Страната на пантите, гледано от страната, към която се отваря"
+        },
+        "glass": {
+          "enum": [
+            "clear",
+            "frosted",
+            "ribbed",
+            "bronze",
+            "grey",
+            "mirror"
+          ],
+          "default": "clear"
+        },
+        "frame": {
+          "enum": [
+            "anthracite",
+            "white",
+            "black",
+            "oak",
+            "walnut"
+          ],
+          "default": "anthracite"
         }
       }
     },
@@ -253,6 +312,22 @@
         },
         "label_at": {
           "$ref": "#/$defs/point"
+        },
+        "wall_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Боя на стените"
+        },
+        "ceiling_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "walls": {
+          "type": "object",
+          "description": "Само отделни стени: id на стена → покритие",
+          "additionalProperties": {
+            "$ref": "#/$defs/coat"
+          }
         }
       }
     },
@@ -379,6 +454,9 @@
             "$ref": "#/$defs/item"
           },
           "default": []
+        },
+        "facade": {
+          "$ref": "#/$defs/coat"
         }
       }
     },
@@ -505,6 +583,20 @@
         "required": [
           "label"
         ]
+      }
+    },
+    "coat": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Покритие на стена: боя или облицовка",
+      "properties": {
+        "color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "material": {
+          "type": "string"
+        }
       }
     }
   }

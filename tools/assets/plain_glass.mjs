@@ -1,0 +1,5 @@
+import { NodeIO } from '@gltf-transform/core'; import { ALL_EXTENSIONS } from '@gltf-transform/extensions'; import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'; import { prune } from '@gltf-transform/functions'
+await MeshoptDecoder.ready; await MeshoptEncoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder })
+for (const f of process.argv.slice(2)) { const d = await io.read(f); let n = 0
+  for (const m of d.getRoot().listMaterials()) if (m.getExtension('KHR_materials_transmission')) { n++; const c = m.getBaseColorFactor(); m.setAlphaMode('BLEND').setBaseColorFactor([c[0], c[1], c[2], .5]); for (const e of ['KHR_materials_transmission', 'KHR_materials_volume', 'KHR_materials_ior']) m.setExtension(e, null) }
+  if (n) { for (const e of d.getRoot().listExtensionsUsed()) if (/transmission|volume|_ior/.test(e.extensionName)) e.dispose(); await d.transform(prune()); await io.write(f, d); console.log(f.split('/').pop(), n) } }

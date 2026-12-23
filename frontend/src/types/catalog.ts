@@ -46,6 +46,10 @@ export interface CatalogItem {
   /** среден цвят на модела: оцветява отразената от него светлина */
   tint?: string;
   license_note?: string;
+  /** височина на плота, когато над него има още нещо (cm) */
+  top?: number;
+  /** лампа: къде е крушката (x, y, z от средата на дъното, метри) и колко е силна */
+  light?: [number, number, number, number];
 }
 
 export interface Catalog {

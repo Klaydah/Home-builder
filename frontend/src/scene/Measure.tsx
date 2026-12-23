@@ -2,10 +2,11 @@ import { useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html, Line } from '@react-three/drei';
 import * as THREE from 'three';
-import type { Plan } from '../types/plan';
+import type { Opening, Plan } from '../types/plan';
 import { M } from '../lib/geometry';
 import { findItem } from '../lib/edit';
-import { CASING, clearOf, factsOf, leafOf, openingGeo, rectOf, swingHit } from '../inspect/facts';
+import { clearOf, factsOf, openingGeo, rectOf, swingHit } from '../inspect/facts';
+import { CASING, isLeaf, leavesOf, modeOf } from '../lib/openings';
 import { card, useTouch } from '../state/live';
 
 type V = [number, number, number];
@@ -21,6 +22,13 @@ function Dim({ a, b, tick, label, color = '#ffc933', clear = false }: { a: V; b:
       <Html position={mid} center zIndexRange={[12, 6]} style={{ pointerEvents: 'none' }}><span className={clear ? 'dim clear' : 'dim'}>{label}</span></Html>
     </>
   );
+}
+
+/** Откъде започва свободният отвор: крилото остава откъм пантите, плъзгащото откъм страната, на която отива. */
+function freeFrom(o: Opening, side: 1 | -1, w: number, cw: number) {
+  const e = isLeaf(o) ? M(CASING) : 0.05, mode = modeOf(o), end = mode === 'slide' ? (o.hinge === 'right') === (side === 1) : leavesOf(o, side)[0]?.dir === -1;
+  if (mode === 'double') return -cw / 2;
+  return end ? (mode === 'slide' && !isLeaf(o) ? w / 2 - e - cw : -w / 2 + e) : -w / 2 + e + (mode === 'turn' && isLeaf(o) ? 0.045 : 0);
 }
 
 function Zone({ geo, color, y }: { geo: THREE.BufferGeometry; color: string; y: number }) {
@@ -41,19 +49,21 @@ export function Measure({ plan, about, ego }: { plan: Plan; about: { kind: 'item
     }
     const g = openingGeo(l, about.id);
     if (!g) return null;
-    const { o } = g, w = M(o.width), sill = M(o.sill ?? 0), h = M(o.height), [cw, ch] = clearOf(o), hit = swingHit(l, g), leaf = o.type === 'door' || o.type === 'entrance';
+    const { o } = g, w = M(o.width), sill = M(o.sill ?? 0), h = M(o.height), [cw, ch] = clearOf(o), hit = swingHit(l, g), leaf = isLeaf(o), leaves = o.type === 'window' ? [] : leavesOf(o, g.side);
     let zone: THREE.BufferGeometry | null = null;
-    if (leaf || o.type === 'balcony_door') {
-      const R = M(leafOf(o)), max = ((hit?.deg ?? 90) * Math.PI) / 180, e = leaf ? M(CASING) : 0, k = g.side * (M(g.wall.thickness) / 2 - 0.03);
-      const sh = new THREE.Shape([new THREE.Vector2(0, 0)]);
-      for (let i = 0; i <= 24; i++) { const a = (max * i) / 24; sh.lineTo(Math.cos(a) * R, Math.sin(a) * R * g.side); }
-      zone = new THREE.ShapeGeometry(sh);
+    if (leaves.length) {
+      const max = ((hit?.deg ?? 90) * Math.PI) / 180, k = g.side * (M(g.wall.thickness) / 2 - 0.03);
+      zone = new THREE.ShapeGeometry(leaves.map((f) => {
+        const x = M(f.x) - w / 2, R = M(f.len), sh = new THREE.Shape([new THREE.Vector2(x, 0)]);
+        for (let i = 0; i <= 24; i++) { const a = (max * i) / 24; sh.lineTo(x + f.dir * Math.cos(a) * R, Math.sin(a) * R * g.side); }
+        return sh;
+      }));
       zone.rotateX(Math.PI / 2);
-      zone.translate(-w / 2 + e, 0, k);
+      zone.translate(0, 0, k);
     }
     return {
       pos: [M(g.mid[0]), y0, M(g.mid[1])] as V, rot: -Math.atan2(g.u[1], g.u[0]), w, d: 0, h, zone, tone: hit ? (hit.deg < 60 ? TONE.bad : TONE.warn) : TONE.ok,
-      anchor: new THREE.Vector3(M(g.mid[0]), y0 + sill + h * 0.72, M(g.mid[1])), door: { sill, cw: M(cw), ch: M(ch), leaf, x0: leaf ? -w / 2 + M(CASING) + 0.045 : -w / 2 + 0.05, z: g.side * (M(g.wall.thickness) / 2 + 0.03), window: o.type === 'window' },
+      anchor: new THREE.Vector3(M(g.mid[0]), y0 + sill + h * 0.72, M(g.mid[1])), door: { sill, cw: M(cw), ch: M(ch), leaf, x0: freeFrom(o, g.side, w, M(cw)), z: g.side * (M(g.wall.thickness) / 2 + 0.03), window: o.type === 'window' },
     };
   }, [plan, about.kind, about.id, l, y0]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -85,7 +95,7 @@ export function Measure({ plan, about, ego }: { plan: Plan; about: { kind: 'item
       {s.zone && <Zone geo={s.zone} color={s.tone} y={0.02 - (q ? 0 : s.pos[1] - y0)} />}
       {q ? (
         <>
-          <Dim a={[q.x0, q.sill + (q.window ? q.ch * 0.5 : 1.25), q.z]} b={[q.x0 + q.cw, q.sill + (q.window ? q.ch * 0.5 : 1.25), q.z]} tick={[0, 0.05, 0]} label={`${n(q.cw)} чисто`} color="#ffffff" clear />
+          {q.cw > 0 && <Dim a={[q.x0, q.sill + (q.window ? q.ch * 0.5 : 1.25), q.z]} b={[q.x0 + q.cw, q.sill + (q.window ? q.ch * 0.5 : 1.25), q.z]} tick={[0, 0.05, 0]} label={`${n(q.cw)} чисто`} color="#ffffff" clear />}
           <Dim a={[-s.w / 2, q.sill + s.h + 0.05, q.z]} b={[s.w / 2, q.sill + s.h + 0.05, q.z]} tick={[0, 0.05, 0]} label={n(s.w)} />
           <Dim a={[s.w / 2 + 0.05, q.sill, q.z]} b={[s.w / 2 + 0.05, q.sill + s.h, q.z]} tick={[0.05, 0, 0]} label={n(s.h)} />
           {q.window && <Dim a={[-s.w / 2 - 0.05, 0, q.z]} b={[-s.w / 2 - 0.05, q.sill, q.z]} tick={[0.05, 0, 0]} label={n(q.sill)} />}

@@ -25,6 +25,10 @@
     {
       "id": "ground",
       "name": "Терен"
+    },
+    {
+      "id": "face",
+      "name": "Облицовка и фасада"
     }
   ],
   "aliases": {
@@ -760,6 +764,338 @@
         "color": "/catalog/textures/sand/color.webp",
         "normal": "/catalog/textures/sand/normal.webp",
         "roughness": "/catalog/textures/sand/rough.webp"
+      }
+    },
+    {
+      "id": "marble_cream",
+      "name": "Мрамор крем",
+      "kinds": [
+        "floor",
+        "wet",
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 1.5,
+      "roughness": 0.12,
+      "params": {},
+      "avg": "#b19d79",
+      "maps": {
+        "color": "/catalog/textures/marble_cream/color.webp",
+        "normal": "/catalog/textures/marble_cream/normal.webp",
+        "roughness": "/catalog/textures/marble_cream/rough.webp"
+      }
+    },
+    {
+      "id": "terrazzo",
+      "name": "Терацо",
+      "kinds": [
+        "floor",
+        "wet",
+        "counter"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.0,
+      "roughness": 0.2,
+      "params": {},
+      "avg": "#896d57",
+      "maps": {
+        "color": "/catalog/textures/terrazzo/color.webp",
+        "normal": "/catalog/textures/terrazzo/normal.webp",
+        "roughness": "/catalog/textures/terrazzo/rough.webp"
+      }
+    },
+    {
+      "id": "concrete_floor",
+      "name": "Бетон лят",
+      "kinds": [
+        "floor",
+        "outdoor"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.0,
+      "roughness": 1.06,
+      "params": {},
+      "avg": "#786e5b",
+      "maps": {
+        "color": "/catalog/textures/concrete_floor/color.webp",
+        "normal": "/catalog/textures/concrete_floor/normal.webp",
+        "roughness": "/catalog/textures/concrete_floor/rough.webp"
+      }
+    },
+    {
+      "id": "tiles_grey_xl",
+      "name": "Плочки сиви, големи",
+      "kinds": [
+        "floor",
+        "wet",
+        "outdoor"
+      ],
+      "pattern": "plaster",
+      "tile_m": 3.0,
+      "roughness": 0.37,
+      "params": {},
+      "avg": "#847f72",
+      "maps": {
+        "color": "/catalog/textures/tiles_grey_xl/color.webp",
+        "normal": "/catalog/textures/tiles_grey_xl/normal.webp",
+        "roughness": "/catalog/textures/tiles_grey_xl/rough.webp"
+      }
+    },
+    {
+      "id": "parquet_block",
+      "name": "Паркет правоъгълен",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.25,
+      "roughness": 1.6,
+      "params": {},
+      "avg": "#775c33",
+      "maps": {
+        "color": "/catalog/textures/parquet_block/color.webp",
+        "normal": "/catalog/textures/parquet_block/normal.webp",
+        "roughness": "/catalog/textures/parquet_block/rough.webp"
+      }
+    },
+    {
+      "id": "parquet_diagonal",
+      "name": "Паркет диагонален",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.36,
+      "roughness": 1.6,
+      "params": {},
+      "avg": "#a56636",
+      "maps": {
+        "color": "/catalog/textures/parquet_diagonal/color.webp",
+        "normal": "/catalog/textures/parquet_diagonal/normal.webp",
+        "roughness": "/catalog/textures/parquet_diagonal/rough.webp"
+      }
+    },
+    {
+      "id": "mosaic_marble",
+      "name": "Мозайка мрамор",
+      "kinds": [
+        "floor",
+        "wet"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.0,
+      "roughness": 0.2,
+      "params": {},
+      "avg": "#816d5e",
+      "maps": {
+        "color": "/catalog/textures/mosaic_marble/color.webp",
+        "normal": "/catalog/textures/mosaic_marble/normal.webp",
+        "roughness": "/catalog/textures/mosaic_marble/rough.webp"
+      }
+    },
+    {
+      "id": "tiles_blue",
+      "name": "Плочки сини, шарени",
+      "kinds": [
+        "floor",
+        "wet"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.0,
+      "roughness": 0.39,
+      "params": {},
+      "avg": "#958b71",
+      "maps": {
+        "color": "/catalog/textures/tiles_blue/color.webp",
+        "normal": "/catalog/textures/tiles_blue/normal.webp",
+        "roughness": "/catalog/textures/tiles_blue/rough.webp"
+      }
+    },
+    {
+      "id": "cobble",
+      "name": "Калдъръм",
+      "kinds": [
+        "outdoor"
+      ],
+      "pattern": "plaster",
+      "tile_m": 1.5,
+      "roughness": 1.36,
+      "params": {},
+      "avg": "#8a7d62",
+      "maps": {
+        "color": "/catalog/textures/cobble/color.webp",
+        "normal": "/catalog/textures/cobble/normal.webp",
+        "roughness": "/catalog/textures/cobble/rough.webp"
+      }
+    },
+    {
+      "id": "brick_red",
+      "name": "Тухла червена",
+      "kinds": [
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 1.0,
+      "roughness": 1.6,
+      "params": {},
+      "avg": "#6a544b",
+      "maps": {
+        "color": "/catalog/textures/brick_red/color.webp",
+        "normal": "/catalog/textures/brick_red/normal.webp",
+        "roughness": "/catalog/textures/brick_red/rough.webp"
+      }
+    },
+    {
+      "id": "brick_white",
+      "name": "Тухла бяла",
+      "kinds": [
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 3.0,
+      "roughness": 1.08,
+      "params": {},
+      "avg": "#d4cbc5",
+      "maps": {
+        "color": "/catalog/textures/brick_white/color.webp",
+        "normal": "/catalog/textures/brick_white/normal.webp",
+        "roughness": "/catalog/textures/brick_white/rough.webp"
+      }
+    },
+    {
+      "id": "stone_wall",
+      "name": "Каменна облицовка",
+      "kinds": [
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.0,
+      "roughness": 0.92,
+      "params": {},
+      "avg": "#aaa5a0",
+      "maps": {
+        "color": "/catalog/textures/stone_wall/color.webp",
+        "normal": "/catalog/textures/stone_wall/normal.webp",
+        "roughness": "/catalog/textures/stone_wall/rough.webp"
+      }
+    },
+    {
+      "id": "sandstone",
+      "name": "Пясъчник",
+      "kinds": [
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.0,
+      "roughness": 1.6,
+      "params": {},
+      "avg": "#b19f84",
+      "maps": {
+        "color": "/catalog/textures/sandstone/color.webp",
+        "normal": "/catalog/textures/sandstone/normal.webp",
+        "roughness": "/catalog/textures/sandstone/rough.webp"
+      }
+    },
+    {
+      "id": "wood_panel",
+      "name": "Ламперия дърво",
+      "kinds": [
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.1,
+      "roughness": 0.74,
+      "params": {},
+      "avg": "#4e2213",
+      "maps": {
+        "color": "/catalog/textures/wood_panel/color.webp",
+        "normal": "/catalog/textures/wood_panel/normal.webp",
+        "roughness": "/catalog/textures/wood_panel/rough.webp"
+      }
+    },
+    {
+      "id": "wood_panel_dark",
+      "name": "Ламперия тъмна",
+      "kinds": [
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 1.4,
+      "roughness": 0.83,
+      "params": {},
+      "avg": "#2a1511",
+      "maps": {
+        "color": "/catalog/textures/wood_panel_dark/color.webp",
+        "normal": "/catalog/textures/wood_panel_dark/normal.webp",
+        "roughness": "/catalog/textures/wood_panel_dark/rough.webp"
+      }
+    },
+    {
+      "id": "cedar",
+      "name": "Кедър",
+      "kinds": [
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 1.13,
+      "roughness": 1.1,
+      "params": {},
+      "avg": "#ac620b",
+      "maps": {
+        "color": "/catalog/textures/cedar/color.webp",
+        "normal": "/catalog/textures/cedar/normal.webp",
+        "roughness": "/catalog/textures/cedar/rough.webp"
+      }
+    },
+    {
+      "id": "planks_white",
+      "name": "Дъски бели",
+      "kinds": [
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 1.8,
+      "roughness": 1.14,
+      "params": {},
+      "avg": "#b4a79e",
+      "maps": {
+        "color": "/catalog/textures/planks_white/color.webp",
+        "normal": "/catalog/textures/planks_white/normal.webp",
+        "roughness": "/catalog/textures/planks_white/rough.webp"
+      }
+    },
+    {
+      "id": "concrete_wall",
+      "name": "Бетон видим",
+      "kinds": [
+        "face"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.16,
+      "roughness": 0.97,
+      "params": {},
+      "avg": "#8b826e",
+      "maps": {
+        "color": "/catalog/textures/concrete_wall/color.webp",
+        "normal": "/catalog/textures/concrete_wall/normal.webp",
+        "roughness": "/catalog/textures/concrete_wall/rough.webp"
+      }
+    },
+    {
+      "id": "tiles_square",
+      "name": "Плочки квадратни",
+      "kinds": [
+        "wet"
+      ],
+      "pattern": "plaster",
+      "tile_m": 2.0,
+      "roughness": 0.15,
+      "params": {},
+      "avg": "#6e6155",
+      "maps": {
+        "color": "/catalog/textures/tiles_square/color.webp",
+        "normal": "/catalog/textures/tiles_square/normal.webp",
+        "roughness": "/catalog/textures/tiles_square/rough.webp"
       }
     }
   ]

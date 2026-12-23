@@ -6,7 +6,8 @@ import { suggestForRoom } from './lib/furnish';
 import { M, centroid } from './lib/geometry';
 import { typing } from './lib/keys';
 import { Viewer, type Layers, type Quality, type Selection, type ViewName } from './scene/Viewer';
-import { download, exportHome } from './scene/exportGlb';
+import { modeOf } from './lib/openings';
+import { download, exportHome, wallAhead } from './scene/exportGlb';
 import { getTarget, resetActive, toggleActive, useCurrentRoom, useTarget, useTouch } from './state/live';
 import { Inspector, Rail, ToolSheet, TopBar, type Selected, type Tool } from './ui/Chrome';
 import { Plan2D } from './ui/Plan2D';
@@ -84,11 +85,13 @@ export default function App() {
     setSelection(null);
   };
 
+  /** Неподвижните прозорци и витрини не се отварят. */
+  const toggle = (id: string) => { const o = plan && edit.findOpening(plan, id); if (!o || (o.type !== 'opening' && modeOf(o) !== 'fixed')) toggleActive(id); };
   /** Докосване в 3D: вратите се отварят, мебелите се избират; при разходка уредите и се отварят. */
   const touch = (s: NonNullable<Selection>, delta = 0) => {
     if (delta > 7 || !plan) return;
     setSelection(s);
-    if (s.kind === 'opening') return toggleActive(s.id);
+    if (s.kind === 'opening') return toggle(s.id);
     const it = s.kind === 'item' ? edit.findItem(plan, s.id) : undefined;
     if (ego && it && !it.placeholder && getCatalogItem(it.catalog_id)?.action) toggleActive(s.id);
   };
@@ -97,9 +100,13 @@ export default function App() {
     if (!t || !plan) return;
     const it = t.kind === 'item' ? edit.findItem(plan, t.id) : undefined;
     if (it?.placeholder) return setSelection(t);
-    if (t.kind === 'opening' || (it && getCatalogItem(it.catalog_id)?.action)) toggleActive(t.id);
+    if (t.kind === 'opening' || (it && getCatalogItem(it.catalog_id)?.action)) toggle(t.id);
   };
-  const swapTarget = () => { const t = getTarget(); if (t) { setSelection(t); if (document.pointerLockElement) document.exitPointerLock(); } };
+  /** F: избира предмета под прицела, а ако там е стена, отваря боите ѝ. */
+  const swapTarget = () => {
+    const t: Selection = getTarget() ?? wallAhead();
+    if (t) { setSelection(t); if (document.pointerLockElement) document.exitPointerLock(); }
+  };
   const remove = () => { if (plan && selection?.kind === 'item') { commit(edit.removeItem(plan, selection.id)); setSelection(null); } };
 
   const keys = useRef<(e: KeyboardEvent) => void>(() => {});
@@ -132,7 +139,8 @@ export default function App() {
     if (!plan || !selection) return undefined;
     if (selection.kind === 'item') { const item = edit.findItem(plan, selection.id); return item && { kind: 'item' as const, item, cat: getCatalogItem(item.catalog_id) }; }
     if (selection.kind === 'opening') { const o = edit.findOpening(plan, selection.id); return o && { kind: 'opening' as const, opening: o }; }
-    if (selection.kind === 'room') { const r = plan.levels.flatMap((l) => l.rooms).find((x) => x.id === selection.id); return r && { kind: 'room' as const, room: r }; }
+    if (selection.kind === 'room') { const r = plan.levels.flatMap((l) => l.rooms).find((x) => x.id === selection.id); return r && { kind: 'room' as const, room: r, wall: selection.wall }; }
+    if (selection.kind === 'facade') return { kind: 'facade' as const, level: plan.levels.find((l) => l.id === selection.id) ?? plan.levels[0] };
     if (selection.kind === 'surface') { const s = plan.site?.surfaces?.find((x) => x.id === selection.id); return s && { kind: 'surface' as const, surface: s }; }
     return undefined;
   }, [plan, selection]);
@@ -142,7 +150,7 @@ export default function App() {
     setBusy('Изнасям…');
     try {
       await new Promise((r) => setTimeout(r, 50));
-      download(await exportHome(), `${plan.id}.glb`);
+      download(await exportHome(plan), `${plan.id}.glb`);
     } catch (e) {
       setToast('Износът не стана: ' + (e as Error).message);
     } finally {
@@ -167,7 +175,7 @@ export default function App() {
         {!plan ? <p className="empty">Няма планове. Създай нов проект от менюто горе вляво.</p> : view === 'plan' ? (
           <Plan2D plan={plan} selection={selection} onSelect={setSelection} onMove={(id, p) => commit(edit.moveItem(plan, id, p))} />
         ) : (
-          <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo} about={about} />
+          <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo || !!busy} about={about} />
         )}
         {plan && about && <InfoCard key={about.id} plan={plan} about={about} />}
         {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection || !!tool} info={info} onInfo={() => setInfo(!info)} onPhoto={openPhoto} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} onExit={() => { if (document.fullscreenElement) void document.exitFullscreen(); setSelection(null); setView('cut'); }} />}
@@ -192,9 +200,12 @@ export default function App() {
           onWorld={(w: WorldName) => commit({ ...plan, property: { ...(plan.property ?? { type: 'house' }), world: w }, ...(plan.site ? { site: { ...plan.site, ground: w === 'beach' ? 'sand' : w === 'city' ? 'gravel' : 'lawn' } } : {}) })} />
       )}
       {plan && selected && (
-        <Inspector plan={plan} s={selected} view={view} onClose={() => setSelection(null)} onAct={toggleActive} onDelete={remove} onSuggest={suggest} onWalkHere={walkTo}
+        <Inspector key={`${selection?.id}${selection?.wall ?? ''}`} plan={plan} s={selected} view={view} onClose={() => setSelection(null)} onAct={toggle} onDelete={remove} onSuggest={suggest} onWalkHere={walkTo}
           onSwap={(it, to, v) => commit(edit.swapItem(plan, it, to, v))}
-          onFinish={(id, f) => commit(edit.updateOpening(plan, id, { finish: f }))}
+          onPatchOpening={(id, p) => commit(edit.updateOpening(plan, id, p))}
+          onSizeOpening={(id, p) => commit(edit.resizeOpening(plan, id, p))}
+          onCoat={(r, c, w) => commit(edit.coatRoom(plan, r, c, w))}
+          onFacade={(id, c) => commit(edit.updateLevel(plan, id, { facade: c }))}
           onGhost={(it) => commit(edit.updateItem(plan, it.id, { placeholder: true }))}
           onPatchItem={(p) => selection && commit(edit.updateItem(plan, selection.id, p))}
           onPatchRoom={(p) => selection && commit(edit.updateRoom(plan, selection.id, p))}

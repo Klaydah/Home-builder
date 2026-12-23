@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Item, Plan } from '../types/plan';
 import { getCatalogItem } from '../data/sources';
 import { M, pointInPolygon } from '../lib/geometry';
+import { coatOf } from '../lib/openings';
 import { averageColor } from '../materials/library';
 import type { GiBox, GiInput, GiPortal } from './core';
 
@@ -25,10 +26,24 @@ function boxOf(i: Item, floorY: number): GiBox | null {
   return { c: [M(i.position[0]), thin ? y + (cat.family === 'chair' ? 0.45 : h - 0.03) : y + hh / 2, M(i.position[1])], h: [w / 2, hh / 2, d / 2], rot: ((i.rotation ?? 0) * Math.PI) / 180, alb: soft(lin(colour)) };
 }
 
-/** Стаи без прозорец получават таванно осветление, както в истински дом. */
-export function lampRooms(plan: Plan) {
+/** Лампите от каталога: къде точно е крушката. */
+export function lampItems(plan: Plan) {
+  const l = plan.levels[0], out: { id: string; name: string; p: [number, number, number]; k: number; room?: string }[] = [];
+  for (const [items, y0] of [[l.items ?? [], M(l.elevation ?? 0)], [plan.site?.items ?? [], 0]] as const)
+    for (const i of items) {
+      const cat = getCatalogItem(i.catalog_id);
+      if (!cat?.light || i.placeholder) continue;
+      const [x, y, z, k] = cat.light, a = ((i.rotation ?? 0) * Math.PI) / 180;
+      out.push({ id: i.id, name: cat.name, k, room: l.rooms.find((r) => pointInPolygon(i.position, r.polygon))?.id, p: [M(i.position[0]) + x * Math.cos(a) + z * Math.sin(a), (i.base === 'ground' ? 0 : y0) + M(i.elevation ?? 0) + y, M(i.position[1]) - x * Math.sin(a) + z * Math.cos(a)] });
+    }
+  return out;
+}
+
+/** Стаи без прозорец получават таванно осветление, както в истински дом. Нощем всички, освен ако в стаята свети лампа. */
+export function lampRooms(plan: Plan, night = false, lit: ReadonlySet<string> = new Set()) {
   const l = plan.levels[0];
   return l.rooms.filter((r) => {
+    if (night) return !lit.has(r.id);
     for (const w of l.walls) {
       const L = Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]) || 1, ux = (w.end[0] - w.start[0]) / L, uy = (w.end[1] - w.start[1]) / L;
       for (const o of w.openings ?? []) {
@@ -42,7 +57,7 @@ export function lampRooms(plan: Plan) {
 }
 const lampSpot = (p: [number, number][], label?: [number, number]): [number, number] => label ?? [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length];
 
-export function giInput(plan: Plan, sky: Float32Array, sunDir: THREE.Vector3, sunE: THREE.Color, quality: 'high' | 'fast'): GiInput {
+export function giInput(plan: Plan, sky: Float32Array, sunDir: THREE.Vector3, sunE: THREE.Color, quality: 'high' | 'fast', night = false, on: string[] = []): GiInput {
   const l = plan.levels[0], y0 = M(l.elevation ?? 0), H = M(l.ceiling_height);
   const boxes: GiBox[] = [], portals: GiPortal[] = [];
   let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9;
@@ -67,9 +82,30 @@ export function giInput(plan: Plan, sky: Float32Array, sunDir: THREE.Vector3, su
       cur = e;
     }
     add(cur, L + t / 2, 0, H);
+    // боядисаната страна отразява своя цвят: половината дебелина на стената откъм стаята
+    const ux = (bx - ax) / L, uz = (bz - az) / L;
+    for (const r of l.rooms) {
+      const c = coatOf(r, w.id), alb = c.material ? soft(averageColor(c.material)) : c.color ? soft(lin(c.color)) : null;
+      if (!alb) continue;
+      for (const k of [1, -1]) {
+        // частта от стената, до която опира тази стая
+        let from = -1, to = -1;
+        for (let m = 0.1; m < L; m += 0.2) if (pointInPolygon([(ax + ux * m - uz * k * (t / 2 + 0.1)) * 100, (az + uz * m + ux * k * (t / 2 + 0.1)) * 100], r.polygon)) { if (from < 0) from = m - 0.1; to = m + 0.1; }
+        if (from < 0) continue;
+        const free = (w.openings ?? []).map((o) => [M(o.offset), M(o.offset + o.width), M(o.sill ?? 0), M((o.sill ?? 0) + o.height)]).sort((p, q) => p[0] - q[0]);
+        const skin = (s: number, e: number, a: number, b: number) => { s = Math.max(s, from); e = Math.min(e, to); if (e - s < 0.05 || b - a < 0.05) return; const m = (s + e) / 2; boxes.push({ c: [ax + ux * m - uz * k * (t / 4), y0 + (a + b) / 2, az + uz * m + ux * k * (t / 4)], h: [(e - s) / 2, (b - a) / 2, t / 4], rot: -Math.atan2(uz, ux), alb }); };
+        let c0 = 0;
+        for (const [s, e, a, b] of free) { skin(c0, s, 0, H); skin(s, e, 0, a); skin(s, e, b, H); c0 = e; }
+        skin(c0, L, 0, H);
+      }
+    }
   }
   for (const i of l.items ?? []) { const b = boxOf(i, y0); if (b) boxes.push(b); }
-  const lamps = lampRooms(plan).map((r) => ({ p: [M(r.at[0]), y0 + H - 0.2, M(r.at[1])] as [number, number, number], I: [1.5, 1.3, 1.08] as [number, number, number] }));
+  const items = lampItems(plan).filter((i) => on.includes(i.id)), lit = new Set(items.map((i) => i.room ?? ''));
+  const lamps = [
+    ...lampRooms(plan, night, lit).map((r) => ({ p: [M(r.at[0]), y0 + H - 0.2, M(r.at[1])] as [number, number, number], I: [1.5, 1.3, 1.08] as [number, number, number] })),
+    ...items.map((i) => ({ p: i.p, I: [1.7 * i.k, 1.4 * i.k, 1.05 * i.k] as [number, number, number] })),
+  ];
   const poly = (p: [number, number][]) => p.map(([x, y]) => [M(x), M(y)] as [number, number]);
   const slabs = l.rooms.flatMap((r) => [
     { poly: poly(r.polygon), y0: y0 - 0.06, y1: y0, alb: soft(averageColor(r.floor_material)) },

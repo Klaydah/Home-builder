@@ -1,0 +1,437 @@
+{
+"Camera_01": [
+21,
+26,
+8
+],
+"Chandelier_01": [
+75,
+82,
+80
+],
+"Chandelier_03": [
+78,
+79,
+104
+],
+"ClassicConsole_01": [
+154,
+59,
+95
+],
+"GothicBed_01": [
+149,
+204,
+153
+],
+"Rockingchair_01": [
+71,
+83,
+99
+],
+"Ukulele_01": [
+18,
+5,
+53
+],
+"alarm_clock_01": [
+13,
+7,
+17
+],
+"all_purpose_cleaner": [
+16,
+12,
+32
+],
+"bananas": [
+60,
+24,
+18
+],
+"barrel_stove": [
+59,
+59,
+86
+],
+"boombox": [
+72,
+19,
+47
+],
+"brass_candleholders": [
+105,
+36,
+84
+],
+"brass_goblets": [
+45,
+30,
+27
+],
+"brass_pan_01": [
+19,
+45,
+5
+],
+"brass_pot_01": [
+30,
+30,
+29
+],
+"brass_pot_02": [
+37,
+30,
+11
+],
+"cardboard_box_01": [
+39,
+52,
+34
+],
+"carrot_cake": [
+23,
+23,
+10
+],
+"carved_wooden_plate": [
+27,
+27,
+4
+],
+"ceramic_pot": [
+66,
+50,
+37
+],
+"chinese_cabinet": [
+126,
+55,
+287
+],
+"classic_laptop": [
+65,
+49,
+54
+],
+"concrete_cat_statue": [
+15,
+25,
+28
+],
+"covered_car": [
+179,
+438,
+141
+],
+"croissant": [
+20,
+8,
+6
+],
+"dartboard": [
+45,
+4,
+45
+],
+"dustpan": [
+33,
+37,
+10
+],
+"fancy_picture_frame_02": [
+66,
+9,
+77
+],
+"fishermans_hat": [
+32,
+35,
+12
+],
+"food_apple_01": [
+10,
+10,
+9
+],
+"food_avocado_01": [
+10,
+9,
+14
+],
+"football": [
+51,
+22,
+22
+],
+"gallinera_chair": [
+58,
+60,
+103
+],
+"gallinera_table": [
+83,
+52,
+49
+],
+"gamepad": [
+40,
+43,
+2
+],
+"gaming_console": [
+33,
+32,
+10
+],
+"garden_gnome": [
+26,
+21,
+60
+],
+"garden_sprinkler_01": [
+36,
+25,
+22
+],
+"gothic_coffee_table": [
+144,
+144,
+56
+],
+"hanging_picture_frame_03": [
+39,
+3,
+50
+],
+"horse_statue_01": [
+16,
+11,
+22
+],
+"industrial_coffee_table": [
+78,
+76,
+64
+],
+"industrial_pipe_lamp": [
+18,
+26,
+36
+],
+"industrial_wall_sconce": [
+15,
+25,
+34
+],
+"jug_01": [
+28,
+17,
+21
+],
+"lantern_chandelier_01": [
+58,
+57,
+88
+],
+"large_iron_gate": [
+295,
+10,
+293
+],
+"lemon": [
+7,
+7,
+10
+],
+"mantel_clock_01": [
+34,
+13,
+16
+],
+"marble_bust_01": [
+27,
+30,
+51
+],
+"metal_jug": [
+20,
+20,
+29
+],
+"metal_stool_01": [
+35,
+35,
+88
+],
+"metal_stool_02": [
+45,
+47,
+46
+],
+"metal_tool_chest": [
+69,
+41,
+65
+],
+"old_bed_frame": [
+90,
+200,
+120
+],
+"painted_wooden_bench": [
+116,
+50,
+89
+],
+"painted_wooden_cabinet": [
+119,
+62,
+118
+],
+"painted_wooden_cabinet_02": [
+100,
+73,
+257
+],
+"painted_wooden_chair_01": [
+43,
+54,
+96
+],
+"painted_wooden_shelves": [
+51,
+37,
+113
+],
+"painted_wooden_stool": [
+38,
+41,
+58
+],
+"painted_wooden_table": [
+241,
+114,
+96
+],
+"planter_box_03": [
+91,
+66,
+86
+],
+"planter_pot_clay": [
+27,
+26,
+22
+],
+"plastic_broom": [
+42,
+57,
+120
+],
+"plastic_monobloc_chair_01": [
+64,
+63,
+88
+],
+"plunger": [
+17,
+17,
+42
+],
+"pot_enamel_01": [
+26,
+18,
+18
+],
+"rubber_boots": [
+89,
+27,
+37
+],
+"rubber_duck_toy": [
+21,
+30,
+29
+],
+"scandinavian_masonry_heater": [
+117,
+134,
+236
+],
+"small_wooden_table_01": [
+92,
+44,
+53
+],
+"sofa_03": [
+273,
+93,
+112
+],
+"strawberry_chocolate_cake": [
+24,
+24,
+8
+],
+"street_lamp_01": [
+70,
+39,
+387
+],
+"television_02": [
+40,
+35,
+41
+],
+"vintage_grandfather_clock_01": [
+63,
+43,
+219
+],
+"vintage_oil_lamp": [
+22,
+22,
+80
+],
+"vintage_suitcase": [
+161,
+24,
+57
+],
+"vintage_wooden_drawer_01": [
+172,
+101,
+109
+],
+"watering_can_metal_01": [
+19,
+45,
+20
+],
+"wicker_basket_02": [
+37,
+27,
+22
+],
+"wine_barrel_01": [
+74,
+76,
+87
+],
+"wine_bottles_01": [
+68,
+8,
+33
+],
+"wooden_stool_01": [
+43,
+44,
+44
+],
+"wooden_table_02": [
+113,
+71,
+80
+]
+}

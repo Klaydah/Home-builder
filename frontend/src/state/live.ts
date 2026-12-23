@@ -26,6 +26,14 @@ export function toggleActive(id: string) {
   if (!next.delete(id)) next.add(id);
   active.set(next);
 }
+/** Кои от изброените са включени, като текст: за тежките сметки, които зависят само от лампите. */
+export const useActiveOf = (ids: string[]) => useSyncExternalStore(active.sub, () => ids.filter((i) => active.get().has(i)).join('|'));
+/** Включва или изключва много наведнъж. */
+export function setActiveAll(ids: string[], on: boolean) {
+  const next = new Set(active.get());
+  for (const i of ids) if (on) next.add(i); else next.delete(i);
+  active.set(next);
+}
 export const resetActive = () => active.set(new Set());
 
 /* какво гледа героят в момента */

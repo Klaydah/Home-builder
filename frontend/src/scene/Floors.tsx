@@ -34,7 +34,7 @@ export function Floors({ level, selectedRoom, onSelectRoom }: { level: Level; se
           />
           {selectedRoom === f.id && (
             <lineLoop geometry={f.outline} raycast={() => null}>
-              <lineBasicMaterial color="#1240e0" />
+              <lineBasicMaterial color="#ffc933" />
             </lineLoop>
           )}
         </group>

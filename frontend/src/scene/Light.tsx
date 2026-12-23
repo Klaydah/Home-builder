@@ -3,12 +3,12 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { Plan, WorldName } from '../types/plan';
 import { M, centroid, pointInPolygon } from '../lib/geometry';
-import { useCurrentRoom } from '../state/live';
+import { useActiveOf, useCurrentRoom } from '../state/live';
 import type { GiResult } from '../gi/core';
-import { giInput } from '../gi/input';
+import { giInput, lampItems } from '../gi/input';
 import { applyGi } from '../gi/shader';
-import { glassMaterial } from './materials';
-import { loadSky, sunAt, type Sky } from './worlds';
+import { showGlass } from './materials';
+import { isNight, loadSky, sunAt, type Sky } from './worlds';
 
 /** Слънцето: единствената светлина със сенки. Всичко останало идва от отразената светлина. */
 export function Sun({ hour, center, big }: { hour: number; center: THREE.Vector3; big: boolean }) {
@@ -27,6 +27,13 @@ export function Sun({ hour, center, big }: { hour: number; center: THREE.Vector3
   );
 }
 
+/** Баланс на бялото: сянката под синьо небе не бива да е тюркоазена. */
+function neutral(low: Float32Array, k: number) {
+  const out = new Float32Array(low.length);
+  for (let i = 0; i < low.length; i += 3) { const l = low[i] * 0.3 + low[i + 1] * 0.6 + low[i + 2] * 0.1; for (let c = 0; c < 3; c++) out[i + c] = (low[i + c] * 0.55 + l * 0.45) * k; }
+  return out;
+}
+
 const EXPOSURE = 3.1;
 let worker: Worker | null = null, job = 0;
 
@@ -38,6 +45,7 @@ export function Light({ plan, world, hour, quality, inside }: { plan: Plan; worl
   const { scene, gl } = useThree();
   const [sky, setSky] = useState<Sky | null>(null);
   const [res, setRes] = useState<GiResult | null>(null);
+  const lampIds = useMemo(() => lampItems(plan).map((l) => l.id), [plan]), lit = useActiveOf(lampIds);
   const room = useCurrentRoom(), sun = sunAt(hour), exposure = useRef(1);
 
   useEffect(() => { let live = true; void loadSky(world).then((s) => live && setSky(s)); return () => void (live = false); }, [world]);
@@ -47,18 +55,18 @@ export function Light({ plan, world, hour, quality, inside }: { plan: Plan; worl
     scene.environmentIntensity = sun.day;
     const t = setTimeout(() => {
       worker ??= new Worker(new URL('../gi/worker.ts', import.meta.url), { type: 'module' });
-      const id = ++job, low = sky.low.map((v) => v * sun.day), e = sun.color.clone().multiplyScalar(sun.power);
+      const id = ++job, low = neutral(sky.low, sun.day), e = sun.color.clone().multiplyScalar(sun.power);
       worker.onmessage = (m: MessageEvent<{ id: number; out: GiResult }>) => {
         if (m.data.id !== job) return;
         applyGi(m.data.out);
         setRes(m.data.out);
         if (import.meta.env.DEV) Object.assign(window, { __gi: m.data.out });
       };
-      worker.postMessage({ id, input: giInput(plan, low, sun.dir, e, quality) });
+      worker.postMessage({ id, input: giInput(plan, low, sun.dir, e, quality, isNight(hour), lit.split('|')) });
     }, 250);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plan, sky, hour, quality]);
+  }, [plan, sky, hour, quality, lit]);
 
   // отражения: навън = небето, в стая = снимка на самата стая
   useEffect(() => {
@@ -72,11 +80,11 @@ export function Light({ plan, world, hour, quality, inside }: { plan: Plan; worl
       const cube = new THREE.WebGLCubeRenderTarget(quality === 'high' ? 256 : 128, { type: THREE.HalfFloatType });
       const cam = new THREE.CubeCamera(0.05, 700, cube);
       cam.position.set(M(c[0]), M(lvl.elevation ?? 0) + 1.35, M(c[1]));
-      const was = glassMaterial.visible, auto = gl.autoClear;
-      glassMaterial.visible = false; // пречупването би рисувало сцената още 6 пъти
+      const auto = gl.autoClear;
+      showGlass(false); // пречупването би рисувало сцената още 6 пъти
       gl.autoClear = true;
       cam.update(gl, scene);
-      glassMaterial.visible = was;
+      showGlass(true);
       gl.autoClear = auto;
       const pm = new THREE.PMREMGenerator(gl), next = pm.fromCubemap(cube.texture);
       pm.dispose();
@@ -110,7 +118,7 @@ export function Light({ plan, world, hour, quality, inside }: { plan: Plan; worl
   // окото свиква с тъмното: експозицията следва светлината около камерата
   useFrame((_, dt) => {
     const e = rooms && room ? rooms.get(room) : undefined;
-    const to = e && inside ? THREE.MathUtils.clamp(EXPOSURE / Math.pow(Math.max(e, 0.02), 0.85), 1.2, 16) : 1.55 / Math.pow(sun.day, 0.6);
+    const to = e && inside ? THREE.MathUtils.clamp(EXPOSURE / Math.pow(Math.max(e, 0.02), 0.85), 1.2, 16) : Math.min(1.55 / Math.pow(sun.day, 0.6), 8 - 3 * sun.night);
     if (import.meta.env.DEV) Object.assign(window, { __exp: [to, e] });
     exposure.current += (to - exposure.current) * Math.min(1, dt * 2.2);
     gl.toneMappingExposure = exposure.current;

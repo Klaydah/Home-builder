@@ -15,7 +15,7 @@ interface Want {
 }
 
 const SETS: Record<string, Want[]> = {
-  kitchen: [{ cat: 'fridge' }, { cat: 'stove' }, { cat: 'dishwasher' }, { cat: 'kitchen_counter' }],
+  kitchen: [{ cat: 'fridge' }, { cat: 'stove' }, { cat: 'kitchen_sink' }, { cat: 'dishwasher' }, { cat: 'kitchen_counter' }],
   living: [{ cat: 'own_sofa_3' }, { cat: 'ph_modern_wooden_cabinet' }, { cat: 'tv', on: { elevation: 88 } }, { cat: 'ph_modern_coffee_table_01', at: 'center' }, { cat: 'ph_potted_plant_01' }, { cat: 'floor_lamp' }],
   dining: [{ cat: 'ph_dining_table', at: 'center' }],
   bedroom: [{ cat: 'own_bed_double' }, { cat: 'wardrobe' }, { cat: 'nightstand' }, { cat: 'ph_potted_plant_01' }],
@@ -25,7 +25,7 @@ const SETS: Record<string, Want[]> = {
   storage: [{ cat: 'ph_steel_frame_shelves_01' }],
   laundry: [{ cat: 'washer' }, { cat: 'dryer' }],
   office: [{ cat: 'desk' }, { cat: 'ph_steel_frame_shelves_01' }, { cat: 'own_sofa_2' }],
-  garage: [{ cat: 'car' }, { cat: 'ph_steel_frame_shelves_03' }],
+  garage: [{ cat: 'car_coupe' }, { cat: 'ph_steel_frame_shelves_03' }],
   other: [{ cat: 'ph_round_wooden_table_02', at: 'center' }],
 };
 
