@@ -16,6 +16,10 @@
       "name": "Трапезария"
     },
     {
+      "id": "tableware",
+      "name": "Съдове и храна"
+    },
+    {
       "id": "living",
       "name": "Дневна"
     },
@@ -34,6 +38,10 @@
     {
       "id": "decor",
       "name": "Декорация"
+    },
+    {
+      "id": "household",
+      "name": "Домакински"
     },
     {
       "id": "outdoor",
@@ -68,15 +76,450 @@
       "name": "Домашни любимци"
     },
     {
-      "id": "tableware",
-      "name": "Чаши и бутилки"
-    },
-    {
       "id": "fitness",
       "name": "Фитнес"
     }
   ],
   "items": [
+    {
+      "id": "kitchen_counter",
+      "name": "Кухненски шкаф с плот",
+      "category": "kitchen",
+      "placement": "floor",
+      "size": [
+        120,
+        60,
+        90
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "kitchen_counter"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бял гланц",
+          "colors": {
+            "body": "#ece8de",
+            "top": "#3b3f46"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "navy",
+          "name": "Тъмносиньо",
+          "colors": {
+            "body": "#2c3e55",
+            "top": "#d8d4cb"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cdbca2",
+            "top": "#d8d4cb"
+          }
+        }
+      ],
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "granite_black"
+        }
+      ],
+      "family": "counter",
+      "action": "open"
+    },
+    {
+      "id": "own_knife_block",
+      "name": "Ножове в поставка",
+      "category": "kitchen",
+      "placement": "surface",
+      "size": [
+        10,
+        24,
+        32
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_knife_block.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_toaster",
+      "name": "Тостер",
+      "category": "kitchen",
+      "placement": "surface",
+      "size": [
+        31,
+        17,
+        20
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_toaster.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_espresso",
+      "name": "Кафемашина",
+      "category": "kitchen",
+      "placement": "surface",
+      "size": [
+        26,
+        37,
+        39
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_espresso.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_kettle_modern",
+      "name": "Електрическа кана",
+      "category": "kitchen",
+      "placement": "surface",
+      "size": [
+        18,
+        27,
+        26
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_kettle_modern.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "kitchen_sink",
+      "name": "Шкаф с мивка",
+      "category": "kitchen",
+      "placement": "floor",
+      "size": [
+        80,
+        60,
+        90
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "kitchen_sink"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бял гланц",
+          "colors": {
+            "body": "#ece8de",
+            "top": "#3b3f46"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "navy",
+          "name": "Тъмносиньо",
+          "colors": {
+            "body": "#2c3e55",
+            "top": "#d8d4cb"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cdbca2",
+            "top": "#d8d4cb"
+          }
+        }
+      ],
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "marble_carrara"
+        }
+      ],
+      "family": "counter",
+      "action": "open"
+    },
+    {
+      "id": "kitchen_island",
+      "name": "Кухненски остров",
+      "category": "kitchen",
+      "placement": "floor",
+      "size": [
+        180,
+        90,
+        92
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "kitchen_island"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бял гланц",
+          "colors": {
+            "body": "#ece8de",
+            "top": "#3b3f46"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54",
+            "top": "#e9e6e0"
+          }
+        },
+        {
+          "id": "navy",
+          "name": "Тъмносиньо",
+          "colors": {
+            "body": "#2c3e55",
+            "top": "#d8d4cb"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cdbca2",
+            "top": "#d8d4cb"
+          }
+        }
+      ],
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "marble_carrara"
+        }
+      ],
+      "family": "counter",
+      "action": "open"
+    },
     {
       "id": "cutting_board_real",
       "name": "Дъска за рязане",
@@ -213,66 +656,6 @@
       "tint": "#a8a040"
     },
     {
-      "id": "kitchen_counter",
-      "name": "Кухненски шкаф с плот",
-      "category": "kitchen",
-      "placement": "floor",
-      "size": [
-        120,
-        60,
-        90
-      ],
-      "resizable": true,
-      "model": {
-        "type": "procedural",
-        "builder": "kitchen_counter"
-      },
-      "variants": [
-        {
-          "id": "white",
-          "name": "Бял гланц",
-          "colors": {
-            "body": "#ece8de",
-            "top": "#3b3f46"
-          }
-        },
-        {
-          "id": "oak",
-          "name": "Дъб",
-          "colors": {
-            "body": "#b78a5c",
-            "top": "#e9e6e0"
-          }
-        },
-        {
-          "id": "sage",
-          "name": "Градински чай",
-          "colors": {
-            "body": "#9aa58d",
-            "top": "#e9e6e0"
-          }
-        },
-        {
-          "id": "graphite",
-          "name": "Графит",
-          "colors": {
-            "body": "#4b4e54",
-            "top": "#e9e6e0"
-          }
-        }
-      ],
-      "material_slots": [
-        {
-          "slot": "top",
-          "name": "Плот",
-          "kind": "counter",
-          "default": "granite_black"
-        }
-      ],
-      "family": "counter",
-      "action": "open"
-    },
-    {
       "id": "upper_cabinet",
       "name": "Горен кухненски шкаф",
       "category": "kitchen",
@@ -370,6 +753,32 @@
       "source": "polyhaven",
       "tint": "#e0ddd6",
       "family": "stove"
+    },
+    {
+      "id": "ph_scandinavian_masonry_heater",
+      "name": "Печка на дърва",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        117,
+        134,
+        236
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_scandinavian_masonry_heater.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#6a7078"
     },
     {
       "id": "fridge",
@@ -809,7 +1218,8 @@
       "realistic": true,
       "source": "polyhaven",
       "tint": "#8a7355",
-      "family": "table"
+      "family": "table",
+      "top": 81
     },
     {
       "id": "ph_round_wooden_table_01",
@@ -819,12 +1229,12 @@
       "size": [
         140,
         140,
-        101
+        76
       ],
       "model": {
         "type": "gltf",
         "url": "/catalog/models/ph_round_wooden_table_01.glb",
-        "fit": "native"
+        "fit": "stretch"
       },
       "variants": [
         {
@@ -891,6 +1301,222 @@
       "source": "polyhaven",
       "tint": "#4b2d22",
       "family": "chair"
+    },
+    {
+      "id": "ph_painted_wooden_table",
+      "name": "Маса селска, синя",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        200,
+        95,
+        77
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_painted_wooden_table.glb",
+        "fit": "stretch"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "table",
+      "tint": "#46586a"
+    },
+    {
+      "id": "ph_wooden_table_02",
+      "name": "Маса дърво",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        113,
+        71,
+        80
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_wooden_table_02.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "table",
+      "tint": "#9a5c3c"
+    },
+    {
+      "id": "ph_painted_wooden_chair_01",
+      "name": "Стол бял, дървен",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        43,
+        54,
+        96
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_painted_wooden_chair_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "chair",
+      "tint": "#e2e0da"
+    },
+    {
+      "id": "ph_painted_wooden_stool",
+      "name": "Табуретка олющена",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        38,
+        41,
+        58
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_painted_wooden_stool.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "chair",
+      "tint": "#a8a298"
+    },
+    {
+      "id": "ph_wooden_stool_01",
+      "name": "Табуретка трикрака",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        43,
+        44,
+        44
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_wooden_stool_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "chair",
+      "tint": "#8a7a6a"
+    },
+    {
+      "id": "ph_metal_stool_02",
+      "name": "Табуретка метал и дърво",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        45,
+        47,
+        46
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_metal_stool_02.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "chair",
+      "tint": "#8a7450"
+    },
+    {
+      "id": "ph_metal_stool_01",
+      "name": "Бар стол висок",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        35,
+        35,
+        88
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_metal_stool_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "chair",
+      "tint": "#5a3a2e"
+    },
+    {
+      "id": "ph_painted_wooden_bench",
+      "name": "Пейка с рафт",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        116,
+        50,
+        89
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_painted_wooden_bench.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "chair",
+      "tint": "#5a2e2c"
     },
     {
       "id": "dining_table_round",
@@ -1011,6 +1637,834 @@
       ],
       "family": "table",
       "resizable": true
+    },
+    {
+      "id": "own_place_setting",
+      "name": "Сервиз за един",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        38,
+        38,
+        22
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_place_setting.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "setting"
+    },
+    {
+      "id": "own_dinner_for_four",
+      "name": "Сервирана вечеря за четирима",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        99,
+        99,
+        21
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_dinner_for_four.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "setting"
+    },
+    {
+      "id": "own_plate_stack",
+      "name": "Чинии и купи",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        45,
+        27,
+        11
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_plate_stack.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_mugs",
+      "name": "Чаши за кафе",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        25,
+        23,
+        10
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_mugs.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_glasses",
+      "name": "Чаши за вино и вода",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        28,
+        19,
+        22
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_glasses.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_carafe",
+      "name": "Гарафа и чаши",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        20,
+        17,
+        25
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_carafe.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_pots_set",
+      "name": "Тенджера, тиган и касерола",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        77,
+        47,
+        20
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_pots_set.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_pan",
+      "name": "Тиган",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        27,
+        47,
+        8
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_pan.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_dish_rack",
+      "name": "Сушилник за чинии",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        46,
+        35,
+        26
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_dish_rack.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "ph_brass_goblets",
+      "name": "Бокали месинг",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        45,
+        30,
+        27
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_brass_goblets.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a8843c"
+    },
+    {
+      "id": "ph_brass_pan_01",
+      "name": "Тиган меден",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        19,
+        45,
+        5
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_brass_pan_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a87a48"
+    },
+    {
+      "id": "ph_brass_pot_01",
+      "name": "Тенджера медна с капак",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        30,
+        30,
+        29
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_brass_pot_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#b0683c"
+    },
+    {
+      "id": "ph_brass_pot_02",
+      "name": "Касерола медна",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        37,
+        30,
+        11
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_brass_pot_02.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#b0683c"
+    },
+    {
+      "id": "ph_pot_enamel_01",
+      "name": "Тенджера емайл",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        26,
+        18,
+        18
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_pot_enamel_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#4a2420"
+    },
+    {
+      "id": "ph_ceramic_pot",
+      "name": "Гювеч",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        66,
+        50,
+        37
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_ceramic_pot.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a08a68"
+    },
+    {
+      "id": "ph_jug_01",
+      "name": "Кана на цветя",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        28,
+        17,
+        21
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_jug_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#eee8dc"
+    },
+    {
+      "id": "ph_carved_wooden_plate",
+      "name": "Чиния дървена",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        27,
+        27,
+        4
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_carved_wooden_plate.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a08068"
+    },
+    {
+      "id": "ph_wine_bottles_01",
+      "name": "Вино, четири бутилки",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        68,
+        8,
+        33
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_wine_bottles_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#20261c"
+    },
+    {
+      "id": "ph_bananas",
+      "name": "Банани",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        60,
+        24,
+        18
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_bananas.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#e0b830"
+    },
+    {
+      "id": "ph_food_apple_01",
+      "name": "Ябълка",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        10,
+        10,
+        9
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_food_apple_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a02424"
+    },
+    {
+      "id": "ph_lemon",
+      "name": "Лимон",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        7,
+        7,
+        10
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_lemon.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#d8b02c"
+    },
+    {
+      "id": "ph_food_avocado_01",
+      "name": "Авокадо",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        10,
+        9,
+        14
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_food_avocado_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#26241e"
+    },
+    {
+      "id": "ph_croissant",
+      "name": "Кроасан",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        20,
+        8,
+        6
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_croissant.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#b87434"
+    },
+    {
+      "id": "ph_carrot_cake",
+      "name": "Кекс с моркови",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        23,
+        23,
+        10
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_carrot_cake.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#7a4a30"
+    },
+    {
+      "id": "ph_strawberry_chocolate_cake",
+      "name": "Торта с ягоди",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        24,
+        24,
+        8
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_strawberry_chocolate_cake.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a03028"
     },
     {
       "id": "own_sofa_3",
@@ -1669,6 +3123,223 @@
       "family": "side_table"
     },
     {
+      "id": "ph_sofa_03",
+      "name": "Диван барок",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        273,
+        93,
+        112
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_sofa_03.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "sofa",
+      "tint": "#5a4a38"
+    },
+    {
+      "id": "ph_gothic_coffee_table",
+      "name": "Масичка готическа",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        144,
+        144,
+        56
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_gothic_coffee_table.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "coffee_table",
+      "tint": "#1f1b1b",
+      "top": 53
+    },
+    {
+      "id": "ph_industrial_coffee_table",
+      "name": "Масичка индустриална",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        78,
+        76,
+        64
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_industrial_coffee_table.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "coffee_table",
+      "tint": "#5a4438"
+    },
+    {
+      "id": "ph_rockingchair_01",
+      "name": "Люлеещ стол",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        71,
+        83,
+        99
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_rockingchair_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "armchair",
+      "tint": "#4a2a20"
+    },
+    {
+      "id": "ph_gallinera_chair",
+      "name": "Трон резбован",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        58,
+        60,
+        103
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_gallinera_chair.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "armchair",
+      "tint": "#2c2421"
+    },
+    {
+      "id": "ph_gallinera_table",
+      "name": "Ракла резбована",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        83,
+        52,
+        49
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_gallinera_table.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "side_table",
+      "tint": "#2c2624"
+    },
+    {
+      "id": "ph_classicconsole_01",
+      "name": "Конзола класическа",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        154,
+        59,
+        95
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_classicconsole_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "tv_unit",
+      "tint": "#1e1c1c"
+    },
+    {
+      "id": "ph_small_wooden_table_01",
+      "name": "Пейка с чекмедже",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        92,
+        44,
+        53
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_small_wooden_table_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "coffee_table",
+      "tint": "#6b5840"
+    },
+    {
       "id": "sofa",
       "name": "Диван",
       "category": "living",
@@ -2118,6 +3789,60 @@
       "family": "desk"
     },
     {
+      "id": "ph_gothicbed_01",
+      "name": "Легло с колони",
+      "category": "bedroom",
+      "placement": "floor",
+      "size": [
+        149,
+        204,
+        153
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_gothicbed_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "bed",
+      "tint": "#6a5a50"
+    },
+    {
+      "id": "ph_old_bed_frame",
+      "name": "Легло метално, рамка",
+      "category": "bedroom",
+      "placement": "floor",
+      "size": [
+        90,
+        200,
+        120
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_old_bed_frame.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "bed",
+      "tint": "#c8c2b4"
+    },
+    {
       "id": "bed_single",
       "name": "Единично легло",
       "category": "bedroom",
@@ -2433,6 +4158,218 @@
       "family": "wardrobe"
     },
     {
+      "id": "ph_painted_wooden_cabinet",
+      "name": "Скрин бял, олющен",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        119,
+        62,
+        118
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_painted_wooden_cabinet.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "wardrobe",
+      "tint": "#d8d2c2"
+    },
+    {
+      "id": "ph_painted_wooden_cabinet_02",
+      "name": "Бюфет син",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        100,
+        73,
+        257
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_painted_wooden_cabinet_02.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "wardrobe",
+      "tint": "#3e4e5e"
+    },
+    {
+      "id": "ph_chinese_cabinet",
+      "name": "Шкаф китайски",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        126,
+        55,
+        287
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_chinese_cabinet.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "wardrobe",
+      "tint": "#5e3426"
+    },
+    {
+      "id": "ph_vintage_wooden_drawer_01",
+      "name": "Скрин с шест чекмеджета",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        172,
+        101,
+        109
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_vintage_wooden_drawer_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "wardrobe",
+      "tint": "#8a5636"
+    },
+    {
+      "id": "ph_painted_wooden_shelves",
+      "name": "Рафт стенен, бордо",
+      "category": "storage",
+      "placement": "wall",
+      "size": [
+        51,
+        37,
+        113
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_painted_wooden_shelves.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#5a2c2c"
+    },
+    {
+      "id": "ph_metal_tool_chest",
+      "name": "Сандък за инструменти",
+      "category": "storage",
+      "placement": "surface",
+      "size": [
+        69,
+        41,
+        65
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_metal_tool_chest.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a02a28"
+    },
+    {
+      "id": "ph_cardboard_box_01",
+      "name": "Кашон",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        39,
+        52,
+        34
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_cardboard_box_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#b89a68"
+    },
+    {
+      "id": "ph_vintage_suitcase",
+      "name": "Куфари",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        161,
+        24,
+        57
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_vintage_suitcase.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#4a5a40"
+    },
+    {
       "id": "shelf",
       "name": "Стелаж",
       "category": "storage",
@@ -2505,6 +4442,294 @@
       ],
       "family": "wardrobe",
       "action": "open"
+    },
+    {
+      "id": "own_bathtub",
+      "name": "Вана свободностояща",
+      "category": "bathroom",
+      "placement": "floor",
+      "size": [
+        88,
+        170,
+        87
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_bathtub.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "shower"
+    },
+    {
+      "id": "own_toilet",
+      "name": "Тоалетна моноблок",
+      "category": "bathroom",
+      "placement": "floor",
+      "size": [
+        39,
+        65,
+        81
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_toilet.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "toilet"
+    },
+    {
+      "id": "own_basin_vanity",
+      "name": "Шкаф с мивка купа, 80",
+      "category": "bathroom",
+      "placement": "floor",
+      "size": [
+        80,
+        48,
+        112
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_basin_vanity.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f1efea",
+            "accent": "#33363a"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#93a08a",
+            "accent": "#33363a"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#44484d",
+            "accent": "#d9d6ce"
+          }
+        },
+        {
+          "id": "navy",
+          "name": "Тъмносиньо",
+          "colors": {
+            "body": "#2c3e55",
+            "accent": "#d9d6ce"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cdbca2",
+            "accent": "#33363a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "sink"
+    },
+    {
+      "id": "own_soap_set",
+      "name": "Сапун и четки",
+      "category": "bathroom",
+      "placement": "surface",
+      "size": [
+        17,
+        9,
+        19
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_soap_set.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_towels",
+      "name": "Кърпи",
+      "category": "bathroom",
+      "placement": "surface",
+      "size": [
+        34,
+        24,
+        17
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_towels.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_toilet_paper",
+      "name": "Стойка с хартия",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        18,
+        13,
+        15
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_toilet_paper.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "ph_rubber_duck_toy",
+      "name": "Гумено пате",
+      "category": "bathroom",
+      "placement": "surface",
+      "size": [
+        21,
+        30,
+        29
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_rubber_duck_toy.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#f0a020"
     },
     {
       "id": "toilet",
@@ -2987,6 +5212,267 @@
       "tint": "#54442f"
     },
     {
+      "id": "ph_mantel_clock_01",
+      "name": "Часовник за камина",
+      "category": "decor",
+      "placement": "surface",
+      "size": [
+        34,
+        13,
+        16
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_mantel_clock_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#4a2e22"
+    },
+    {
+      "id": "ph_vintage_grandfather_clock_01",
+      "name": "Часовник с махало",
+      "category": "decor",
+      "placement": "floor",
+      "size": [
+        63,
+        43,
+        219
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_vintage_grandfather_clock_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#5a3020"
+    },
+    {
+      "id": "ph_alarm_clock_01",
+      "name": "Будилник",
+      "category": "decor",
+      "placement": "surface",
+      "size": [
+        13,
+        7,
+        17
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_alarm_clock_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#7aa898"
+    },
+    {
+      "id": "ph_marble_bust_01",
+      "name": "Бюст мраморен",
+      "category": "decor",
+      "placement": "surface",
+      "size": [
+        27,
+        30,
+        51
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_marble_bust_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "vase",
+      "tint": "#d0ccc2"
+    },
+    {
+      "id": "ph_horse_statue_01",
+      "name": "Кон, статуетка",
+      "category": "decor",
+      "placement": "surface",
+      "size": [
+        16,
+        11,
+        22
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_horse_statue_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "vase",
+      "tint": "#e4e2dc"
+    },
+    {
+      "id": "ph_camera_01",
+      "name": "Фотоапарат",
+      "category": "decor",
+      "placement": "surface",
+      "size": [
+        21,
+        26,
+        8
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_camera_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#2a2826"
+    },
+    {
+      "id": "ph_ukulele_01",
+      "name": "Укулеле",
+      "category": "decor",
+      "placement": "surface",
+      "size": [
+        18,
+        5,
+        53
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_ukulele_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#8a5230"
+    },
+    {
+      "id": "ph_fishermans_hat",
+      "name": "Шапка",
+      "category": "decor",
+      "placement": "surface",
+      "size": [
+        32,
+        35,
+        12
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_fishermans_hat.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#7a7460"
+    },
+    {
+      "id": "sunglasses",
+      "name": "Слънчеви очила",
+      "category": "decor",
+      "placement": "surface",
+      "size": [
+        15,
+        16,
+        6
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/sunglasses.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "khronos"
+    },
+    {
+      "id": "vase_flowers",
+      "name": "Чаши с цветя",
+      "category": "decor",
+      "placement": "surface",
+      "size": [
+        22,
+        14,
+        20
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/vase_flowers.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "khronos",
+      "family": "vase"
+    },
+    {
       "id": "rug",
       "name": "Килим",
       "category": "decor",
@@ -3212,6 +5698,463 @@
           }
         }
       ]
+    },
+    {
+      "id": "own_trash_bin",
+      "name": "Кош с педал",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        28,
+        32,
+        67
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_trash_bin.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_laundry_basket",
+      "name": "Кош за пране",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        49,
+        32,
+        59
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_laundry_basket.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_iron_board",
+      "name": "Дъска за гладене и ютия",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        38,
+        125,
+        103
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_iron_board.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
+    },
+    {
+      "id": "own_slippers",
+      "name": "Чехли",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        22,
+        27,
+        8
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_slippers.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e6d9c0"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa88e"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#3f5d7d"
+          }
+        },
+        {
+          "id": "rust",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b4643f"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#26272a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ec"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "shoes"
+    },
+    {
+      "id": "ph_wicker_basket_02",
+      "name": "Кошница с капак",
+      "category": "household",
+      "placement": "surface",
+      "size": [
+        37,
+        27,
+        22
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_wicker_basket_02.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#b08850"
+    },
+    {
+      "id": "ph_all_purpose_cleaner",
+      "name": "Препарат",
+      "category": "household",
+      "placement": "surface",
+      "size": [
+        16,
+        12,
+        32
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_all_purpose_cleaner.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#e03a90"
+    },
+    {
+      "id": "ph_plastic_broom",
+      "name": "Метла",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        42,
+        57,
+        120
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_plastic_broom.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#c83028"
+    },
+    {
+      "id": "ph_dustpan",
+      "name": "Лопатка",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        33,
+        37,
+        10
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_dustpan.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a8a894"
+    },
+    {
+      "id": "ph_plunger",
+      "name": "Помпа за тоалетна",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        17,
+        17,
+        42
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_plunger.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#6a3a30"
+    },
+    {
+      "id": "ph_rubber_boots",
+      "name": "Гумени ботуши",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        89,
+        27,
+        37
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_rubber_boots.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#1e4a32"
+    },
+    {
+      "id": "ph_metal_jug",
+      "name": "Гюм",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        20,
+        20,
+        29
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_metal_jug.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#9aa89c"
+    },
+    {
+      "id": "sneakers",
+      "name": "Маратонки",
+      "category": "household",
+      "placement": "floor",
+      "size": [
+        30,
+        25,
+        15
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/sneakers.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "khronos",
+      "family": "shoes"
     },
     {
       "id": "rock_moss_real",
@@ -3516,6 +6459,222 @@
       "tint": "#1f5a48"
     },
     {
+      "id": "ph_street_lamp_01",
+      "name": "Лампа улична",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        70,
+        39,
+        387
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_street_lamp_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#1c1e20",
+      "light": [
+        0,
+        3.45,
+        0,
+        2
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "ph_football",
+      "name": "Футболни топки",
+      "category": "outdoor",
+      "placement": "floor",
+      "size": [
+        51,
+        22,
+        22
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_football.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#9a9484"
+    },
+    {
+      "id": "ph_watering_can_metal_01",
+      "name": "Лейка",
+      "category": "outdoor",
+      "placement": "floor",
+      "size": [
+        19,
+        45,
+        20
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_watering_can_metal_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#8a9090"
+    },
+    {
+      "id": "ph_garden_gnome",
+      "name": "Градинско джудже",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        26,
+        21,
+        60
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_garden_gnome.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#b03a2a"
+    },
+    {
+      "id": "ph_concrete_cat_statue",
+      "name": "Котка от бетон",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        15,
+        25,
+        28
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_concrete_cat_statue.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a09a88"
+    },
+    {
+      "id": "ph_garden_sprinkler_01",
+      "name": "Пръскачка",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        36,
+        25,
+        22
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_garden_sprinkler_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#c89a28"
+    },
+    {
+      "id": "ph_plastic_monobloc_chair_01",
+      "name": "Стол пластмасов",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        64,
+        63,
+        88
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_plastic_monobloc_chair_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "outdoor_set",
+      "tint": "#e8e8e6"
+    },
+    {
+      "id": "ph_large_iron_gate",
+      "name": "Порта от ковано желязо",
+      "category": "outdoor",
+      "placement": "ground",
+      "size": [
+        295,
+        10,
+        293
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_large_iron_gate.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#1c1e22"
+    },
+    {
       "id": "tree",
       "name": "Широколистно дърво",
       "category": "outdoor",
@@ -3739,10 +6898,66 @@
       "hidden": true
     },
     {
+      "id": "own_bicycle",
+      "name": "Градско колело",
+      "category": "vehicle",
+      "placement": "ground",
+      "size": [
+        63,
+        175,
+        102
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_bicycle.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "sage",
+          "name": "Мента",
+          "colors": {
+            "body": "#7fa090"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черно",
+          "colors": {
+            "body": "#1c1d20"
+          }
+        },
+        {
+          "id": "red",
+          "name": "Червено",
+          "colors": {
+            "body": "#a3271f"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#e4d8bf"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо",
+          "colors": {
+            "body": "#27507f"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "bike"
+    },
+    {
       "id": "covered_car_real",
       "name": "Кола под покривало (реалистична)",
       "category": "vehicle",
-      "placement": "floor",
+      "placement": "ground",
       "size": [
         179,
         438,
@@ -3768,6 +6983,237 @@
       ],
       "realistic": true,
       "source": "polyhaven",
+      "family": "car"
+    },
+    {
+      "id": "car_coupe",
+      "name": "Купе, 4.87 m",
+      "category": "vehicle",
+      "placement": "ground",
+      "size": [
+        209,
+        487,
+        138
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/car_coupe.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "silver",
+          "name": "Сребрист",
+          "colors": {
+            "body": "#a9adb1"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял",
+          "colors": {
+            "body": "#eceae5"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черен",
+          "colors": {
+            "body": "#0c0d0f"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#3b3f44"
+          }
+        },
+        {
+          "id": "red",
+          "name": "Червен",
+          "colors": {
+            "body": "#8e0d12"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Син",
+          "colors": {
+            "body": "#14376e"
+          }
+        },
+        {
+          "id": "green",
+          "name": "Зелен",
+          "colors": {
+            "body": "#1d3b2c"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#a5926f"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "pbrt-v4-scenes",
+      "family": "car"
+    },
+    {
+      "id": "car_sport",
+      "name": "Спортна кола, 4.55 m",
+      "category": "vehicle",
+      "placement": "ground",
+      "size": [
+        226,
+        455,
+        109
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/car_sport.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "red",
+          "name": "Червен",
+          "colors": {
+            "body": "#8e0d12"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Син",
+          "colors": {
+            "body": "#14376e"
+          }
+        },
+        {
+          "id": "green",
+          "name": "Зелен",
+          "colors": {
+            "body": "#1d3b2c"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#a5926f"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребрист",
+          "colors": {
+            "body": "#a9adb1"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял",
+          "colors": {
+            "body": "#eceae5"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черен",
+          "colors": {
+            "body": "#0c0d0f"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#3b3f44"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "pbrt-v4-scenes",
+      "family": "car"
+    },
+    {
+      "id": "car_concept",
+      "name": "Електрически седан, 4.36 m",
+      "category": "vehicle",
+      "placement": "ground",
+      "size": [
+        254,
+        436,
+        115
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/car_concept.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "blue",
+          "name": "Син",
+          "colors": {
+            "body": "#14376e"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребрист",
+          "colors": {
+            "body": "#a9adb1"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял",
+          "colors": {
+            "body": "#eceae5"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черен",
+          "colors": {
+            "body": "#0c0d0f"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#3b3f44"
+          }
+        },
+        {
+          "id": "red",
+          "name": "Червен",
+          "colors": {
+            "body": "#8e0d12"
+          }
+        },
+        {
+          "id": "green",
+          "name": "Зелен",
+          "colors": {
+            "body": "#1d3b2c"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#a5926f"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "khronos",
       "family": "car"
     },
     {
@@ -3835,7 +7281,14 @@
       "realistic": true,
       "source": "polyhaven",
       "tint": "#e8e4dc",
-      "family": "pendant"
+      "family": "pendant",
+      "light": [
+        0,
+        0.22,
+        0,
+        1.1
+      ],
+      "action": "switch"
     },
     {
       "id": "ph_hanging_industrial_lamp",
@@ -3862,7 +7315,14 @@
       "realistic": true,
       "source": "polyhaven",
       "tint": "#7a8464",
-      "family": "pendant"
+      "family": "pendant",
+      "light": [
+        0,
+        0.12,
+        0,
+        1.1
+      ],
+      "action": "switch"
     },
     {
       "id": "ph_ceiling_fan",
@@ -3889,7 +7349,14 @@
       "realistic": true,
       "source": "polyhaven",
       "tint": "#2c2c2e",
-      "family": "pendant"
+      "family": "pendant",
+      "light": [
+        0,
+        0.08,
+        0,
+        1
+      ],
+      "action": "switch"
     },
     {
       "id": "ph_desk_lamp_arm_01",
@@ -3915,7 +7382,15 @@
       ],
       "realistic": true,
       "source": "polyhaven",
-      "tint": "#d0502c"
+      "tint": "#d0502c",
+      "light": [
+        0,
+        0.5,
+        0.2,
+        0.45
+      ],
+      "action": "switch",
+      "family": "table_lamp"
     },
     {
       "id": "ph_industrial_wall_lamp",
@@ -3941,7 +7416,284 @@
       ],
       "realistic": true,
       "source": "polyhaven",
-      "tint": "#3c3430"
+      "tint": "#3c3430",
+      "light": [
+        0,
+        0.1,
+        0.05,
+        0.5
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "ph_chandelier_01",
+      "name": "Полилей с абажури",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        75,
+        82,
+        80
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_chandelier_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "pendant",
+      "tint": "#d8c8a0",
+      "light": [
+        0,
+        0.3,
+        0,
+        1.5
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "ph_chandelier_03",
+      "name": "Полилей класически",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        78,
+        79,
+        104
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_chandelier_03.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "pendant",
+      "tint": "#8a6a40",
+      "light": [
+        0,
+        0.32,
+        0,
+        1.6
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "ph_lantern_chandelier_01",
+      "name": "Фенер таванен",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        58,
+        57,
+        88
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_lantern_chandelier_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "pendant",
+      "tint": "#4a3020",
+      "light": [
+        0,
+        0.3,
+        0,
+        1
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "ph_industrial_wall_sconce",
+      "name": "Аплик индустриален",
+      "category": "lighting",
+      "placement": "wall",
+      "size": [
+        15,
+        25,
+        34
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_industrial_wall_sconce.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#5a4a30",
+      "light": [
+        0,
+        0.08,
+        0.12,
+        0.5
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "ph_industrial_pipe_lamp",
+      "name": "Лампа от тръби",
+      "category": "lighting",
+      "placement": "surface",
+      "size": [
+        18,
+        26,
+        36
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_industrial_pipe_lamp.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "table_lamp",
+      "tint": "#4a4a4a",
+      "light": [
+        0,
+        0.24,
+        0.07,
+        0.45
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "ph_vintage_oil_lamp",
+      "name": "Лампа газена",
+      "category": "lighting",
+      "placement": "surface",
+      "size": [
+        22,
+        22,
+        80
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_vintage_oil_lamp.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "table_lamp",
+      "tint": "#c8a890",
+      "light": [
+        0,
+        0.3,
+        0,
+        0.4
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "ph_brass_candleholders",
+      "name": "Свещници месинг",
+      "category": "lighting",
+      "placement": "surface",
+      "size": [
+        105,
+        36,
+        84
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_brass_candleholders.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "table_lamp",
+      "tint": "#a07838",
+      "light": [
+        0.25,
+        0.85,
+        0,
+        0.35
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "lamp_table_glass",
+      "name": "Лампа със стъклена основа",
+      "category": "lighting",
+      "placement": "surface",
+      "size": [
+        30,
+        30,
+        48
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/lamp_table_glass.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "khronos",
+      "family": "table_lamp",
+      "light": [
+        0,
+        0.34,
+        0,
+        0.5
+      ],
+      "action": "switch"
     },
     {
       "id": "floor_lamp",
@@ -3976,7 +7728,13 @@
         }
       ],
       "family": "floor_lamp",
-      "action": "switch"
+      "action": "switch",
+      "light": [
+        0,
+        1.4,
+        0,
+        0.8
+      ]
     },
     {
       "id": "pendant_lamp",
@@ -4009,7 +7767,13 @@
         }
       ],
       "family": "pendant",
-      "action": "switch"
+      "action": "switch",
+      "light": [
+        0,
+        0.03,
+        0,
+        1
+      ]
     },
     {
       "id": "ph_fancy_picture_frame_01",
@@ -4090,6 +7854,86 @@
       "realistic": true,
       "source": "polyhaven",
       "tint": "#d0dce4"
+    },
+    {
+      "id": "ph_fancy_picture_frame_02",
+      "name": "Картина град, златна рамка",
+      "category": "wall_decor",
+      "placement": "wall",
+      "size": [
+        66,
+        9,
+        77
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_fancy_picture_frame_02.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "painting",
+      "tint": "#8a7040"
+    },
+    {
+      "id": "ph_hanging_picture_frame_03",
+      "name": "Снимка в овална рамка",
+      "category": "wall_decor",
+      "placement": "wall",
+      "size": [
+        39,
+        3,
+        50
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_hanging_picture_frame_03.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "family": "painting",
+      "tint": "#5a3026"
+    },
+    {
+      "id": "ph_dartboard",
+      "name": "Дартс",
+      "category": "wall_decor",
+      "placement": "wall",
+      "size": [
+        45,
+        4,
+        45
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_dartboard.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#3a3a30"
     },
     {
       "id": "painting",
@@ -4442,6 +8286,58 @@
       "source": "polyhaven"
     },
     {
+      "id": "ph_planter_box_03",
+      "name": "Повдигната леха",
+      "category": "garden_plants",
+      "placement": "ground",
+      "size": [
+        91,
+        66,
+        86
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_planter_box_03.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#5e4c3a"
+    },
+    {
+      "id": "ph_planter_pot_clay",
+      "name": "Саксия глинена",
+      "category": "garden_plants",
+      "placement": "floor",
+      "size": [
+        27,
+        26,
+        22
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_planter_pot_clay.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#a0583c"
+    },
+    {
       "id": "aircon_real",
       "name": "Външно тяло на климатик",
       "category": "tech",
@@ -4513,6 +8409,110 @@
       ],
       "realistic": true,
       "source": "polyhaven"
+    },
+    {
+      "id": "ph_television_02",
+      "name": "Телевизор кинескоп",
+      "category": "tech",
+      "placement": "surface",
+      "size": [
+        40,
+        35,
+        41
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_television_02.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#3a3a3a"
+    },
+    {
+      "id": "ph_boombox",
+      "name": "Касетофон",
+      "category": "tech",
+      "placement": "surface",
+      "size": [
+        72,
+        19,
+        47
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_boombox.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#3a3c40"
+    },
+    {
+      "id": "ph_gaming_console",
+      "name": "Игрова конзола",
+      "category": "tech",
+      "placement": "surface",
+      "size": [
+        33,
+        32,
+        10
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_gaming_console.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#26282a"
+    },
+    {
+      "id": "ph_classic_laptop",
+      "name": "Лаптоп от 90-те",
+      "category": "tech",
+      "placement": "surface",
+      "size": [
+        65,
+        49,
+        54
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/ph_classic_laptop.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#c8c8b8"
     }
   ]
 }

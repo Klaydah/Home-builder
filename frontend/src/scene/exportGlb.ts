@@ -15,6 +15,18 @@ export const registerScene = (h: typeof handle) => {
 
 export const getHandle = () => handle;
 
+/** Стената или подът точно пред погледа. */
+export function wallAhead(): { kind: 'room'; id: string; wall?: string } | null {
+  const group = handle?.scene.getObjectByName('walls');
+  if (!handle || !group) return null;
+  const r = new THREE.Raycaster(undefined, undefined, 0, 7);
+  r.setFromCamera(new THREE.Vector2(0, 0), handle.camera);
+  const h = r.intersectObject(group, true).find((x) => x.object.userData.wall);
+  if (!h) return null;
+  const pick = group.userData.roomAt as (h: THREE.Intersection) => string | null, id = pick(h);
+  return id ? { kind: 'room', id, wall: h.object.userData.wall as string } : null;
+}
+
 function toFloat(attr: THREE.BufferAttribute | THREE.InterleavedBufferAttribute) {
   // олекотените модели са с квантувани върхове; Unreal чете сигурно само float
   const out = new Float32Array(attr.count * attr.itemSize);

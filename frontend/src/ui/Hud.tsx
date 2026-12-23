@@ -45,7 +45,7 @@ export function WalkHud({ plan, fly, busy, info, onInfo, onPhoto, onAct, onSwap,
         </div>
       )}
       {help && coarse && !busy && <div className="hint">Ходи с левия палец, оглеждай се с десния</div>}
-      {help && !coarse && <div className="hint"><kbd>W A S D</kbd>ходене <kbd>Shift</kbd>тичане <kbd>V</kbd>летене{fly && <> <kbd>Space</kbd>нагоре <kbd>C</kbd>надолу</>}</div>}
+      {help && !coarse && <div className="hint"><kbd>W A S D</kbd>ходене <kbd>Shift</kbd>тичане <kbd>V</kbd>летене <kbd>F</kbd>боя на стената отсреща{fly && <> <kbd>Space</kbd>нагоре <kbd>C</kbd>надолу</>}</div>}
       {coarse && !busy && <Stick />}
       {coarse && fly && !busy && (
         <div className="lift">

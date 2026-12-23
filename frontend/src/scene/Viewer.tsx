@@ -18,8 +18,10 @@ import { Roof } from './Roof';
 import { World, dropOf } from './World';
 import { Backdrop } from './Backdrop';
 import { Light, Sun } from './Light';
+import { isNight } from './worlds';
 import { installGi } from '../gi/shader';
-import { lampRooms } from '../gi/input';
+import { lampItems, lampRooms } from '../gi/input';
+import { useActiveOf } from '../state/live';
 import { Walker } from './Walker';
 import { Measure } from './Measure';
 import { GhostClock } from './Ghost';
@@ -36,7 +38,7 @@ export interface Layers {
   roof: boolean;
 }
 
-export type Selection = { kind: 'item' | 'room' | 'surface' | 'opening'; id: string } | null;
+export type Selection = { kind: 'item' | 'room' | 'surface' | 'opening' | 'facade'; id: string; /** при стая: докоснатата стена */ wall?: string } | null;
 
 /** „Високо“ добавя ambient occlusion и тежките дървета. */
 export type Quality = 'high' | 'fast';
@@ -194,7 +196,8 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
   const cut = view === 'cut' ? 105 : null;
   const roof = ego || (layers.roof && cut === null);
   const drop = dropOf(plan);
-  const lamps = useMemo(() => new Set(lampRooms(plan).map((r) => r.id)), [plan]);
+  const night = isNight(sunHour), all = useMemo(() => lampItems(plan), [plan]), on = useActiveOf(all.map((l) => l.id));
+  const lamps = useMemo(() => { const lit = new Set(all.filter((l) => on.split('|').includes(l.id)).map((l) => l.room ?? '')); return new Set(lampRooms(plan, night, lit).map((r) => r.id)); }, [plan, night, all, on]);
   const touchItem = (id: string, d: number) => onTouch({ kind: 'item', id }, d);
   /** бавно устройство: по-малко пиксели вместо накъсване */
   const [slow, setSlow] = useState(false);
@@ -224,7 +227,7 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
         return (
           <group key={lvl.id} name={`level:${lvl.id}`}>
             <Floors level={lvl} selectedRoom={sel('room')} onSelectRoom={(id) => { if (!ego) onSelect({ kind: 'room', id }); }} />
-            <Walls level={lvl} cutHeight={cut} />
+            <Walls level={lvl} cutHeight={cut} selected={selection?.wall} onPick={ego ? undefined : (wall, room, d) => { if (d <= 7) onSelect(room ? { kind: 'room', id: room, wall } : { kind: 'facade', id: lvl.id }); }} />
             <Openings level={lvl} cut={cut} selectedId={sel('opening')} onPick={(id, d) => onTouch({ kind: 'opening', id }, d)} />
             {roof && <Roof level={lvl} flat={!apartment} lamps={lamps} />}
             {layers.furniture && <Items items={lvl.items ?? []} floorY={floorY} selectedId={sel('item')} onSelect={touchItem} lite={quality === 'fast'} />}

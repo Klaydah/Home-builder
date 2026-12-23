@@ -77,7 +77,9 @@ input[type='range'] { width: 100%; height: 32px; margin: 0; accent-color: var(--
 .acts2 { display: flex; gap: 6px; } .acts2 button { background: var(--soft); } .acts2 .primary { background: var(--tape); } .acts2 .icon { margin-left: auto; }
 .dots { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 -6px; } .dots button { width: 40px; padding: 0; border-radius: 50%; } .dots i { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); }
 .swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 0 -6px; max-height: 290px; overflow-y: auto; }
-.swatches button { flex-direction: column; gap: 6px; padding: 6px 4px 8px; font-size: 13px; font-weight: 400; justify-content: flex-start; } .swatches i { width: 100%; height: 44px; border-radius: 7px; background-size: 190%; border: 1px solid var(--line); }
+.swatches button { flex-direction: column; gap: 6px; padding: 6px 4px 8px; font-size: 13px; font-weight: 400; justify-content: flex-start; } .swatches i { width: 100%; height: 44px; flex: none; border-radius: 7px; background-size: 190%; border: 1px solid var(--line); }
+.step { display: grid; grid-template-columns: 1fr 40px 46px 40px; align-items: center; min-height: 44px; } .step b { text-align: center; font-variant-numeric: tabular-nums; } .step .icon { background: var(--soft); width: 40px; height: 36px; min-height: 36px; }
+.own { position: relative; width: 40px; height: 44px; display: grid; place-items: center; cursor: pointer; } .own input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; } .own:focus-within i { outline: 2px solid var(--tape); outline-offset: 2px; }
 .pad { display: flex; gap: 4px; } .pad button { background: var(--soft); }
 .sw { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 40px; cursor: pointer; } .sw small { display: block; }
 .sw input { appearance: none; -webkit-appearance: none; margin: 0; width: 44px; height: 26px; border-radius: 13px; background: light-dark(#b4bcb9, #59625f); position: relative; flex: none; cursor: pointer; transition: background .15s; }

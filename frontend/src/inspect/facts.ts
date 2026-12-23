@@ -3,10 +3,10 @@ import { getCatalogItem } from '../data/sources';
 import { itemSize } from '../lib/collision';
 import { findItem } from '../lib/edit';
 import { pointInPolygon } from '../lib/geometry';
+import { CASING, frameOf, isLeaf, leavesOf, modeOf, panes, sideOf } from '../lib/openings';
 import type { MoveDoor, MoveInput } from './move';
 
 /** Всичко тук е в сантиметри, в координатите на плана. */
-export const CASING = 6; // каса от всяка страна, колкото я рисува Openings.tsx
 const LEAF = 4.5; // дебелина на крилото: при 95° остава в отвора
 export type Level3 = 'ok' | 'warn' | 'bad';
 export interface Row { label: string; value: string; state?: Level3 }
@@ -15,16 +15,13 @@ export interface Facts { title: string; rows: Row[]; issues: Issue[]; note?: str
 
 export const OPENING_NAMES: Record<Opening['type'], string> = { door: 'Врата', entrance: 'Входна врата', window: 'Прозорец', balcony_door: 'Балконска врата', sliding_door: 'Плъзгаща витрина', opening: 'Отвор' };
 const cm = (v: number) => `${Math.round(v)} cm`;
-const swings = (o: Opening) => o.type === 'door' || o.type === 'entrance' || o.type === 'balcony_door';
+const swings = (o: Opening) => (isLeaf(o) || o.type === 'balcony_door') && ['turn', 'double'].includes(modeOf(o));
 
 export interface Geo { wall: Wall; o: Opening; u: Pt; n: Pt; mid: Pt; side: 1 | -1 }
 export function openingGeo(l: Level, id: string): Geo | null {
   for (const wall of l.walls) for (const o of wall.openings ?? []) {
     if (o.id !== id) continue;
-    const L = Math.hypot(wall.end[0] - wall.start[0], wall.end[1] - wall.start[1]) || 1;
-    const u: Pt = [(wall.end[0] - wall.start[0]) / L, (wall.end[1] - wall.start[1]) / L], n: Pt = [-u[1], u[0]], m = o.offset + o.width / 2;
-    const mid: Pt = [wall.start[0] + u[0] * m, wall.start[1] + u[1] * m];
-    return { wall, o, u, n, mid, side: l.rooms.some((r) => pointInPolygon([mid[0] + n[0] * 40, mid[1] + n[1] * 40], r.polygon)) ? 1 : -1 };
+    return { wall, o, ...frameOf(wall, o), side: sideOf(l, wall, o) };
   }
   return null;
 }
@@ -32,11 +29,14 @@ export function openingGeo(l: Level, id: string): Geo | null {
 /** Реално свободният отвор, когато е отворено. */
 export function clearOf(o: Opening): [number, number] {
   if (o.type === 'opening') return [o.width, o.height];
-  if (o.type === 'sliding_door') return [(o.width / Math.max(2, Math.round(o.width / 120))) * 0.95 - 5, o.height - 10];
-  if (o.type === 'balcony_door' || o.type === 'window') { const w = o.width / Math.max(1, Math.round(o.width / 90)); return [w - 5 - 6, o.height - 10]; }
-  return [o.width - 2 * CASING - LEAF, o.height - CASING - 1];
+  const mode = modeOf(o);
+  if (isLeaf(o)) return [o.width - 2 * CASING - (mode === 'slide' ? 6 : mode === 'double' ? 2 * LEAF : LEAF), o.height - CASING - 1];
+  if (mode === 'fixed' || mode === 'tilt') return [0, 0];
+  const w = o.width / panes(o);
+  if (mode === 'slide') return [w * 0.95 - 5, o.height - 10];
+  return [(mode === 'double' ? 2 * w : w) - 5 - 6, o.height - 10];
 }
-export const leafOf = (o: Opening) => (o.type === 'balcony_door' ? o.width / Math.max(1, Math.round(o.width / 90)) : o.width - 2 * CASING - 0.6);
+export const leafOf = (g: Geo) => leavesOf(g.o, g.side)[0]?.len ?? 0;
 
 interface Rect { item: Item; name: string; c: Pt; w: number; d: number; cos: number; sin: number; y0: number; y1: number; family?: string }
 const GHOSTS = new Set(['rug', 'curtain', 'painting', 'pendant', 'vase', 'bush']);
@@ -63,13 +63,13 @@ function inWall(l: Level, p: Pt) {
 /** Първото, което крилото удря при отваряне, и на кой ъгъл (градуси). */
 export function swingHit(l: Level, g: Geo): { name: string; id: string; deg: number } | null {
   if (!swings(g.o)) return null;
-  const R = leafOf(g.o), edge = g.o.type === 'balcony_door' ? 0 : CASING, k = g.side * (g.wall.thickness / 2 - 3);
-  const pivot: Pt = [g.mid[0] - g.u[0] * (g.o.width / 2 - edge) + g.n[0] * k, g.mid[1] - g.u[1] * (g.o.width / 2 - edge) + g.n[1] * k];
+  const k = g.side * (g.wall.thickness / 2 - 3);
+  const leaves = leavesOf(g.o, g.side).map((f) => ({ ...f, p: [g.mid[0] + g.u[0] * (f.x - g.o.width / 2) + g.n[0] * k, g.mid[1] + g.u[1] * (f.x - g.o.width / 2) + g.n[1] * k] as Pt }));
   const all = solids(l).filter((r) => r.y0 < g.o.height && r.y1 > 4);
   for (let deg = 4; deg <= 90; deg += 2) {
     const a = (deg * Math.PI) / 180;
-    for (let q = 12; q <= R; q += 4) {
-      const p: Pt = [pivot[0] + (g.u[0] * Math.cos(a) + g.n[0] * g.side * Math.sin(a)) * q, pivot[1] + (g.u[1] * Math.cos(a) + g.n[1] * g.side * Math.sin(a)) * q];
+    for (const f of leaves) for (let q = 12; q <= f.len; q += 4) {
+      const c = Math.cos(a) * f.dir, s = Math.sin(a) * g.side, p: Pt = [f.p[0] + (g.u[0] * c + g.n[0] * s) * q, f.p[1] + (g.u[1] * c + g.n[1] * s) * q];
       const r = all.find((x) => hits(x, p, 1));
       if (r) return { name: r.name, id: r.item.id, deg };
     }
@@ -152,12 +152,12 @@ export function openingFacts(plan: Plan, id: string): Facts | null {
   const { o, wall } = g, [cw, ch] = clearOf(o), issues: Issue[] = [], rows: Row[] = [];
   rows.push({ label: 'Отвор в стената', value: `${o.width} × ${o.height} cm` });
   if (o.type === 'door' || o.type === 'entrance') {
-    rows.push({ label: 'Каса', value: `${CASING} cm, дълбока ${Math.round(wall.thickness + 3)} cm` }, { label: 'Крило', value: `${Math.round(leafOf(o))} × ${Math.round(o.height - CASING - 1)} cm` });
+    rows.push({ label: 'Каса', value: `${CASING} cm, дълбока ${Math.round(wall.thickness + 3)} cm` }, { label: 'Крило', value: modeOf(o) === 'slide' ? 'плъзга се по стената' : `${modeOf(o) === 'double' ? '2 × ' : ''}${Math.round(leafOf(g))} × ${Math.round(o.height - CASING - 1)} cm` });
     rows.push({ label: 'Чист отвор', value: `≈ ${Math.round(cw)} × ${Math.round(ch)} cm`, state: cw >= 70 ? 'ok' : cw >= 60 ? 'warn' : 'bad' });
   } else if (o.type === 'window') {
     rows.push({ label: 'Перваз', value: `${cm(o.sill ?? 0)} от пода` }, { label: 'Под него влиза', value: `мебел до ${cm((o.sill ?? 0) - 2)}` }, { label: 'Дебелина на стената', value: cm(wall.thickness) });
-  } else rows.push({ label: 'Чист отвор', value: `≈ ${Math.round(cw)} × ${Math.round(ch)} cm`, state: cw >= 70 ? 'ok' : 'warn' });
-  if (o.type !== 'window') rows.push({ label: 'Минава предмет', value: `широк до ${cm(cw)}` });
+  } else if (cw) rows.push({ label: 'Чист отвор', value: `≈ ${Math.round(cw)} × ${Math.round(ch)} cm`, state: cw >= 70 ? 'ok' : 'warn' });
+  if (o.type !== 'window' && cw) rows.push({ label: 'Минава предмет', value: `широк до ${cm(cw)}` });
   if (swings(o)) {
     const h = swingHit(l, g);
     rows.push({ label: 'Отваря се', value: h ? `до ${h.deg}°` : 'докрай', state: h ? (h.deg < 60 ? 'bad' : 'warn') : 'ok' });
@@ -173,6 +173,7 @@ function moveInput(plan: Plan, room: string, size: [number, number, number]): Mo
     const ext = w.type === 'exterior', entry = ext && (o.type === 'entrance' || (!apartment && o.type !== 'door'));
     if (ext && !entry) continue; // балконът на етажа не е вход
     const g = openingGeo(l, o.id)!, [cw, ch] = clearOf(o);
+    if (!cw) continue; // не се отваря
     doors.push({ id: o.id, c: g.mid, u: g.u, n: g.n, w: cw, h: ch, t: w.thickness, entry, name: OPENING_NAMES[o.type].toLowerCase() });
   }
   doors.sort((a, b) => +(b.name === 'входна врата') - +(a.name === 'входна врата') || b.w - a.w);

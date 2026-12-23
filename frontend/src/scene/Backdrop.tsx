@@ -47,7 +47,7 @@ export function Backdrop({ world, hour, center, ground, height, radius }: { worl
   const sun = sunAt(hour);
   mat.uniforms.c.value.set(center[0], ground, center[1]);
   mat.uniforms.hr.value.set(height, radius);
-  mat.uniforms.tint.value.set('#ffffff').lerp(sun.color, 0.35 * (1 - Math.min(1, sun.s * 1.4))).multiplyScalar(sun.day);
+  mat.uniforms.tint.value.set('#ffffff').lerp(sun.color, Math.max(sun.night * 0.8, 0.35 * (1 - Math.min(1, sun.s * 1.4)))).multiplyScalar(sun.day);
   useFrame(({ gl }, dt) => {
     // отвътре гледката се притъмнява, както фотографът намалява светлината на прозореца
     const u = mat.uniforms.k, to = room ? Math.min(1, 3.4 / gl.toneMappingExposure) : 1;

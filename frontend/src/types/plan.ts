@@ -4,7 +4,12 @@ export type Pt = [number, number];
 
 export type OpeningType = 'door' | 'entrance' | 'window' | 'balcony_door' | 'sliding_door' | 'opening';
 
-export type DoorFinish = 'white' | 'oak' | 'walnut' | 'anthracite' | 'glass';
+export type DoorFinish = 'white' | 'oak' | 'walnut' | 'anthracite' | 'glass' | 'black' | 'grey' | 'sage' | 'navy';
+export type DoorStyle = 'flat' | 'panel' | 'glazed';
+/** turn: на панти; double: двукрила; slide: плъзга се; tilt: пада навътре отгоре; fixed: не се отваря */
+export type OpenMode = 'turn' | 'double' | 'slide' | 'tilt' | 'fixed';
+export type GlassKind = 'clear' | 'frosted' | 'ribbed' | 'bronze' | 'grey' | 'mirror';
+export type FrameKind = 'anthracite' | 'white' | 'black' | 'oak' | 'walnut';
 
 export type WorldName = 'city' | 'suburb' | 'beach' | 'mountain' | 'forest' | 'field';
 
@@ -25,6 +30,20 @@ export interface Opening {
   sill?: number;
   estimated?: boolean;
   finish?: DoorFinish;
+  style?: DoorStyle;
+  mode?: OpenMode;
+  /** in: към стаята (при вътрешна врата към първата стая), out: обратно */
+  swing?: 'in' | 'out';
+  /** пантите, гледано от страната, към която се отваря */
+  hinge?: 'left' | 'right';
+  glass?: GlassKind;
+  frame?: FrameKind;
+}
+
+/** Покритие на стена: цвят боя или облицовка от catalog/materials.json. */
+export interface Coat {
+  color?: string;
+  material?: string;
 }
 
 export interface Wall {
@@ -48,6 +67,11 @@ export interface Room {
   floor_material?: string;
   /** облицовка на стените; баня и WC имат плочки и без него, 'none' ги маха */
   wall_material?: string;
+  /** боя на стените, #rrggbb */
+  wall_color?: string;
+  ceiling_color?: string;
+  /** само отделни стени: id на стена → покритие */
+  walls?: Record<string, Coat>;
   label_at?: Pt;
 }
 
@@ -74,6 +98,8 @@ export interface Level {
   name: string;
   elevation?: number;
   ceiling_height: number;
+  /** фасадата отвън */
+  facade?: Coat;
   walls: Wall[];
   rooms: Room[];
   items?: Item[];

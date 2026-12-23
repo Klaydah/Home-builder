@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState, type PointerEvent as PE } from 'react';
 import type { Item, Plan, Pt } from '../types/plan';
 import type { Selection } from '../scene/Viewer';
+import { leavesOf, sideOf } from '../lib/openings';
 import { getCatalogItem } from '../data/sources';
 import { itemSize } from '../lib/collision';
 import { centroid, polygonAreaM2 } from '../lib/geometry';
@@ -96,14 +97,12 @@ export function Plan2D({ plan, selection, onSelect, onMove }: Props) {
         {lvl.walls.flatMap((w) => {
           const L = Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]) || 1, a = (Math.atan2(w.end[1] - w.start[1], w.end[0] - w.start[0]) * 180) / Math.PI;
           return (w.openings ?? []).map((o) => {
-            const swing = o.type === 'door' || o.type === 'entrance' || o.type === 'balcony_door', on = selection?.kind === 'opening' && selection.id === o.id;
+            const s = sideOf(lvl, w, o), leaves = leavesOf(o, s), on = selection?.kind === 'opening' && selection.id === o.id;
             const px = w.start[0] + ((w.end[0] - w.start[0]) * o.offset) / L, py = w.start[1] + ((w.end[1] - w.start[1]) * o.offset) / L;
-            const mid: Pt = [px + (Math.cos((a * Math.PI) / 180) * o.width) / 2 - Math.sin((a * Math.PI) / 180) * 40, py + (Math.sin((a * Math.PI) / 180) * o.width) / 2 + Math.cos((a * Math.PI) / 180) * 40];
-            const s = lvl.rooms.some((r) => inside(mid, r.polygon)) ? 1 : -1;
             return (
               <g key={o.id} transform={`translate(${px} ${py}) rotate(${a})`} className={on ? 'p2-open on' : 'p2-open'} onPointerDown={(e) => { e.stopPropagation(); onSelect({ kind: 'opening', id: o.id }); }}>
                 <rect x={0} y={-w.thickness / 2 - 1} width={o.width} height={w.thickness + 2} />
-                {swing ? <path d={`M0 0 V${s * o.width} A${o.width} ${o.width} 0 0 ${s > 0 ? 0 : 1} ${o.width} 0`} /> : <path d={`M0 -4 H${o.width} M0 4 H${o.width}`} />}
+                {leaves.length ? leaves.map((f) => <path key={f.x} d={`M${f.x} 0 v${s * f.len} A${f.len} ${f.len} 0 0 ${s * f.dir > 0 ? 0 : 1} ${f.x + f.dir * f.len} 0`} />) : <path d={`M0 -4 H${o.width} M0 4 H${o.width}`} />}
               </g>
             );
           });
@@ -121,9 +120,4 @@ export function Plan2D({ plan, selection, onSelect, onMove }: Props) {
       </div>
     </div>
   );
-}
-function inside([x, y]: Pt, p: Pt[]) {
-  let r = false;
-  for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) r = !r;
-  return r;
 }

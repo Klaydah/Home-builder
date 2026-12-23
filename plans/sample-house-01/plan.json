@@ -723,12 +723,31 @@
           "catalog_id": "kitchen_counter",
           "variant": "oak",
           "position": [
-            126,
+            86,
             42
           ],
           "rotation": 0,
           "size": [
-            168,
+            88,
+            60,
+            90
+          ],
+          "room": "r-kitchen",
+          "materials": {
+            "top": "marble_carrara"
+          }
+        },
+        {
+          "id": "k9",
+          "catalog_id": "kitchen_sink",
+          "variant": "oak",
+          "position": [
+            170,
+            42
+          ],
+          "rotation": 0,
+          "size": [
+            80,
             60,
             90
           ],
@@ -850,10 +869,10 @@
         },
         {
           "id": "t1",
-          "catalog_id": "toilet",
+          "catalog_id": "own_toilet",
           "position": [
             871,
-            140
+            142
           ],
           "rotation": 0,
           "room": "r-wc"
@@ -880,10 +899,10 @@
         },
         {
           "id": "t4",
-          "catalog_id": "toilet",
+          "catalog_id": "own_toilet",
           "position": [
             1001,
-            140
+            142
           ],
           "rotation": 0,
           "room": "r-bath"
@@ -892,7 +911,7 @@
           "id": "t5",
           "catalog_id": "washer",
           "position": [
-            1010,
+            1005,
             266
           ],
           "rotation": 180,
@@ -900,17 +919,14 @@
         },
         {
           "id": "t6",
-          "catalog_id": "vanity",
-          "variant": "white",
+          "catalog_id": "own_basin_vanity",
+          "variant": "sage",
           "position": [
-            1084,
-            266
+            1076,
+            263
           ],
           "rotation": 180,
-          "room": "r-bath",
-          "materials": {
-            "top": "marble_nero"
-          }
+          "room": "r-bath"
         },
         {
           "id": "h1",
@@ -949,8 +965,8 @@
           "id": "k6",
           "catalog_id": "cutting_board_real",
           "position": [
-            90,
-            42
+            118,
+            46
           ],
           "elevation": 90,
           "room": "r-kitchen"
@@ -1043,14 +1059,15 @@
         },
         {
           "id": "d8",
-          "catalog_id": "ph_ceramic_vase_02",
+          "catalog_id": "own_dinner_for_four",
           "position": [
             172,
             385
           ],
           "elevation": 76,
           "scale": 0.8,
-          "room": "r-living"
+          "room": "r-living",
+          "variant": "white"
         },
         {
           "id": "d9",
@@ -1487,6 +1504,143 @@
             266
           ],
           "room": "r-bed2"
+        },
+        {
+          "id": "k10",
+          "catalog_id": "own_espresso",
+          "variant": "black",
+          "position": [
+            64,
+            36
+          ],
+          "rotation": 35,
+          "elevation": 90,
+          "room": "r-kitchen"
+        },
+        {
+          "id": "k11",
+          "catalog_id": "own_kettle_modern",
+          "variant": "cream",
+          "position": [
+            96,
+            32
+          ],
+          "rotation": 20,
+          "elevation": 90,
+          "room": "r-kitchen"
+        },
+        {
+          "id": "k12",
+          "catalog_id": "own_knife_block",
+          "position": [
+            60,
+            86
+          ],
+          "rotation": 100,
+          "elevation": 90,
+          "room": "r-kitchen"
+        },
+        {
+          "id": "k13",
+          "catalog_id": "own_plate_stack",
+          "variant": "white",
+          "position": [
+            66,
+            116
+          ],
+          "rotation": 90,
+          "elevation": 90,
+          "room": "r-kitchen"
+        },
+        {
+          "id": "k14",
+          "catalog_id": "ph_pot_enamel_01",
+          "position": [
+            60,
+            150
+          ],
+          "rotation": 90,
+          "elevation": 85,
+          "room": "r-kitchen"
+        },
+        {
+          "id": "k15",
+          "catalog_id": "own_trash_bin",
+          "variant": "black",
+          "position": [
+            262,
+            100
+          ],
+          "rotation": 270,
+          "room": "r-kitchen"
+        },
+        {
+          "id": "l15",
+          "catalog_id": "own_mugs",
+          "variant": "sage",
+          "position": [
+            178,
+            650
+          ],
+          "rotation": 40,
+          "elevation": 39,
+          "room": "r-living"
+        },
+        {
+          "id": "l16",
+          "catalog_id": "own_slippers",
+          "variant": "rust",
+          "position": [
+            132,
+            600
+          ],
+          "rotation": 100,
+          "room": "r-living"
+        },
+        {
+          "id": "t8",
+          "catalog_id": "own_towels",
+          "variant": "sage",
+          "position": [
+            995,
+            268
+          ],
+          "rotation": 180,
+          "elevation": 85,
+          "room": "r-bath"
+        },
+        {
+          "id": "t9",
+          "catalog_id": "own_soap_set",
+          "variant": "white",
+          "position": [
+            1103,
+            268
+          ],
+          "rotation": 180,
+          "elevation": 83,
+          "room": "r-bath"
+        },
+        {
+          "id": "m9",
+          "catalog_id": "lamp_table_glass",
+          "position": [
+            1094,
+            698
+          ],
+          "rotation": 270,
+          "elevation": 50,
+          "room": "r-bed2"
+        },
+        {
+          "id": "h2",
+          "catalog_id": "sneakers",
+          "position": [
+            520,
+            128
+          ],
+          "rotation": 170,
+          "room": "r-hall"
         }
       ]
     }
@@ -1601,12 +1755,13 @@
     "items": [
       {
         "id": "c1",
-        "catalog_id": "covered_car_real",
+        "catalog_id": "car_coupe",
         "position": [
-          1325,
-          400
+          1330,
+          420
         ],
-        "rotation": 0
+        "rotation": 0,
+        "variant": "graphite"
       },
       {
         "id": "g1",
@@ -1968,6 +2123,16 @@
           1850,
           1500
         ]
+      },
+      {
+        "id": "c2",
+        "catalog_id": "own_bicycle",
+        "variant": "sage",
+        "position": [
+          1180,
+          640
+        ],
+        "rotation": 0
       }
     ]
   },

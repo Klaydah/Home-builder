@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
+import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { roundedBox } from '../lib/rounded';
 import type { Builder } from './builders';
@@ -79,6 +80,55 @@ const kitchen_counter: Builder = ({ w, d, h, c, mats, open = false }) => {
         if (i % 2 === 0) return [0, 1, 2].map((k) => { const dh = (H - foot) / 3; return <Drawer key={`${i}${k}`} x={x0 + mw / 2} y={foot + k * dh} w={mw} h={dh} d={d - 0.06} z={front} open={open} color={c.body} pull={0.3 + (2 - k) * 0.2} />; });
         return <Door key={i} x={x0} y={foot} z={front} w={mw} h={H - foot} open={open} color={c.body} side={i % 4 === 1 ? 1 : -1} />;
       })}
+      <Box w={w} h={0.04} d={d} y={H} color={c.top} rough={0.4} material={mats?.top ? slabMaterial(mats.top, w, d) : undefined} />
+    </group>
+  );
+};
+
+/** Мивката е наш модел от Blender: коритото и смесителят. */
+const SINK = '/catalog/models/own_sink_inset.glb';
+function SinkBowl({ open }: { open: boolean }) {
+  const { scene } = useGLTF(SINK);
+  const o = useMemo(() => { const c = scene.clone(true); c.traverse((m) => { (m as THREE.Mesh).castShadow = (m as THREE.Mesh).receiveShadow = true; }); c.position.y = -new THREE.Box3().setFromObject(c, true).max.y + 0.34; return c; }, [scene]);
+  return (
+    <>
+      <primitive object={o} />
+      {open && <mesh position={[0, 0.03, 0.022]}><cylinderGeometry args={[0.006, 0.005, 0.42, 10]} /><meshPhysicalMaterial color="#dff1f7" roughness={0.02} transparent opacity={0.55} depthWrite={false} /></mesh>}
+    </>
+  );
+}
+/** Шкаф с мивка: E отваря вратите и пуска водата. */
+const kitchen_sink: Builder = ({ w, d, h, c, mats, open = false }) => {
+  const H = h - 0.04, foot = 0.1, front = d / 2 - 0.03, hx = 0.245, hz = 0.195, cz = 0, n = w > 0.55 ? 2 : 1;
+  const top = (tw: number, td: number, x: number, z: number) => <Box w={tw} h={0.04} d={td} x={x} y={H} z={z} color={c.top} rough={0.4} material={mats?.top ? slabMaterial(mats.top, tw, td) : undefined} />;
+  return (
+    <group>
+      <Box w={w} h={foot} d={d - 0.1} z={-0.05} color={DARK} />
+      <Box w={w} h={H - foot} d={0.018} y={foot} z={-d / 2 + 0.03} color="#efece5" />
+      <Box w={0.018} h={H - foot} d={d - 0.04} x={-w / 2 + 0.009} y={foot} color={c.body} />
+      <Box w={0.018} h={H - foot} d={d - 0.04} x={w / 2 - 0.009} y={foot} color={c.body} />
+      <Box w={w - 0.036} h={0.018} d={d - 0.05} y={foot} color="#efece5" />
+      {/* отдолу: сифон, кофа и препарати */}
+      <mesh position={[0, foot + 0.42, 0]}><cylinderGeometry args={[0.022, 0.022, 0.24, 14]} /><meshStandardMaterial color="#e8e8e4" roughness={0.5} /></mesh>
+      <Box w={0.2} h={0.32} d={0.26} x={w / 4} y={foot + 0.02} z={-0.04} color="#7d858b" rough={0.5} />
+      {['#e5703a', '#3f7fae', '#e9d9a0'].map((k, i) => <Box key={k} w={0.065} h={0.2 + i * 0.03} d={0.06} x={-w / 2 + 0.09 + i * 0.085} y={foot + 0.02} z={-0.02} color={k} rough={0.35} />)}
+      {Array.from({ length: n }, (_, i) => <Door key={i} x={-w / 2 + (i * w) / n} y={foot} z={front} w={w / n} h={H - foot} open={open} color={c.body} side={n === 2 && i ? 1 : -1} />)}
+      {top(w, d / 2 - hz + cz, 0, -d / 2 + (d / 2 - hz + cz) / 2)}
+      {top(w, d / 2 - hz - cz, 0, d / 2 - (d / 2 - hz - cz) / 2)}
+      {top(w / 2 - hx, 2 * hz, -w / 2 + (w / 2 - hx) / 2, cz)}
+      {top(w / 2 - hx, 2 * hz, w / 2 - (w / 2 - hx) / 2, cz)}
+      <group position={[0, h, cz]}><SinkBowl open={open} /></group>
+    </group>
+  );
+};
+/** Остров: шкафове от едната страна, място за бар столове от другата. */
+const kitchen_island: Builder = ({ w, d, h, c, mats, open = false }) => {
+  const n = Math.max(1, Math.round(w / 0.6)), mw = (w - 0.06) / n, H = h - 0.04, foot = 0.08, body = Math.min(d - 0.25, 0.6), z0 = d / 2 - body / 2 - 0.02;
+  return (
+    <group>
+      <Box w={w - 0.1} h={foot} d={body - 0.08} z={z0 - 0.02} color={DARK} />
+      <group position-z={z0}><Shell w={w - 0.06} h={H - foot} d={body} y={foot} color={c.body} inner="#efece5" shelves={0} /></group>
+      {Array.from({ length: n }, (_, i) => [0, 1, 2].map((k) => { const dh = (H - foot) / 3; return <Drawer key={`${i}${k}`} x={-w / 2 + 0.03 + (i + 0.5) * mw} y={foot + k * dh} w={mw} h={dh} d={body - 0.04} z={d / 2 - 0.01} open={open} color={c.body} pull={0.25 + (2 - k) * 0.2} />; }))}
       <Box w={w} h={0.04} d={d} y={H} color={c.top} rough={0.4} material={mats?.top ? slabMaterial(mats.top, w, d) : undefined} />
     </group>
   );
@@ -329,10 +379,9 @@ function screenTexture() {
   screen = new THREE.CanvasTexture(c); screen.colorSpace = THREE.SRGBColorSpace;
   return screen;
 }
-const Bulb = ({ y, open, dist = 5 }: { y: number; open: boolean; dist?: number }) => (
+const Bulb = ({ y, open }: { y: number; open: boolean }) => (
   <group position-y={y}>
     <mesh><sphereGeometry args={[0.045, 14, 10]} /><meshStandardMaterial color="#fff3d6" emissive="#ffd48a" emissiveIntensity={open ? 4 : 0} /></mesh>
-    {open && <pointLight intensity={7} distance={dist} decay={1.8} color="#ffdca8" />}
   </group>
 );
 const floor_lamp: Builder = ({ w, h, c, open = false }) => (
@@ -352,6 +401,6 @@ const pendant_lamp: Builder = ({ w, h, c, open = false }) => (
 );
 
 export const openableBuilders: Record<string, Builder> = {
-  kitchen_counter, upper_cabinet, wardrobe, drawer_unit, desk, vanity, toilet, fridge, fridge_side, fridge_small,
+  kitchen_counter, kitchen_sink, kitchen_island, upper_cabinet, wardrobe, drawer_unit, desk, vanity, toilet, fridge, fridge_side, fridge_small,
   stove, oven_tower, microwave, hood, dishwasher, washer, washer_stack, tv, floor_lamp, pendant_lamp,
 };
