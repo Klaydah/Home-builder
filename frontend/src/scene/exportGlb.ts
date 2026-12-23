@@ -36,7 +36,33 @@ function once(src: THREE.BufferGeometry) {
   return g;
 }
 
+/**
+ * Материал за износ. Без metalnessMap exporter-ът рисува нова текстура за всеки материал (минути чакане),
+ * затова подаваме същата снимка: металността е 0 и каналът ѝ не влияе. Плътните снимки излизат като JPEG.
+ */
+const outMats = new Map<THREE.Material, THREE.Material>();
+function forExport(m: THREE.Material): THREE.Material {
+  const src = m as THREE.MeshStandardMaterial;
+  if (!src.isMeshStandardMaterial) return m;
+  let out = outMats.get(m) as THREE.MeshStandardMaterial | undefined;
+  if (!out) {
+    out = src.clone();
+    if (out.roughnessMap && !out.metalnessMap) out.metalnessMap = out.roughnessMap;
+    const alpha = out.transparent || out.alphaTest > 0;
+    for (const t of [out.map, out.normalMap, out.roughnessMap, out.metalnessMap, out.aoMap, out.emissiveMap]) if (t) t.userData.mimeType = alpha && t === out.map ? 'image/png' : 'image/jpeg';
+    outMats.set(m, out);
+  }
+  return out;
+}
+
 function copy(o: THREE.Object3D, pose = false): THREE.Object3D | null {
+  if (o.userData.solid && !pose) {
+    // тревата край къщата: в сайта прелива в панорамата, в Unreal трябва да е плътна и с дупка за басейна
+    const g = new THREE.Mesh(plain((o as THREE.Mesh).geometry), forExport(o.userData.solid as THREE.Material));
+    g.name = 'ground';
+    g.position.copy(o.position);
+    return g;
+  }
   if (o.userData.noExport || !o.visible) return null;
   const mesh = o as THREE.InstancedMesh;
   let out: THREE.Object3D;
@@ -61,7 +87,7 @@ function copy(o: THREE.Object3D, pose = false): THREE.Object3D | null {
   } else if (mesh.isMesh) {
     const mat = mesh.material as THREE.Material;
     if ((mat as THREE.ShaderMaterial).isShaderMaterial) return null; // небе и холограми
-    out = new THREE.Mesh(once(mesh.geometry), mat);
+    out = new THREE.Mesh(once(mesh.geometry), pose ? mat : Array.isArray(mat) ? (mat as THREE.Material[]).map(forExport) : forExport(mat));
   } else if ((o as THREE.Light).isLight || (o as THREE.Line).isLine) return null;
   else out = new THREE.Group();
   out.name = o.name;
@@ -97,6 +123,7 @@ export function copyScene({ pose }: { pose: boolean }): THREE.Group {
 export async function exportHome(): Promise<Blob> {
   const root = copyScene({ pose: false });
   const data = (await new GLTFExporter().parseAsync(root, { binary: true, maxTextureSize: 2048 })) as ArrayBuffer;
+  outMats.clear();
   return new Blob([data], { type: 'model/gltf-binary' });
 }
 

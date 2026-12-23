@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import type { Plan, Property } from '../types/plan';
 import { WORLD_NAMES, createProject, worldFromWord } from '../lib/project';
 
 const TYPES: [Property['type'], string, string][] = [
   ['apartment', 'Апартамент', 'Град около блока, разходка вътре'],
-  ['house', 'Къща', 'Двор, ограда, улица и съседи'],
+  ['house', 'Къща', 'Двор и панорама наоколо'],
   ['other', 'Друго', 'Напиши какво е и светът се нагажда'],
 ];
 
@@ -36,7 +37,7 @@ export function NewProject({ plans, onCreate, onClose }: { plans: Plan[]; onCrea
   return (
     <dialog ref={dlg} onClose={onClose} onClick={(e) => { if (e.target === dlg.current) dlg.current?.close(); }}>
       <form method="dialog" onSubmit={(e) => { e.preventDefault(); submit(); }}>
-        <div className="row"><h2>Нов проект</h2><button type="button" className="x" onClick={() => dlg.current?.close()} aria-label="Затвори">×</button></div>
+        <div className="row"><h2>Нов проект</h2><button type="button" className="icon" onClick={() => dlg.current?.close()} aria-label="Затвори"><X size={20} /></button></div>
         <fieldset>
           <legend>Какъв е имотът?</legend>
           <div className="types">
@@ -52,13 +53,13 @@ export function NewProject({ plans, onCreate, onClose }: { plans: Plan[]; onCrea
           <label className="field">
             Какво е? (задължително)
             <input id="other-word" ref={word} value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Друго… хижа, офис, бунгало, ферма" aria-invalid={tried && missing} maxLength={40} />
-            {tried && missing ? <em>Напиши поне една дума, за да знам какъв свят да направя.</em> : guess && <small>{guess.known ? `Свят: ${WORLD_NAMES[guess.world]}` : `Не познавам тази дума. Започваме с „${WORLD_NAMES[guess.world]}“, после светът се сменя от панела.`}</small>}
+            {tried && missing ? <em>Напиши поне една дума, за да знам какъв свят да направя.</em> : guess && <small>{guess.known ? `Свят: ${WORLD_NAMES[guess.world]}` : `Не познавам тази дума. Започваме с „${WORLD_NAMES[guess.world]}“, после светът се сменя от „Светлина“.`}</small>}
           </label>
         )}
         {type === 'apartment' && <label className="field">Етаж: {floor}<input id="floor" type="range" min={1} max={20} value={floor} onChange={(e) => setFloor(+e.target.value)} /></label>}
         <label className="field">План<select id="base-plan" value={base} onChange={(e) => setBase(e.target.value)}>{plans.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label className="field">Име (по избор)<input id="project-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} /></label>
-        <label className="tg"><input type="checkbox" checked={ghosts} onChange={(e) => setGhosts(e.target.checked)} /> Започни с холограми вместо готови мебели</label>
+        <label className="sw"><span>Започни с холограми вместо готови мебели</span><input type="checkbox" checked={ghosts} onChange={(e) => setGhosts(e.target.checked)} /></label>
         <button className="primary">Създай</button>
       </form>
     </dialog>

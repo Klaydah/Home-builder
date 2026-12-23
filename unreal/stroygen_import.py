@@ -109,9 +109,9 @@ def add_lighting():
     ppv.set_editor_property("settings", s)
 
 
-def add_ground(origin, extent):
+def add_ground(origin, extent, z=-2.0):
     mesh = unreal.load_asset("/Engine/BasicShapes/Plane")
-    g = actors().spawn_actor_from_object(mesh, unreal.Vector(origin.x, origin.y, -2.0))
+    g = actors().spawn_actor_from_object(mesh, unreal.Vector(origin.x, origin.y, z))
     g.set_actor_label("SG_Ground")
     g.set_folder_path("StroyGen")
     size = max(extent.x, extent.y) * 2 / 100.0 + 200
@@ -186,7 +186,9 @@ def configure_actors(before):
                 warn(f"{m.get_name()}: {exc}")
 
     centre = unreal.Vector((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, 0)
-    add_ground(centre, unreal.Vector((hi.x - lo.x) / 2, (hi.y - lo.y) / 2, 0))
+    # тревата идва от файла (с дупка за басейна); плоскостта е само предпазна мрежа под нея
+    lawn = any(re.match(r"ground[_\d]*$", a.get_actor_label()) for a in new)
+    add_ground(centre, unreal.Vector((hi.x - lo.x) / 2, (hi.y - lo.y) / 2, 0), -260.0 if lawn else -2.0)
     p = entrance or centre
     # на метър и половина навътре от входа, към средата на дома
     d = unreal.Vector(centre.x - p.x, centre.y - p.y, 0)

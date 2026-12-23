@@ -12,13 +12,13 @@ type V = [number, number, number];
 const TONE = { ok: '#2fd07f', warn: '#ffb02e', bad: '#ff4d4d' };
 
 /** Размерна линия с чертички в краищата и число по средата. */
-function Dim({ a, b, tick, label, color = '#ffffff' }: { a: V; b: V; tick: V; label: string; color?: string }) {
+function Dim({ a, b, tick, label, color = '#ffc933', clear = false }: { a: V; b: V; tick: V; label: string; color?: string; clear?: boolean }) {
   const t = (p: V, k: number): V => [p[0] + tick[0] * k, p[1] + tick[1] * k, p[2] + tick[2] * k];
   const mid: V = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
   return (
     <>
-      {[[a, b], [t(a, 1), t(a, -1)], [t(b, 1), t(b, -1)]].map((p, i) => <Line key={i} points={p} color={color} lineWidth={2.2} depthTest={false} transparent opacity={0.95} renderOrder={50} />)}
-      <Html position={mid} center zIndexRange={[12, 6]} style={{ pointerEvents: 'none' }}><span className="dim">{label}</span></Html>
+      {[[a, b], [t(a, 1), t(a, -1)], [t(b, 1), t(b, -1)]].map((p, i) => <Line key={i} points={p} color={color} lineWidth={2.2} toneMapped={false} depthTest={false} transparent opacity={0.95} renderOrder={50} />)}
+      <Html position={mid} center zIndexRange={[12, 6]} style={{ pointerEvents: 'none' }}><span className={clear ? 'dim clear' : 'dim'}>{label}</span></Html>
     </>
   );
 }
@@ -65,12 +65,14 @@ export function Measure({ plan, about, ego }: { plan: Plan; about: { kind: 'item
     p.copy(s.anchor).project(camera);
     const cw = el.offsetWidth, ch = el.offsetHeight, W = size.width, H = size.height, behind = p.z > 1;
     const px = behind ? W / 2 : ((p.x + 1) / 2) * W, py = behind ? H / 2 : ((1 - p.y) / 2) * H;
-    const low = ego ? H * 0.5 + 22 : H - 190, left = px > W * 0.55 && px - cw - 90 > 8;
+    // отстрани може да стоят чекмеджетата
+    const L0 = document.querySelector('.sheet.left') ? 440 : 100, R0 = document.querySelector('.sheet.right') ? 340 : 12;
+    const low = ego ? H * 0.5 + 22 : H - 60, left = px > W * 0.55 && px - cw - 90 > 8;
     let x = left ? px - cw - 90 : px + 90, y = py - ch / 2;
-    if (ego && ch > low - 62) x = left ? Math.min(x, W / 2 - cw - 200) : Math.max(x, W / 2 + 200); // нисък екран: встрани от бутоните
+    if (ego && ch > low - 78) x = left ? Math.min(x, W / 2 - cw - 200) : Math.max(x, W / 2 + 200); // нисък екран: встрани от бутоните
     else y = Math.min(y, low - ch);
-    x = THREE.MathUtils.clamp(x, 10, Math.max(10, W - cw - 10));
-    y = THREE.MathUtils.clamp(y, 62, Math.max(62, H - ch - 10));
+    x = THREE.MathUtils.clamp(x, L0, Math.max(L0, W - cw - R0));
+    y = THREE.MathUtils.clamp(y, 78, Math.max(78, H - ch - 12));
     const old = el.dataset.at?.split(',').map(Number) ?? [x, y], k = 0.25, nx = old[0] + (x - old[0]) * k, ny = old[1] + (y - old[1]) * k;
     el.dataset.at = `${nx},${ny}`;
     el.style.transform = `translate(${nx.toFixed(1)}px,${ny.toFixed(1)}px)`;
@@ -83,7 +85,7 @@ export function Measure({ plan, about, ego }: { plan: Plan; about: { kind: 'item
       {s.zone && <Zone geo={s.zone} color={s.tone} y={0.02 - (q ? 0 : s.pos[1] - y0)} />}
       {q ? (
         <>
-          <Dim a={[q.x0, q.sill + (q.window ? q.ch * 0.5 : 1.25), q.z]} b={[q.x0 + q.cw, q.sill + (q.window ? q.ch * 0.5 : 1.25), q.z]} tick={[0, 0.05, 0]} label={`${n(q.cw)} чисто`} color="#7dffb8" />
+          <Dim a={[q.x0, q.sill + (q.window ? q.ch * 0.5 : 1.25), q.z]} b={[q.x0 + q.cw, q.sill + (q.window ? q.ch * 0.5 : 1.25), q.z]} tick={[0, 0.05, 0]} label={`${n(q.cw)} чисто`} color="#ffffff" clear />
           <Dim a={[-s.w / 2, q.sill + s.h + 0.05, q.z]} b={[s.w / 2, q.sill + s.h + 0.05, q.z]} tick={[0, 0.05, 0]} label={n(s.w)} />
           <Dim a={[s.w / 2 + 0.05, q.sill, q.z]} b={[s.w / 2 + 0.05, q.sill + s.h, q.z]} tick={[0.05, 0, 0]} label={n(s.h)} />
           {q.window && <Dim a={[-s.w / 2 - 0.05, 0, q.z]} b={[-s.w / 2 - 0.05, q.sill, q.z]} tick={[0.05, 0, 0]} label={n(q.sill)} />}

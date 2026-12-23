@@ -966,7 +966,8 @@
           }
         }
       ],
-      "family": "chair"
+      "family": "chair",
+      "hidden": true
     },
     {
       "id": "dining_table_rect",
@@ -1705,7 +1706,8 @@
           }
         }
       ],
-      "family": "sofa"
+      "family": "sofa",
+      "hidden": true
     },
     {
       "id": "coffee_table",
@@ -1739,7 +1741,8 @@
           }
         }
       ],
-      "family": "coffee_table"
+      "family": "coffee_table",
+      "hidden": true
     },
     {
       "id": "tv_unit",
@@ -2148,7 +2151,8 @@
           }
         }
       ],
-      "family": "bed"
+      "family": "bed",
+      "hidden": true
     },
     {
       "id": "bed_double",
@@ -2184,7 +2188,8 @@
           }
         }
       ],
-      "family": "bed"
+      "family": "bed",
+      "hidden": true
     },
     {
       "id": "nightstand",
@@ -3045,7 +3050,8 @@
           }
         }
       ],
-      "family": "plant"
+      "family": "plant",
+      "hidden": true
     },
     {
       "id": "vase_tall",
@@ -3137,7 +3143,8 @@
           }
         }
       ],
-      "family": "vase"
+      "family": "vase",
+      "hidden": true
     },
     {
       "id": "floor_vase",
@@ -3540,7 +3547,8 @@
           }
         }
       ],
-      "family": "tree"
+      "family": "tree",
+      "hidden": true
     },
     {
       "id": "garden_hose",
@@ -3595,7 +3603,8 @@
             "body": "#2f8f4e"
           }
         }
-      ]
+      ],
+      "hidden": true
     },
     {
       "id": "rocks",
@@ -3726,7 +3735,8 @@
           }
         }
       ],
-      "family": "bush"
+      "family": "bush",
+      "hidden": true
     },
     {
       "id": "covered_car_real",
@@ -3797,7 +3807,8 @@
           }
         }
       ],
-      "family": "car"
+      "family": "car",
+      "hidden": true
     },
     {
       "id": "ph_modern_ceiling_lamp_01",

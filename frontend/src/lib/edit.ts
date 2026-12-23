@@ -29,7 +29,7 @@ export function moveItem(plan: Plan, id: string, position: Pt): Plan {
 }
 
 /** Подобни артикули: същото семейство, иначе същата категория. */
-export const similar = (cat: CatalogItem) => catalog.items.filter((c) => (cat.family ? c.family === cat.family : c.category === cat.category));
+export const similar = (cat: CatalogItem) => catalog.items.filter((c) => (!c.hidden || c.id === cat.id) && (cat.family ? c.family === cat.family : c.category === cat.category));
 
 const AGAINST_WALL = new Set(['appliances', 'kitchen', 'storage', 'bathroom', 'living', 'bedroom']);
 
