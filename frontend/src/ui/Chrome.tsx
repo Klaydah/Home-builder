@@ -133,6 +133,7 @@ export function ToolSheet({ tool, plan, onClose, onAdd, onInspect, onWorld, sunH
         {!!lamps.length && <label className="sw"><span>Всички лампи<small>{lamps.length === 1 ? '1 лампа' : `${lamps.length} лампи`}</small></span><input type="checkbox" checked={lit === lamps.join('|')} onChange={(e) => setActiveAll(lamps, e.target.checked)} /></label>}
         <p className="note">След 19:45 в стаите без включена лампа светва таванната.</p>
         <div className="field"><span>Околност</span><div className="opts">{Object.entries(WORLD_NAMES).map(([k, n]) => <button key={k} aria-pressed={worldOf(plan.property) === k} onClick={() => onWorld(k as WorldName)}>{n}</button>)}</div></div>
+        {worldOf(plan.property) === 'citypark' && <p className="note">Карта: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>, Overture Maps. Съдържа променени данни от Copernicus Sentinel 2026.</p>}
       </Sheet>
     );
   return (

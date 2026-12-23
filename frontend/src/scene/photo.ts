@@ -81,6 +81,45 @@ const cleaner = () =>
       }`,
   });
 
+/** City Park не е в копието на сцената: снима се от мястото на камерата и става фон. Стаите не пречат, скриват се за миг. */
+function viewFrom(h: NonNullable<ReturnType<typeof getHandle>>, W = 3072): THREE.DataTexture | null {
+  const park = h.scene.getObjectByName('citypark'), sky = h.scene.getObjectByName('backdrop'), gl = h.gl;
+  if (!park || !sky) return null;
+  const keep = new Set<THREE.Object3D>([park, sky]), hidden: THREE.Object3D[] = [], dim: [THREE.IUniform, unknown][] = [];
+  for (const x of [park, sky]) x.traverseAncestors((a) => void keep.add(a));
+  const hide = (x: THREE.Object3D) => { for (const c of x.children) if (c === park || c === sky) continue; else if (keep.has(c)) hide(c); else if (c.visible) { c.visible = false; hidden.push(c); } };
+  hide(h.scene);
+  for (const x of [park, sky])
+    x.traverse((o) => {
+      const u = ((o as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms;
+      if (u?.k) { dim.push([u.k, u.k.value]); u.k.value = 1; }
+      if (u?.tint && u.eye) { dim.push([u.tint, (u.tint.value as THREE.Color).clone()]); u.tint.value = new THREE.Color(1, 1, 1); }
+    });
+  const cube = new THREE.WebGLCubeRenderTarget(1536, { type: THREE.HalfFloatType }), cam = new THREE.CubeCamera(0.05, 900, cube), auto = gl.autoClear;
+  h.camera.getWorldPosition(cam.position);
+  gl.autoClear = true;
+  cam.update(gl, h.scene);
+  gl.autoClear = auto;
+  hidden.forEach((x) => (x.visible = true));
+  dim.forEach(([u, v]) => (u.value = v));
+  const flat = new THREE.WebGLRenderTarget(W, W / 2, { type: THREE.HalfFloatType }), quad = new FullScreenQuad(new THREE.ShaderMaterial({
+    uniforms: { map: { value: cube.texture } }, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 q; void main() { q = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform samplerCube map; varying vec2 q; void main() { float a = (q.x - 0.5) * 6.2831853, e = (q.y - 0.5) * 3.14159265; gl_FragColor = vec4(min(textureCube(map, vec3(cos(a) * cos(e), sin(e), sin(a) * cos(e))).rgb, vec3(60.0)), 1.0); }',
+  })), was = gl.getRenderTarget(), data = new Uint16Array(W * W * 2);
+  gl.setRenderTarget(flat);
+  quad.render(gl);
+  gl.readRenderTargetPixels(flat, 0, 0, W, W / 2, data);
+  gl.setRenderTarget(was);
+  (quad.material as THREE.Material).dispose();
+  quad.dispose(); flat.dispose(); cube.dispose();
+  const t = new THREE.DataTexture(data, W, W / 2, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.wrapS = THREE.RepeatWrapping;
+  t.needsUpdate = true;
+  return t;
+}
+
 const isGlass = (m: THREE.MeshPhysicalMaterial) => m.transmission > 0 || (m.transparent && m.opacity < 0.7);
 
 export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
@@ -102,6 +141,8 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
   scene.environment = scene.background = sky;
   scene.environmentIntensity = 1.3;
   scene.backgroundIntensity = 0.75;
+  const view = worldOf(o.plan.property) === 'citypark' ? viewFrom(h) : null;
+  if (view) { scene.background = view; scene.backgroundIntensity = Math.min(1, 3.4 / o.exposure); }
   portals(o.plan).forEach((p) => scene.add(p));
 
   // материалите се клонират: стъклото пуска слънцето, помощното светене на тавана се маха
@@ -200,6 +241,7 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
       quad.dispose();
       clean.dispose();
       sky.dispose();
+      view?.dispose();
       seen.forEach((m) => m.dispose());
       gl.dispose();
       gl.forceContextLoss();

@@ -34,7 +34,7 @@ const finishMat = Object.fromEntries(
   ]),
 ) as unknown as Record<DoorFinish, THREE.Material>;
 const steel = new THREE.MeshStandardMaterial({ color: '#b9bcc2', roughness: 0.25, metalness: 0.9 });
-const trim = new THREE.MeshStandardMaterial({ color: '#e4dfd4', roughness: 0.6 });
+const trim = new THREE.MeshStandardMaterial({ color: '#e9e8e4', roughness: 0.6 });
 
 function B({ p, s, m }: { p: [number, number, number]; s: [number, number, number]; m: THREE.Material }) {
   if (s.some((x) => x <= 0.001)) return null;

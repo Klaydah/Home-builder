@@ -12,9 +12,9 @@ import { showGlass } from './materials';
 import { isNight, loadSky, sunAt, type Sky } from './worlds';
 
 /** Слънцето: единствената светлина със сенки. Всичко останало идва от отразената светлина. */
-export function Sun({ hour, center, big }: { hour: number; center: THREE.Vector3; big: boolean }) {
+export function Sun({ hour, world, center, big }: { hour: number; world: WorldName; center: THREE.Vector3; big: boolean }) {
   const light = useRef<THREE.DirectionalLight>(null);
-  const { dir, color, power } = sunAt(hour), [cx, cz] = [center.x, center.z];
+  const { dir, color, power } = sunAt(hour, world), [cx, cz] = [center.x, center.z];
   useEffect(() => {
     const l = light.current!;
     l.position.set(cx, 0, cz).addScaledVector(dir, 45);
@@ -35,7 +35,7 @@ function neutral(low: Float32Array, k: number) {
   return out;
 }
 
-const EXPOSURE = 3.1;
+const EXPOSURE = 2.75;
 let worker: Worker | null = null, job = 0;
 
 /**
@@ -47,7 +47,7 @@ export function Light({ plan, world, hour, quality, inside }: { plan: Plan; worl
   const [sky, setSky] = useState<Sky | null>(null);
   const [res, setRes] = useState<GiResult | null>(null);
   const lampIds = useMemo(() => lampItems(plan).map((l) => l.id), [plan]), lit = useActiveOf(lampIds);
-  const room = useCurrentRoom(), sun = sunAt(hour), exposure = useRef(1);
+  const room = useCurrentRoom(), sun = sunAt(hour, world), exposure = useRef(1);
 
   useEffect(() => { let live = true; void loadSky(world).then((s) => live && setSky(s)); return () => void (live = false); }, [world]);
 

@@ -124,11 +124,31 @@ export function swatch(id: string): string {
   return (p.base as string) ?? (p.colors as string[] | undefined)?.[0] ?? '#ccc';
 }
 
+const casts = new WeakMap<object, THREE.Color>();
+/** Бял баланс: бежовата снимка на плат не бива да пожълтява бялото и сивото. Връща цвета, поправен спрямо средния тон на картината. */
+export function neutralTint(hex: string, map?: THREE.Texture | null): THREE.Color {
+  const c = new THREE.Color(hex), img = map?.image as (CanvasImageSource & object) | undefined;
+  if (!img || Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) > 0.09) return c; // другите цветове остават, каквито са
+  let k = casts.get(img);
+  if (!k) {
+    const v = document.createElement('canvas');
+    v.width = v.height = 8;
+    const g = v.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, 8, 8);
+    const d = g.getImageData(0, 0, 8, 8).data, sum = [0, 0, 0], one = new THREE.Color();
+    for (let i = 0; i < d.length; i += 4) { one.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace); sum[0] += one.r; sum[1] += one.g; sum[2] += one.b; }
+    const top = Math.max(...sum, 1e-4);
+    k = new THREE.Color(...(sum.map((s) => Math.min(2.6, top / Math.max(s, 1e-4))) as [number, number, number]));
+    casts.set(img, k);
+  }
+  return c.multiply(k);
+}
+
 /* ---------- фурнир по цвят: всяка дървесна боя от каталога става истинска текстура ---------- */
-const WOODS = new Set(['#9c6b43', '#b78a5c', '#8a5a36', '#6b4830', '#b8895a', '#5c3a24', '#6e4a2c', '#5b3d28']);
+const WOODS = new Set(['#9c6b43', '#b78a5c', '#8a5a36', '#6b4830', '#b8895a', '#5c3a24', '#6e4a2c', '#5b3d28', '#a8a49d']);
 export const isWood = (color?: string) => !!color && WOODS.has(color);
-const VENEER: Record<string, 'veneer_oak' | 'veneer_walnut' | 'veneer_teak'> = {
-  '#b78a5c': 'veneer_oak', '#b8895a': 'veneer_oak', '#9c6b43': 'veneer_teak', '#8a5a36': 'veneer_walnut', '#6b4830': 'veneer_walnut', '#5c3a24': 'veneer_walnut', '#6e4a2c': 'veneer_walnut', '#5b3d28': 'veneer_walnut',
+const VENEER: Record<string, 'veneer_oak' | 'veneer_oak_grey' | 'veneer_walnut' | 'veneer_teak'> = {
+  '#b78a5c': 'veneer_oak', '#b8895a': 'veneer_oak', '#9c6b43': 'veneer_teak', '#8a5a36': 'veneer_walnut', '#6b4830': 'veneer_walnut', '#5c3a24': 'veneer_walnut', '#6e4a2c': 'veneer_walnut', '#5b3d28': 'veneer_walnut', '#a8a49d': 'veneer_oak_grey',
 };
 const DARKER = new Set(['#5c3a24', '#5b3d28', '#6b4830']);
 const veneerMats = new Map<string, THREE.Material>();

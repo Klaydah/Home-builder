@@ -7,7 +7,8 @@ import { CityPark } from './CityPark';
 
 /** Блокът около апартамента. Самата околност е истинска панорама (Backdrop.tsx). */
 export const FLOOR_H = 3;
-export const dropOf = (plan: Plan) => (isApartment(plan) ? (plan.property?.floor ?? 4) * FLOOR_H + 0.3 : 0);
+/** City Park е сниман от 3-ти етаж, като партерът е първи: подът е на 6 m над двора. */
+export const dropOf = (plan: Plan) => (!isApartment(plan) ? 0 : worldOf(plan.property) === 'citypark' ? 2 * FLOOR_H : (plan.property?.floor ?? 4) * FLOOR_H + 0.3);
 
 export interface Lot { x0: number; z0: number; x1: number; z1: number; street: 'n' | 's' | 'e' | 'w'; gate: number }
 
@@ -69,7 +70,7 @@ export function facadeTexture() {
   return facade;
 }
 
-export function World({ plan, cutaway, hour, lite }: { plan: Plan; cutaway: boolean; hour: number; lite: boolean }) {
+export function World({ plan, cutaway, hour }: { plan: Plan; cutaway: boolean; hour: number }) {
   const drop = dropOf(plan);
   const b = plan.levels[0].walls.flatMap((x) => [x.start, x.end]);
   const [bx0, bx1] = [Math.min(...b.map((p) => p[0])), Math.max(...b.map((p) => p[0]))].map(M);
@@ -85,7 +86,7 @@ export function World({ plan, cutaway, hour, lite }: { plan: Plan; cutaway: bool
   if (worldOf(plan.property) === 'citypark')
     return (
       <>
-        <Suspense fallback={null}><CityPark plan={plan} hour={hour} floor={plan.property?.floor ?? 4} drop={drop} cutaway={cutaway} lite={lite} /></Suspense>
+        <Suspense fallback={null}><CityPark hour={hour} drop={drop} cutaway={cutaway} /></Suspense>
         <group userData={{ noExport: true }}><Landing plan={plan} /></group>
       </>
     );

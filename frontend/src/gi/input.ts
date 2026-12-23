@@ -27,15 +27,22 @@ function boxOf(i: Item, floorY: number): GiBox | null {
   return { c: [M(i.position[0]), thin ? y + (cat.family === 'chair' ? 0.45 : h - 0.03) : y + hh / 2, M(i.position[1])], h: [w / 2, hh / 2, d / 2], rot: ((i.rotation ?? 0) * Math.PI) / 180, alb: soft(lin(colour)) };
 }
 
+/** Цветът на светлината: топла по подразбиране; LED лентите светят с избраната температура. */
+function toneOf(led?: string): [number, number, number] {
+  if (!led) return [1.7, 1.4, 1.05];
+  const c = lin(led).map((x) => 0.5 + x / 2), k = 1.45 / (c[0] * 0.3 + c[1] * 0.6 + c[2] * 0.1);
+  return [c[0] * k, c[1] * k, c[2] * k];
+}
+
 /** Лампите от каталога: къде точно е крушката. */
 export function lampItems(plan: Plan) {
-  const l = plan.levels[0], out: { id: string; name: string; p: [number, number, number]; k: number; room?: string }[] = [];
+  const l = plan.levels[0], out: { id: string; name: string; p: [number, number, number]; k: number; tone: [number, number, number]; room?: string }[] = [];
   for (const [items, y0] of [[l.items ?? [], M(l.elevation ?? 0)], [plan.site?.items ?? [], 0]] as const)
     for (const i of items) {
       const cat = getCatalogItem(i.catalog_id);
       if (!cat?.light || i.placeholder) continue;
       const [x, y, z, k] = cat.light, a = ((i.rotation ?? 0) * Math.PI) / 180;
-      out.push({ id: i.id, name: cat.name, k, room: l.rooms.find((r) => pointInPolygon(i.position, r.polygon))?.id, p: [M(i.position[0]) + x * Math.cos(a) + z * Math.sin(a), (i.base === 'ground' ? 0 : y0) + M(i.elevation ?? 0) + y, M(i.position[1]) - x * Math.sin(a) + z * Math.cos(a)] });
+      out.push({ id: i.id, name: cat.name, k, tone: toneOf((cat.variants.find((q) => q.id === i.variant) ?? cat.variants[0])?.colors?.led), room: l.rooms.find((r) => pointInPolygon(i.position, r.polygon))?.id, p: [M(i.position[0]) + x * Math.cos(a) + z * Math.sin(a), (i.base === 'ground' ? 0 : y0) + M(i.elevation ?? 0) + y, M(i.position[1]) - x * Math.sin(a) + z * Math.cos(a)] });
     }
   return out;
 }
@@ -105,7 +112,7 @@ export function giInput(plan: Plan, sky: Float32Array, sunDir: THREE.Vector3, su
   const items = lampItems(plan).filter((i) => on.includes(i.id)), lit = new Set(items.map((i) => i.room ?? ''));
   const lamps = [
     ...lampRooms(plan, night, lit).map((r) => ({ p: [M(r.at[0]), y0 + H - 0.2, M(r.at[1])] as [number, number, number], I: [1.5, 1.3, 1.08] as [number, number, number] })),
-    ...items.map((i) => ({ p: i.p, I: [1.7 * i.k, 1.4 * i.k, 1.05 * i.k] as [number, number, number] })),
+    ...items.map((i) => ({ p: i.p, I: i.tone.map((t) => t * i.k) as [number, number, number] })),
   ];
   const poly = (p: [number, number][]) => p.map(([x, y]) => [M(x), M(y)] as [number, number]);
   const slabs = l.rooms.flatMap((r) => [

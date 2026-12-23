@@ -11,19 +11,30 @@ export const PANO: Record<WorldName, { u: number; turn?: number; /** ползв�
   mountain: { u: 0.5996, ground: [0.162, 0.161, 0.075] },
   forest: { u: 0.5996, ground: [0.09, 0.112, 0.041] },
   field: { u: 0.5996, ground: [0.213, 0.171, 0.057] },
-  // небето и морето на хоризонта са от плажа, завъртени към Варненския залив; сградите и паркът са в CityPark.tsx
-  citypark: { u: 0.6006, turn: 0.5, sky: 'beach', ground: [0.2, 0.2, 0.16] },
+  // само небето е от плажа; слънцето в снимката е завъртяно зад сградата. Земята, сградите и градът са в CityPark.tsx
+  citypark: { u: 0.6006, turn: -0.374, sky: 'beach', ground: [0.2, 0.2, 0.16] },
 };
 export const skyOf = (w: WorldName) => PANO[w].sky ?? w;
 export const DEFAULT_HOUR = 15;
+
+/** Светлините, за които е снет City Park. */
+export type Light = 'day' | 'noon' | 'gold' | 'night';
+export const lightOf = (hour: number): Light => (hour >= 19.75 ? 'night' : hour >= 17.6 ? 'gold' : hour >= 13.4 ? 'noon' : 'day');
 
 /** След 19:45 лампите светят сами. */
 export const isNight = (hour: number) => hour >= 19.75;
 const MOON = new THREE.Color('#8ea6d6');
 
-export function sunAt(hour: number) {
-  const f = (hour - 6) / 14, el = Math.max(0.06, Math.sin(Math.PI * f) * 1.1), az = Math.PI * f, s = Math.sin(el);
-  const dir = new THREE.Vector3(-Math.cos(az) * Math.cos(el), s, 0.47 * Math.cos(el) + 0.2).normalize();
+/** Истинското слънце над Варна в началото на септември, лятно часово време; осите са на плана на апартамента в City Park. */
+function varna(hour: number) {
+  const st = hour - 3 + 27.878 / 15, H = ((st - 12) * Math.PI) / 12, d = (8 * Math.PI) / 180, f = (43.2193 * Math.PI) / 180;
+  const E = -Math.cos(d) * Math.sin(H), N = Math.sin(d) * Math.cos(f) - Math.cos(d) * Math.sin(f) * Math.cos(H), y = Math.max(0.06, Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H));
+  return new THREE.Vector3(E * -0.5383 + N * -0.8428, y, E * -0.8428 + N * 0.5383).normalize();
+}
+
+export function sunAt(hour: number, world?: WorldName) {
+  const f = (hour - 6) / 14, az = Math.PI * f, real = world === 'citypark' ? varna(hour) : null, el = real ? Math.asin(real.y) : Math.max(0.06, Math.sin(Math.PI * f) * 1.1), s = Math.sin(el);
+  const dir = real ?? new THREE.Vector3(-Math.cos(az) * Math.cos(el), s, 0.47 * Math.cos(el) + 0.2).normalize();
   const color = new THREE.Color('#ff9a50').lerp(new THREE.Color('#fff1de'), Math.min(1, s * 1.4));
   /** power: сила на слънцето (W/m² в условни единици); day: колко е светло небето */
   const night = Math.min(1, Math.max(0, (hour - 19.4) / 1.2)); // слънцето залязва, луната е слаба и висока

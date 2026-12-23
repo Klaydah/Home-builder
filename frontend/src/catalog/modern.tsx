@@ -4,7 +4,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { roundedBox } from '../lib/rounded';
 import { veneerMaterial, getMaterial, getMaterialDef } from '../materials/library';
 import { GLASS, glassMaterial } from '../scene/materials';
-import { Hinge } from '../scene/Motion';
+import { Hinge, Slide } from '../scene/Motion';
 import type { Builder } from './builders';
 import { slabMaterial } from './builders';
 import { Box, CHROME, DARK, Door, Drum, Shell } from './openables';
@@ -97,8 +97,8 @@ const pendant_trio: Builder = ({ w, h, c, open = false }) => {
           <group key={i} position={[x, 0, z]}>
             <mesh position-y={(y + r + h) / 2}><cylinderGeometry args={[0.0025, 0.0025, h - y - r, 6]} /><meshStandardMaterial color="#141414" /></mesh>
             <mesh position-y={y + r + 0.02} castShadow><cylinderGeometry args={[0.018, 0.026, 0.07, 24]} /><meshStandardMaterial color={c.body} roughness={0.28} metalness={0.9} /></mesh>
-            <mesh position-y={y}><sphereGeometry args={[r, 40, 28]} /><meshPhysicalMaterial color={c.glass} roughness={0.35} transparent opacity={open ? 0.85 : 0.5} emissive="#ffcf8f" emissiveIntensity={open ? 0.75 : 0} depthWrite={false} /></mesh>
-            <mesh position-y={y + 0.01}><sphereGeometry args={[r * 0.32, 18, 14]} /><meshStandardMaterial color="#fff6e4" emissive="#ffd48a" emissiveIntensity={open ? 4 : 0} /></mesh>
+            <mesh position-y={y}><sphereGeometry args={[r, 40, 28]} /><meshPhysicalMaterial color={c.glass} roughness={0.35} transparent opacity={open ? 0.85 : 0.5} emissive={c.led ?? '#ffcf8f'} emissiveIntensity={open ? 0.75 : 0} depthWrite={false} /></mesh>
+            <mesh position-y={y + 0.01}><sphereGeometry args={[r * 0.32, 18, 14]} /><meshStandardMaterial color="#fff6e4" emissive={c.led ?? '#ffd48a'} emissiveIntensity={open ? 4 : 0} /></mesh>
           </group>
         );
       })}
@@ -114,6 +114,7 @@ const GLASSWARE: [number, number][][] = [
 ];
 const lathes = new Map<number, THREE.BufferGeometry>();
 const ware = (i: number) => { let g = lathes.get(i); if (!g) lathes.set(i, (g = new THREE.LatheGeometry(GLASSWARE[i].map(([x, y]) => new THREE.Vector2(x, y)), 28))); return g; };
+const neutralWare = ['#f4f4f2', '#c3c7ca', '#8b9196', '#e2e4e5'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, side: THREE.DoubleSide }));
 const clearWare = new THREE.MeshPhysicalMaterial({ color: '#e9f3f6', roughness: 0.04, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false });
 const ceramics = ['#e8e2d6', '#a9765a', '#39424a', '#8f9a85'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, side: THREE.DoubleSide }));
 /** Стъклена врата с тънка рамка. */
@@ -131,17 +132,17 @@ function GlassDoor({ x, y, z, w, h, open, frame, side = -1 }: { x: number; y: nu
   );
 }
 /** Лентите отстрани отвътре и светлината им по гърба. */
-function CaseLight({ w, h, d, y }: { w: number; h: number; d: number; y: number }) {
+function CaseLight({ w, h, d, y, color = LED }: { w: number; h: number; d: number; y: number; color?: string }) {
   return (
     <>
-      {[-1, 1].map((s) => <mesh key={s} position={[s * (w / 2 - 0.024), y + h / 2, d / 2 - 0.05]} material={led(LED)}><boxGeometry args={[0.006, h - 0.05, 0.01]} /></mesh>)}
-      {[-1, 1].map((s) => <mesh key={`g${s}`} position={[s * (w / 4), y + h / 2, -d / 2 + 0.022]} rotation-z={(-s * Math.PI) / 2} material={glow(LED, 0.34)} userData={noExport} raycast={() => null}><planeGeometry args={[h - 0.04, w / 2 - 0.02]} /></mesh>)}
-      <pointLight position={[0, y + h * 0.7, d / 2 - 0.08]} intensity={0.35} distance={1.6} decay={1.8} color={LED} />
+      {[-1, 1].map((s) => <mesh key={s} position={[s * (w / 2 - 0.024), y + h / 2, d / 2 - 0.05]} material={led(color)}><boxGeometry args={[0.006, h - 0.05, 0.01]} /></mesh>)}
+      {[-1, 1].map((s) => <mesh key={`g${s}`} position={[s * (w / 4), y + h / 2, -d / 2 + 0.022]} rotation-z={(-s * Math.PI) / 2} material={glow(color, 0.34)} userData={noExport} raycast={() => null}><planeGeometry args={[h - 0.04, w / 2 - 0.02]} /></mesh>)}
+      <pointLight position={[0, y + h * 0.7, d / 2 - 0.08]} intensity={0.35} distance={1.6} decay={1.8} color={color} />
     </>
   );
 }
 const vitrine: Builder = ({ w, d, h, c, open = false, seed = 1 }) => {
-  const base = 0.42, H = h - base, n = 5;
+  const base = 0.42, H = h - base, n = 5, pots = c.ware === 'neutral' ? neutralWare : ceramics;
   return (
     <group>
       <Box w={w - 0.04} h={0.06} d={d - 0.06} z={-0.02} color={DARK} />
@@ -155,12 +156,12 @@ const vitrine: Builder = ({ w, d, h, c, open = false, seed = 1 }) => {
             {i > 0 && <mesh material={GLASS.clear.m} position={[0, -0.004, -0.01]}><boxGeometry args={[w - 0.04, 0.008, d - 0.07]} /></mesh>}
             {Array.from({ length: Math.max(2, Math.round(w / 0.16)) }, (_, k, m = Math.max(2, Math.round(w / 0.16))) => {
               const t = (i * 7 + k * 5 + seed) % 9, kind = (i + seed) % 3 === 0 ? 2 : (i + seed) % 3 === 1 ? 0 : 1;
-              return <mesh key={k} geometry={ware(kind)} material={kind === 2 ? ceramics[t % 4] : clearWare} position={[-w / 2 + ((k + 0.5) * w) / m, 0.001, -0.03 + ((t % 3) - 1) * 0.035]} scale={kind === 2 ? 0.8 + (t % 3) * 0.12 : 1} castShadow={kind === 2} />;
+              return <mesh key={k} geometry={ware(kind)} material={kind === 2 ? pots[t % 4] : clearWare} position={[-w / 2 + ((k + 0.5) * w) / m, 0.001, -0.03 + ((t % 3) - 1) * 0.035]} scale={kind === 2 ? 0.8 + (t % 3) * 0.12 : 1} castShadow={kind === 2} />;
             })}
           </group>
         );
       })}
-      <CaseLight w={w} h={H} d={d} y={base} />
+      <CaseLight w={w} h={H} d={d} y={base} color={c.led} />
       <GlassDoor x={-w / 2} y={base} z={d / 2 - 0.01} w={w} h={H} open={open} frame={c.frame} />
     </group>
   );
@@ -178,14 +179,14 @@ const wine_cabinet: Builder = ({ w, d, h, c, open = false }) => {
       <Shell w={w} h={H} d={d - 0.02} y={foot} color={c.body} inner={c.inner} shelves={0} />
       {Array.from({ length: rows }, (_, i) => (
         <group key={i} position-y={foot + 0.045 + i * step}>
-          {[0.12, -0.12].map((z) => <Box key={z} w={w - 0.04} h={0.012} d={0.022} z={z} color="#9b7048" />)}
+          {[0.12, -0.12].map((z) => <Box key={z} w={w - 0.04} h={0.012} d={0.022} z={z} color={c.rack ?? '#9b7048'} />)}
           {Array.from({ length: n }, (_, k) => {
             const t = (i * 5 + k * 3) % 12, x = ((k - (n - 1) / 2) * (w - 0.05)) / n;
             return <group key={k} position={[x, 0.05, 0.05]}><mesh geometry={bottle} material={bottleMat[t % 3]} castShadow /><mesh geometry={foil} material={foilMat[t % 4]} position-z={0.114} /></group>;
           })}
         </group>
       ))}
-      <CaseLight w={w} h={H} d={d} y={foot} />
+      <CaseLight w={w} h={H} d={d} y={foot} color={c.led} />
       <GlassDoor x={-w / 2} y={foot} z={d / 2 - 0.01} w={w} h={H} open={open} frame={c.frame} />
     </group>
   );
@@ -220,6 +221,27 @@ const induction: Builder = ({ w, d, h, c, open = false }) => (
     <Box w={w * 0.34} h={0.001} d={0.012} y={Math.max(h, 0.008)} z={d / 2 - 0.03} color="#e8f2f5" glow={open ? 1.6 : 0.15} />
   </group>
 );
+/** Абсорбатор под горния шкаф: стъклено чело, метални филтри; включен се издърпва и свети над плота. */
+const hood_slim: Builder = ({ w, d, h, c, open = false }) => {
+  const t = 0.05, W = w - 0.004;
+  return (
+    <group>
+      <Box w={W} h={h - t} d={d - 0.02} y={t} z={-0.01} color={c.body} rough={0.25} />
+      <Box w={W} h={t} d={d - 0.03} z={-0.015} color="#b9bdc1" metal={0.85} rough={0.3} />
+      {[-0.25, 0.25].map((x) => <group key={x}>
+        <Box w={w * 0.44} h={0.004} d={d * 0.62} x={x * w} y={-0.004} z={-0.02} color="#9ea3a7" metal={0.9} rough={0.35} />
+        {Array.from({ length: 9 }, (_, i) => <Box key={i} w={w * 0.42} h={0.003} d={0.006} x={x * w} y={-0.007} z={-0.02 + (i - 4) * d * 0.066} color="#6f757a" metal={0.8} rough={0.4} />)}
+      </group>)}
+      <Slide open={open} by={[0, 0, 0.13]} position={[0, 0, 0]}>
+        <Box w={W} h={0.022} d={0.2} y={0.004} z={d / 2 - 0.12} color="#c3c7ca" metal={0.85} rough={0.28} />
+        <Box w={W} h={h - 0.004} d={0.018} y={0.002} z={d / 2 - 0.009} color={c.body} rough={0.08} />
+        <Box w={W} h={0.012} d={0.021} y={0.002} z={d / 2 - 0.009} color="#c3c7ca" metal={0.9} rough={0.25} />
+        <Box w={0.1} h={0.006} d={0.002} x={w * 0.36} y={h * 0.45} z={d / 2 + 0.001} color="#dfe6ea" glow={open ? 1.8 : 0.1} />
+        {[-0.2, 0.2].map((x) => <mesh key={x} position={[x, 0.002, d / 2 - 0.1]} rotation-x={Math.PI / 2}><circleGeometry args={[0.022, 24]} /><meshStandardMaterial color="#ffffff" emissive="#fff1dc" emissiveIntensity={open ? 5 : 0} /></mesh>)}
+      </Slide>
+    </group>
+  );
+};
 
 /* ---------- съхранение и стени ---------- */
 const tall_cabinet: Builder = ({ w, d, h, c, open = false }) => {
@@ -239,7 +261,7 @@ const tall_cabinet: Builder = ({ w, d, h, c, open = false }) => {
 };
 /** Гардероб по цяла стена: средните две врати са от опушено стъкло и вътре свети. */
 const wardrobe_glass: Builder = ({ w, d, h, c, open = false }) => {
-  const n = Math.max(4, 2 * Math.round(w / 1)), dw = w / n, cloth = ['#5d7391', '#e6e0d3', '#40454d', '#a98a6a', '#d9d4ca', '#7b8571'];
+  const n = Math.max(4, 2 * Math.round(w / 1)), dw = w / n, calm = c.ware === 'neutral', cloth = calm ? ['#f0f1f1', '#b4b9bd', '#5f656b', '#dfe1e2', '#8f959a', '#3f444a'] : ['#5d7391', '#e6e0d3', '#40454d', '#a98a6a', '#d9d4ca', '#7b8571'];
   const mid = (i: number) => i === n / 2 - 1 || i === n / 2;
   return (
     <group>
@@ -248,13 +270,13 @@ const wardrobe_glass: Builder = ({ w, d, h, c, open = false }) => {
       {Array.from({ length: n / 2 - 1 }, (_, i) => <Box key={i} w={0.018} h={h - 0.04} d={d - 0.05} x={-w / 2 + (i + 1) * 2 * dw} y={0.02} z={-0.015} color={c.inner} />)}
       <mesh position={[0, h - 0.46, -0.02]} rotation-z={Math.PI / 2}><cylinderGeometry args={[0.012, 0.012, w - 0.04, 10]} /><meshStandardMaterial color={CHROME} metalness={0.8} roughness={0.3} /></mesh>
       {Array.from({ length: Math.round(w * 11) }, (_, i) => <Box key={i} w={0.036} h={0.78 + ((i * 5) % 4) * 0.1} d={d * 0.6} x={-w / 2 + 0.08 + i * 0.09} y={h - 1.28 - ((i * 5) % 4) * 0.1} z={-0.03} color={cloth[(i * 7) % 6]} rough={0.95} />)}
-      {Array.from({ length: n }, (_, i) => <Box key={i} w={dw * 0.7} h={0.26} d={d * 0.6} x={-w / 2 + (i + 0.5) * dw} y={0.03} z={-0.03} color={i % 2 ? '#c9b99e' : '#8d857a'} rough={0.9} />)}
-      <mesh position={[0, h - 0.4, 0.06]} material={led(LED)}><boxGeometry args={[2 * dw - 0.04, 0.008, 0.012]} /></mesh>
-      <pointLight position={[0, h - 0.6, d / 2 - 0.06]} intensity={0.5} distance={2} decay={1.8} color={LED} />
+      {Array.from({ length: n }, (_, i) => <Box key={i} w={dw * 0.7} h={0.26} d={d * 0.6} x={-w / 2 + (i + 0.5) * dw} y={0.03} z={-0.03} color={calm ? (i % 2 ? '#dcdfe1' : '#a9aeb2') : i % 2 ? '#c9b99e' : '#8d857a'} rough={0.9} />)}
+      <mesh position={[0, h - 0.4, 0.06]} material={led(c.led ?? LED)}><boxGeometry args={[2 * dw - 0.04, 0.008, 0.012]} /></mesh>
+      <pointLight position={[0, h - 0.6, d / 2 - 0.06]} intensity={0.5} distance={2} decay={1.8} color={c.led ?? LED} />
       {Array.from({ length: n }, (_, i) => {
         const x = -w / 2 + i * dw, side = i % 2 ? 1 : -1;
         if (!mid(i)) return <Door key={i} x={x} y={0} z={d / 2 - 0.01} w={dw} h={h} open={open} color={c.body} side={side} handle={DARK} />;
-        return <GlassDoor key={i} x={x} y={0} z={d / 2 - 0.01} w={dw} h={h} open={open} frame={DARK} side={side} />;
+        return <GlassDoor key={i} x={x} y={0} z={d / 2 - 0.01} w={dw} h={h} open={open} frame={c.frame ?? DARK} side={side} />;
       })}
     </group>
   );
@@ -325,5 +347,5 @@ const led_mirror: Builder = ({ w, d, h, c, open = false }) => (
 );
 
 export const modernBuilders: Record<string, Builder> = {
-  ceiling_tray, led_strip, pendant_trio, vitrine, wine_cabinet, laundry_case, worktop, backsplash, induction, tall_cabinet, wardrobe_glass, slat_panel, drum_table, ac_split, walkin_shower, led_mirror,
+  ceiling_tray, led_strip, pendant_trio, vitrine, wine_cabinet, laundry_case, worktop, backsplash, induction, hood_slim, tall_cabinet, wardrobe_glass, slat_panel, drum_table, ac_split, walkin_shower, led_mirror,
 };

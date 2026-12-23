@@ -76,4 +76,8 @@ HDRI осветлението (`park`) идва от пакета `@pmndrs/asset
 
 **Собствени модели** (25) от `tools/assets/make_ware.py`: съдове, прибори, кухненски уреди, мивка, вана, тоалетна, шкаф с мивка, кошове, дъска за гладене, чехли, колело.
 
-**City Park** (2026-12-23): `own_sofa_corner.glb` е наш модел от `tools/assets/make_soft.py`. `tree_far.glb` е далечна версия на `tree_small_02` от Poly Haven (CC0 1.0), олекотена с `tools/assets/lite_tree.mjs`. Витрините, пералното, гардеробът, климатикът и LED таванът са процедурни (`frontend/src/catalog/modern.tsx`).
+**City Park** (2026-12-23):
+- `own_sofa_corner.glb` и огледалният `own_sofa_corner_r.glb` са наш модел от `tools/assets/make_soft.py` и `mirror.mjs`.
+- `own_plant_white.glb` е `potted_plant_01` на Poly Haven (CC0 1.0) с бяла саксия. Текстурите `herringbone_grey` и `veneer_oak_grey` са `herringbone_parquet` и `oak_veneer_01` на Poly Haven (CC0 1.0), пребоядисани в сиво.
+- Витрините, пералното, гардеробът, климатикът, абсорбаторът и LED таванът са процедурни (`frontend/src/catalog/modern.tsx`).
+- Околността (`frontend/public/catalog/worlds/citypark*`, `frontend/src/data/citypark*.json`) е наш рендер от `tools/citypark` по данни на © OpenStreetMap contributors и Overture Maps Foundation ([ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/), включително Microsoft ML Buildings), Terrain Tiles (Mapzen) и Copernicus Sentinel 2026 (променени данни). Колите и храстите в него са моделите от списъците по-горе.

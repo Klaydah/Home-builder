@@ -144,6 +144,22 @@
             "body": "#cdbca2",
             "top": "#d8d4cb"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "top": "#d8d4cb"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "top": "#d8d4cb"
+          }
         }
       ],
       "material_slots": [
@@ -431,6 +447,22 @@
             "body": "#cdbca2",
             "top": "#d8d4cb"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "top": "#d8d4cb"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "top": "#d8d4cb"
+          }
         }
       ],
       "material_slots": [
@@ -698,6 +730,27 @@
           "colors": {
             "body": "#4b4e54"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
         }
       ],
       "family": "upper_cabinet",
@@ -788,6 +841,39 @@
             "body": "#cdbca2",
             "inner": "#3a332d",
             "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "inner": "#4a4e52",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "rack": "#c3c7ca"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "inner": "#4a4e52",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "rack": "#c3c7ca"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d",
+            "inner": "#4a4e52",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "rack": "#c3c7ca"
           }
         }
       ],
@@ -1249,6 +1335,38 @@
       "family": "hood"
     },
     {
+      "id": "hood_slim",
+      "name": "Абсорбатор за вграждане",
+      "category": "appliances",
+      "placement": "wall",
+      "size": [
+        60,
+        35,
+        16
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "hood_slim"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло стъкло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        }
+      ],
+      "family": "hood",
+      "action": "switch",
+      "light": [
+        0,
+        0.02,
+        0.3,
+        0.35
+      ]
+    },
+    {
       "id": "laundry_case",
       "name": "Пералня и сушилня в дървен корпус",
       "category": "appliances",
@@ -1298,6 +1416,27 @@
           "colors": {
             "body": "#cdbca2"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
         }
       ],
       "family": "washer",
@@ -1345,6 +1484,22 @@
           "name": "Ръжда",
           "colors": {
             "body": "#b0714f"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "leg": "#c9ccce"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#c4c7ca",
+            "leg": "#c9ccce"
           }
         }
       ],
@@ -1818,6 +1973,14 @@
           "colors": {
             "top": "#26272a",
             "leg": "#1b1c1e"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "top": "#a8a49d",
+            "leg": "#8f959a"
           }
         }
       ],
@@ -2715,6 +2878,14 @@
             "body": "#b9785a",
             "pillow": "#efe6d8"
           }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
+          }
         }
       ],
       "realistic": true,
@@ -2723,7 +2894,7 @@
     },
     {
       "id": "own_sofa_corner",
-      "name": "Диван ъглов с лежанка",
+      "name": "Ъглов диван, десен ъгъл",
       "category": "living",
       "placement": "floor",
       "size": [
@@ -2784,6 +2955,14 @@
             "body": "#b9785a",
             "pillow": "#efe6d8"
           }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
+          }
         }
       ],
       "realistic": true,
@@ -2798,6 +2977,97 @@
         ],
         [
           -62.5,
+          48,
+          95,
+          66
+        ]
+      ]
+    },
+    {
+      "id": "own_sofa_corner_r",
+      "name": "Ъглов диван, ляв ъгъл",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        220,
+        162,
+        87
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_sofa_corner_r.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cfc3b2",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сив",
+          "colors": {
+            "body": "#9a9a98",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#56585c",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#8f9a85",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Прашно синьо",
+          "colors": {
+            "body": "#7a8ca0",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "terracotta",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b9785a",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "sofa",
+      "parts": [
+        [
+          0,
+          -33,
+          220,
+          96
+        ],
+        [
+          62.5,
           48,
           95,
           66
@@ -2867,6 +3137,14 @@
             "body": "#b9785a",
             "pillow": "#efe6d8"
           }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
+          }
         }
       ],
       "realistic": true,
@@ -2935,6 +3213,14 @@
           "colors": {
             "body": "#b9785a",
             "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
           }
         }
       ],
@@ -3720,6 +4006,27 @@
           "colors": {
             "body": "#b78a5c"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
         }
       ],
       "family": "tv_unit",
@@ -3811,6 +4118,39 @@
             "inner": "#d9cdbb",
             "frame": "#1d1e21"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "inner": "#e9ebec",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "inner": "#e9ebec",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d",
+            "inner": "#e9ebec",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
         }
       ],
       "family": "vitrine",
@@ -3866,6 +4206,27 @@
           "colors": {
             "body": "#cdbca2"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
         }
       ],
       "family": "vitrine",
@@ -3899,6 +4260,20 @@
           "name": "Орех",
           "colors": {
             "body": "#6b4830"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
           }
         }
       ],
@@ -3939,6 +4314,20 @@
           "name": "Графит",
           "colors": {
             "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
           }
         }
       ],
@@ -4021,6 +4410,15 @@
             "blanket": "#d9d2c6",
             "linen": "#fbfaf6"
           }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b7babd",
+            "blanket": "#c7cacd",
+            "linen": "#fbfbfb"
+          }
         }
       ],
       "realistic": true,
@@ -4096,6 +4494,15 @@
             "blanket": "#d9d2c6",
             "linen": "#fbfaf6"
           }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b7babd",
+            "blanket": "#c7cacd",
+            "linen": "#fbfbfb"
+          }
         }
       ],
       "realistic": true,
@@ -4170,6 +4577,15 @@
             "body": "#b9785a",
             "blanket": "#d9d2c6",
             "linen": "#fbfaf6"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b7babd",
+            "blanket": "#c7cacd",
+            "linen": "#fbfbfb"
           }
         }
       ],
@@ -4420,6 +4836,27 @@
           "name": "Орех",
           "colors": {
             "body": "#6b4830"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
           }
         }
       ],
@@ -4908,6 +5345,27 @@
           "colors": {
             "body": "#4b4e54"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
         }
       ],
       "family": "wardrobe",
@@ -4967,6 +5425,39 @@
           "colors": {
             "body": "#cdbca2",
             "inner": "#e6dccb"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "inner": "#eceded",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "inner": "#eceded",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d",
+            "inner": "#eceded",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
           }
         }
       ],
@@ -5079,6 +5570,14 @@
           "colors": {
             "body": "#cdbca2",
             "accent": "#33363a"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "accent": "#f1f2f2"
           }
         }
       ],
@@ -5444,6 +5943,13 @@
           }
         },
         {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3"
+          }
+        },
+        {
           "id": "cool",
           "name": "Студена 6000K",
           "colors": {
@@ -5496,6 +6002,20 @@
           "colors": {
             "body": "#a3ab98"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#d3d6d8"
+          }
         }
       ],
       "realistic": true,
@@ -5541,6 +6061,33 @@
       "model": {
         "type": "gltf",
         "url": "/catalog/models/ph_potted_plant_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#4c6a38",
+      "family": "plant"
+    },
+    {
+      "id": "own_plant_white",
+      "name": "Растение в бяла саксия",
+      "category": "decor",
+      "placement": "floor",
+      "size": [
+        59,
+        63,
+        135
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_plant_white.glb",
         "fit": "native"
       },
       "variants": [
@@ -6110,6 +6657,13 @@
           "name": "Сив",
           "colors": {
             "body": "#a9adb3"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребрист",
+          "colors": {
+            "body": "#d0d3d5"
           }
         }
       ]
@@ -8418,6 +8972,14 @@
           }
         },
         {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3",
+            "body": "#f7f8f8"
+          }
+        },
+        {
           "id": "cool",
           "name": "Студена 6000K",
           "colors": {
@@ -8463,6 +9025,13 @@
           "name": "Неутрална 4000K",
           "colors": {
             "led": "#fff0da"
+          }
+        },
+        {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3"
           }
         },
         {
@@ -8520,6 +9089,15 @@
           "colors": {
             "body": "#1d1e21",
             "glass": "#8a7f76"
+          }
+        },
+        {
+          "id": "chrome",
+          "name": "Хром",
+          "colors": {
+            "body": "#d3d7da",
+            "glass": "#f6f9fb",
+            "led": "#fff4e6"
           }
         }
       ],
@@ -8746,6 +9324,14 @@
           "colors": {
             "frame": "#c9a56b",
             "art": "botanical"
+          }
+        },
+        {
+          "id": "grey_lines",
+          "name": "Сиво и бяло",
+          "colors": {
+            "frame": "#c9cdd0",
+            "art": "grey_lines"
           }
         }
       ],

@@ -150,6 +150,23 @@ function artTexture(name: string, aspect: number): THREE.Texture {
       for (let i = 0; i < 40; i++) g.fillRect(W * 0.62 - (20 + r() * 80) / 2, H * 0.6 + r() * H * 0.35, 20 + r() * 80, 2);
       break;
     }
+    case 'grey_lines': {
+      // планини в мъгла, само в сиво
+      const sky = g.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#f4f5f6'); sky.addColorStop(1, '#dfe2e4');
+      g.fillStyle = sky;
+      g.fillRect(0, 0, W, H);
+      for (let k = 0; k < 6; k++) {
+        const y0 = H * (0.42 + k * 0.1), v = 214 - k * 27;
+        g.fillStyle = `rgb(${v},${v + 3},${v + 6})`;
+        g.beginPath();
+        g.moveTo(0, H);
+        for (let x = 0; x <= W; x += 4) g.lineTo(x, y0 + Math.sin(x * 0.006 + k * 1.9) * H * 0.07 + Math.sin(x * 0.017 + k * 4.1) * H * 0.03 + Math.sin(x * 0.053 + k) * H * 0.008);
+        g.lineTo(W, H);
+        g.fill();
+      }
+      break;
+    }
     case 'minimal_lines': {
       g.fillStyle = '#ece4d6';
       g.fillRect(0, 0, W, H);

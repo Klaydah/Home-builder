@@ -1,268 +1,240 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { useGLTF } from '@react-three/drei';
-import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import type { Plan } from '../types/plan';
-import { M } from '../lib/geometry';
-import { getMaterial } from '../materials/library';
+import site from '../data/citypark.json';
+import outside from '../data/citypark_outside.json';
+import cardsJson from '../../public/catalog/worlds/citypark_trees.json';
 import { useCurrentRoom } from '../state/live';
-import { isNight, sunAt } from './worlds';
-import { facadeTexture } from './World';
+import { lightOf, type Light } from './worlds';
+import { SMALL } from '../materials/library';
 
 /**
- * Околност „City Park“: „Варна Сити Парк Юг“ по публичните описания на комплекса.
- * Четири 12-етажни сгради в елипса около парк с минерален басейн, меки ъгли, бели хоризонтални линии,
- * разместени на всеки етаж, и потъмнени навътре стени. Точното място на всяка сграда е прието.
+ * Околност „City Park“: „Варна Сити Парк Юг“ по истински данни (OpenStreetMap, Overture, Sentinel-2, релеф).
+ * Гледката от апартамента е проследена лъч по лъч в Blender Cycles от tools/citypark и е разложена на пластове:
+ * земя и град, съседни сгради, близки дървета. Всеки пласт лежи на истинското си разстояние, затова се мести правилно, докато се разхождаш.
+ * Отдалеч (Макет, Отвън, Дрон) същите сгради са триизмерни, а светлината им е записана по точки.
  */
-const FLOORS = 12, STEP = 3;
 type P2 = [number, number];
-/** Паркът спрямо апартамента: лоджията (долу вдясно на плана) гледа към него. */
-const PARK = { x: -4, z: 47, a: 33, b: 31 };
-const POOL = { x: 6, z: 38, a: 8.5, b: 4.6 };
+const DIR = '/catalog/worlds/';
+/** Откъде са снимани пластовете (метри по плана, очи на 1,6 m) и докъде нагоре стигат. */
+const EYE = new THREE.Vector3(8.6, 1.6, 6.9), UP = 32, FLOORS = 12, STEP = 3, FAR = 160;
+/** Пласт само за гледане от апартамента; по-далеч от това се сменя с триизмерните сгради. */
+const NEAR = 8.5;
 
-/** Правоъгълник с меки ъгли, леко извит към парка. */
-function footprint(L: number, D: number, bend: number, grow = 0, wave = 0, phase = 0): P2[] {
-  const a = L / 2, b = D / 2, r = 5.5, out: P2[] = [];
-  const line = (x0: number, z0: number, x1: number, z1: number, n: number) => { for (let i = 0; i < n; i++) out.push([x0 + ((x1 - x0) * i) / n, z0 + ((z1 - z0) * i) / n]); };
-  const arc = (cx: number, cz: number, from: number) => { for (let i = 0; i < 10; i++) { const t = from + (i / 10) * (Math.PI / 2); out.push([cx + Math.cos(t) * r, cz + Math.sin(t) * r]); } };
-  arc(a - r, b - r, 0); line(a - r, b, -a + r, b, 26);
-  arc(-a + r, b - r, Math.PI / 2); line(-a, b - r, -a, -b + r, 5);
-  arc(-a + r, -b + r, Math.PI); line(-a + r, -b, a - r, -b, 26);
-  arc(a - r, -b + r, -Math.PI / 2); line(a, -b + r, a, b - r, 5);
-  return out.map(([x, z], i) => {
-    const [px, pz] = out[(i + out.length - 1) % out.length], [qx, qz] = out[(i + 1) % out.length], l = Math.hypot(qx - px, qz - pz) || 1;
-    const g = grow + wave * Math.sin(x * 0.17 + z * 0.2 + phase);
-    return [x + ((qz - pz) / l) * g, z - ((qx - px) / l) * g + bend * (x / a) ** 2];
+const cache = new Map<string, THREE.Texture>();
+function layer(name: string, onReady: () => void) {
+  let t = cache.get(name);
+  if (t) { onReady(); return t; }
+  t = new THREE.TextureLoader().load(`${DIR}${name}.webp`, (x) => {
+    const i = x.image as HTMLImageElement, max = SMALL ? 3072 : 8192;
+    if (i.width > max) { // телефон: половин размер
+      const c = document.createElement('canvas');
+      c.width = max; c.height = Math.round((i.height * max) / i.width);
+      c.getContext('2d')!.drawImage(i, 0, 0, c.width, c.height);
+      x.image = c;
+      x.needsUpdate = true;
+    }
+    onReady();
   });
+  t.colorSpace = THREE.NoColorSpace;
+  t.premultiplyAlpha = false;
+  t.anisotropy = 8;
+  t.generateMipmaps = true;
+  t.minFilter = THREE.LinearMipmapLinearFilter;
+  cache.set(name, t);
+  return t;
 }
 
-/** Стена по контур; u е в метри по дължината, v по височина. */
-function ribbon(pts: P2[], y0: number, y1: number, tile: P2, closed = true, shift = 0) {
-  const pos: number[] = [], uv: number[] = [], nor: number[] = [];
-  let s = 0;
-  for (let i = 0; i < pts.length - (closed ? 0 : 1); i++) {
-    const [ax, az] = pts[i], [bx, bz] = pts[(i + 1) % pts.length], l = Math.hypot(bx - ax, bz - az);
-    if (l < 1e-4) continue;
-    const n = [(bz - az) / l, 0, -(bx - ax) / l], u0 = (s + shift) / tile[0], u1 = (s + l + shift) / tile[0], v1 = (y1 - y0) / tile[1];
-    pos.push(ax, y0, az, ax, y1, az, bx, y1, bz, ax, y0, az, bx, y1, bz, bx, y0, bz);
-    uv.push(u0, 0, u0, v1, u1, v1, u0, 0, u1, v1, u1, 0);
-    for (let k = 0; k < 6; k++) nor.push(...n);
-    s += l;
-  }
+/** Пластовете са непрозрачни за three.js (виждат се и през стъклата), но се смесват по прозрачността си. */
+const blended = { transparent: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor } as const;
+const WORLD = 'varying vec3 w; void main() { vec4 p = modelMatrix * vec4(position, 1.0); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }';
+const LOOK = `
+  uniform sampler2D map; uniform vec3 eye; uniform vec3 tint;
+  vec3 light(vec3 e) { e = min(e, 0.992); e *= e; return e / (1.0 - e) * tint; }
+  vec4 look(vec3 p) {
+    vec3 d = normalize(p - eye); float u = 0.5 + atan(d.x, -d.z) * 0.15915494, v = (degrees(asin(clamp(d.y, -1.0, 1.0))) + 90.0) / ${(90 + UP).toFixed(1)};
+    vec2 q = vec2(u, v), dx = dFdx(q), dy = dFdy(q);
+    if (abs(dx.x) > 0.5) dx.x -= sign(dx.x); if (abs(dy.x) > 0.5) dy.x -= sign(dy.x); // шевът зад гърба
+    return v > 0.998 ? vec4(0.0) : textureGrad(map, q, dx, dy);
+  }`;
+const END = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
+const uniforms = (extra: Record<string, THREE.IUniform> = {}) => ({ map: { value: null as THREE.Texture | null }, eye: { value: EYE }, tint: { value: new THREE.Color() }, ...extra });
+
+const strip = (pts: P2[], y0: number, y1: number) => {
+  const pos: number[] = [];
+  pts.forEach(([ax, az], i) => { const [bx, bz] = pts[(i + 1) % pts.length]; pos.push(ax, y0, az, bx, y0, bz, bx, y1, bz, ax, y0, az, bx, y1, bz, ax, y1, az); });
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   return g;
-}
-function cap(pts: P2[], y: number, up = true) {
-  const g = new THREE.ShapeGeometry(new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z)))).toNonIndexed();
-  g.rotateX(-Math.PI / 2);
-  if (!up) { const p = g.attributes.position as THREE.BufferAttribute, n = g.attributes.normal as THREE.BufferAttribute; for (let i = 0; i < p.count; i += 3) { const [x, z] = [p.getX(i), p.getZ(i)]; p.setXYZ(i, p.getX(i + 1), p.getY(i + 1), p.getZ(i + 1)); p.setXYZ(i + 1, x, 0, z); } for (let i = 0; i < n.count; i++) n.setY(i, -1); }
-  g.translate(0, y, 0);
-  return g;
-}
-const place = (g: THREE.BufferGeometry, x: number, z: number, rot: number) => g.rotateY(rot).translate(x, 0, z);
-const ellipse = (cx: number, cz: number, a: number, b: number, n = 72): P2[] => Array.from({ length: n }, (_, i) => [cx + Math.cos((i / n) * Math.PI * 2) * a, cz + Math.sin((i / n) * Math.PI * 2) * b]);
-function rand(seed: number) { let s = seed; return () => ((s = (s * 9301 + 49297) % 233280) / 233280); }
+};
 
-/** Етажът отвътре: витрини с тъмна дограма и панели като дърво. Втората картина са светещите нощем прозорци. */
-let faces: [THREE.Texture, THREE.Texture] | null = null;
-function facade() {
-  if (faces) return faces;
-  const W = 2048, H = 1024, mk = () => { const c = document.createElement('canvas'); c.width = W; c.height = H; return [c, c.getContext('2d')!] as const; };
-  const [c, g] = mk(), [e, q] = mk(), r = rand(11), cell = 256;
-  q.fillStyle = '#000'; q.fillRect(0, 0, W, H);
-  // 8 полета по 3 m, 4 етажа по 3 m: повтарянето не се вижда
-  for (let fy = 0; fy < 4; fy++) for (let i = 0; i < 8; i++) {
-    const x = i * cell, y = fy * cell, wood = (i * 3 + fy * 5) % 4 === 0;
-    g.fillStyle = '#34363a'; g.fillRect(x, y, cell, cell);
-    if (wood) {
-      for (let k = 0; k < 16; k++) { g.fillStyle = `hsl(${25 + r() * 6} ${34 + r() * 8}% ${31 + r() * 9}%)`; g.fillRect(x + k * 16, y, 15, cell); }
-      continue;
-    }
-    for (const [wx, ww] of [[14, 110], [132, 110]]) {
-      const sky = g.createLinearGradient(0, y + 34, 0, y + 236);
-      sky.addColorStop(0, '#8fa8ba'); sky.addColorStop(0.45, '#4d5d69'); sky.addColorStop(1, '#22282d');
-      g.fillStyle = '#17181a'; g.fillRect(x + wx - 5, y + 28, ww + 10, 212);
-      g.fillStyle = sky; g.fillRect(x + wx, y + 34, ww, 202);
-      const k = r();
-      if (k < 0.45) { g.fillStyle = `rgba(232,226,214,${0.35 + r() * 0.4})`; const cw = ww * (0.2 + r() * 0.35); g.fillRect(r() < 0.5 ? x + wx : x + wx + ww - cw, y + 34, cw, 202); }
-      if (r() < 0.36) { const l = q.createLinearGradient(0, y + 34, 0, y + 236); const col = r() < 0.7 ? '255,205,140' : '235,240,255'; l.addColorStop(0, `rgba(${col},1)`); l.addColorStop(1, `rgba(${col},.45)`); q.fillStyle = l; q.fillRect(x + wx, y + 34, ww, 202); }
-    }
-  }
-  const tex = (cv: HTMLCanvasElement) => { const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
-  return (faces = [tex(c), tex(e)]);
-}
-
-interface Parts { white: THREE.BufferGeometry[]; wall: THREE.BufferGeometry[]; rail: THREE.BufferGeometry[]; roof: THREE.BufferGeometry[] }
-function neighbour(out: Parts, L: number, D: number, bend: number, x: number, z: number, rot: number, seed: number) {
-  const put = (list: THREE.BufferGeometry[], g: THREE.BufferGeometry) => list.push(place(g, x, z, rot));
-  const core = footprint(L, D, bend, -1.5);
-  put(out.wall, ribbon(core, 0, FLOORS * STEP, [24, 12], true, seed * 6));
-  for (let f = 1; f <= FLOORS; f++) {
-    const edge = footprint(L, D, bend, 0.1, 0.55, f * 1.15 + seed), y = f * STEP;
-    put(out.white, ribbon(edge, y - 0.32, y + 0.3, [3, 3]));
-    put(out.white, cap(edge, y - 0.32, false));
-    put(out.white, cap(edge, y + 0.3));
-    if (f < FLOORS) put(out.rail, ribbon(edge, y + 0.3, y + 1.05, [3, 3]));
-  }
-  put(out.roof, ribbon(footprint(L * 0.45, D * 0.5, 0), FLOORS * STEP, FLOORS * STEP + 2.4, [3, 3]));
-  put(out.roof, cap(footprint(L * 0.45, D * 0.5, 0), FLOORS * STEP + 2.4));
-}
-
-/** Нашата сграда: апартаментът е в ъгъла ѝ към парка. При разрез остава само частта под жилището. */
-function home(out: Parts, plan: Plan, floor: number, cut: boolean) {
-  const l = plan.levels[0], pts = l.walls.flatMap((w) => [w.start, w.end]), t = 0.12;
-  const [x0, x1] = [M(Math.min(...pts.map((p) => p[0]))) - t, M(Math.max(...pts.map((p) => p[0]))) + t], [z0, z1] = [M(Math.min(...pts.map((p) => p[1]))) - t, M(Math.max(...pts.map((p) => p[1]))) + t];
-  const open = l.rooms.find((r) => r.type === 'balcony'), west = cut ? x0 : x0 - 33, north = cut ? z0 : z0 - 9.5;
-  // контурът с балкона; без балкон ъгълът е прав
-  let corner: P2[] = [[x1, z1]], inner: P2[] = [[x1, z1]];
-  if (open) {
-    const q = open.polygon.map(([x, y]) => [M(x), M(y)] as P2), east = q.filter((p) => p[0] > x1 - 0.4 || p[1] > z1 - 0.4 || (p[0] > Math.min(...q.map((s) => s[0])) + 0.3 && p[1] > Math.min(...q.map((s) => s[1])) + 0.3));
-    corner = east.sort((a, b) => Math.atan2(a[1] - q[0][1], a[0] - q[0][0]) - Math.atan2(b[1] - q[0][1], b[0] - q[0][0])).map(([x, z]) => [x + 0.08, z + 0.08]);
-    inner = [[x1, q[0][1] + t], [q[0][0] + t, q[0][1] + t], [q[0][0] + t, z1]];
-  }
-  const outer: P2[] = [[x1, north], ...corner, [west, z1], [west, north]], core: P2[] = [[x1, north], ...inner, [west, z1], [west, north]];
-  const top = M(l.ceiling_height);
-  const slab = (y0: number, y1: number) => { out.white.push(ribbon(outer, y0, y1, [3, 3]), cap(outer, y0, false), cap(outer, y1)); };
-  out.wall.push(ribbon(core, -floor * STEP - 0.3, -0.36, [24, 12]));
-  for (let f = 0; f < floor; f++) { const y = -f * STEP; slab(y - 0.36, y - 0.02); if (f) out.rail.push(ribbon(outer, y, y + 0.95, [3, 3])); }
-  if (cut) return;
-  // съседите на етажа и етажите отгоре
-  const rest: P2[] = [[x0, z1], [west, z1], [west, north], [x1, north], [x1, M(Math.min(...l.walls.filter((w) => M(Math.max(w.start[0], w.end[0])) > x1 - 0.5).flatMap((w) => [w.start[1], w.end[1]]))) - t]];
-  out.wall.push(ribbon(rest, -0.02, top + 0.1, [24, 12], false));
-  slab(top + 0.06, top + 0.4);
-  const up = Math.max(0, FLOORS - 1 - floor);
-  if (up) out.wall.push(ribbon(core, top + 0.4, top + 0.4 + up * STEP, [24, 12]));
-  for (let f = 1; f <= up; f++) { const y = top + 0.4 + f * STEP; slab(y - 0.34, y); if (f < up) out.rail.push(ribbon(outer, y, y + 0.95, [3, 3])); }
-}
-
-/** Далечният град: ниски блокове и къщи с червени покриви. Към морето е отворено. */
-function town(drop: number) {
-  const r = rand(77), walls: THREE.BufferGeometry[] = [], roofs: THREE.BufferGeometry[] = [], tint = new THREE.Color();
-  const color = (g: THREE.BufferGeometry, c: string, k: number) => { tint.set(c).multiplyScalar(k); const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) tint.toArray(a, i * 3); g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; };
-  for (let i = 0; i < 620; i++) {
-    const a = r() * Math.PI * 2, d = 128 + 320 * Math.sqrt(r()), x = PARK.x + Math.cos(a) * d, z = PARK.z + Math.sin(a) * d;
-    const sea = a > 0.05 && a < 1.75, big = !sea && r() < 0.4, w = big ? 18 + r() * 34 : 9 + r() * 8, dd = big ? 12 : 9 + r() * 5, h = big ? 15 + Math.floor(r() * 6) * 3 : 6 + Math.floor(r() * (sea ? 2 : 4)) * 3, rot = Math.round(r() * 4) * 0.4 + 0.2;
-    const box: P2[] = [[w / 2, -dd / 2], [w / 2, dd / 2], [-w / 2, dd / 2], [-w / 2, -dd / 2]];
-    walls.push(color(place(ribbon(box, 0, h, [3, 3]), x, z, rot), ['#efe6d6', '#e3d2b8', '#d9d9d4', '#e8c9a8', '#cfd6d8'][i % 5], 1.25));
-    if (big) roofs.push(color(place(cap(box, h), x, z, rot), '#8b8882', 1));
-    else { const g = new THREE.ConeGeometry(0.72, 2.6, 4, 1, true).toNonIndexed(); g.rotateY(Math.PI / 4).scale(w, 1, dd).translate(0, h + 1.3, 0); roofs.push(color(place(g, x, z, rot), ['#a9553a', '#9a4a33', '#b86a4a'][i % 3], 0.85 + r() * 0.3)); }
-  }
-  // дърветата между блоковете: отдалеч са само заоблени корони
-  for (let i = 0; i < 900; i++) {
-    const a = r() * Math.PI * 2, d = 100 + 350 * Math.sqrt(r()), s = 2.6 + r() * 3.4, ico = new THREE.IcosahedronGeometry(1, 2);
-    ico.deleteAttribute('normal'); ico.deleteAttribute('uv');
-    const round = mergeVertices(ico), p = round.attributes.position as THREE.BufferAttribute; // общи върхове: гладки корони
-    for (let k = 0; k < p.count; k++) { const [x, y, z] = [p.getX(k), p.getY(k), p.getZ(k)], n = 0.86 + 0.24 * Math.sin(x * 5 + i) * Math.cos(z * 6 + y * 4 + i); p.setXYZ(k, x * n, y * n, z * n); }
-    round.scale(s, s * 0.85, s).translate(PARK.x + Math.cos(a) * d, s * 0.8, PARK.z + Math.sin(a) * d).computeVertexNormals();
-    const g = round.toNonIndexed();
-    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
-    if (Math.abs(PARK.z + Math.sin(a) * d + 37) > 14) roofs.push(color(g, ['#4c6236', '#5c7040', '#435a34'][i % 3], 0.75 + r() * 0.4));
-  }
-  return { walls: mergeGeometries(walls)!.translate(0, -drop, 0), roofs: mergeGeometries(roofs)!.translate(0, -drop, 0) };
-}
-
-const TREE = '/catalog/models/tree_far.glb';
-function Trees({ y, count, mats }: { y: number; count: number; mats: (m: THREE.Material) => THREE.Material }) {
-  const { scene } = useGLTF(TREE);
-  const spots = useMemo(() => {
-    const r = rand(5), out: THREE.Matrix4[] = [], o = new THREE.Object3D();
-    for (let i = 0; out.length < count && i < 2000; i++) {
-      const a = r() * Math.PI * 2, k = Math.sqrt(r()) * 1.12, x = PARK.x + Math.cos(a) * PARK.a * k, z = PARK.z + Math.sin(a) * PARK.b * k;
-      const e = Math.hypot((x - PARK.x) / PARK.a, (z - PARK.z) / PARK.b);
-      if (Math.abs(e - 0.8) < 0.09 || Math.hypot((x - POOL.x) / (POOL.a + 5), (z - POOL.z) / (POOL.b + 5)) < 1 || z < 12) continue;
-      if (Math.hypot(x + 20, z - 50) < 8 || out.some((m) => Math.hypot(m.elements[12] - x, m.elements[14] - z) < 4)) continue;
-      o.position.set(x, y, z); o.rotation.y = r() * 6.3; o.scale.setScalar(1.3 + r() * 0.8); o.updateMatrix();
-      out.push(o.matrix.clone());
-    }
-    return out;
-  }, [count, y]);
-  const list = useMemo(() => {
-    scene.updateMatrixWorld(true);
-    const out: { g: THREE.BufferGeometry; m: THREE.Material; at: THREE.Matrix4 }[] = [];
-    scene.traverse((o) => {
-      const s = o as THREE.Mesh;
-      if (!s.isMesh) return;
-      const m = (s.material as THREE.MeshStandardMaterial).clone();
-      if (m.transparent) { m.transparent = false; m.alphaTest = 0.4; m.depthWrite = true; m.color.setScalar(1.7); }
-      out.push({ g: s.geometry, m: mats(m), at: s.matrixWorld.clone() });
-    });
-    return out;
-  }, [scene, mats]);
-  return <>{list.map((p, i) => <Copies key={i} {...p} spots={spots} />)}</>;
-}
-function Copies({ g, m, at, spots }: { g: THREE.BufferGeometry; m: THREE.Material; at: THREE.Matrix4; spots: THREE.Matrix4[] }) {
-  const ref = useRef<THREE.InstancedMesh>(null), t = useMemo(() => new THREE.Matrix4(), []);
-  useEffect(() => { spots.forEach((s, i) => ref.current!.setMatrixAt(i, t.multiplyMatrices(s, at))); ref.current!.instanceMatrix.needsUpdate = true; ref.current!.computeBoundingSphere(); }, [spots, at, t]);
-  return <instancedMesh key={spots.length} ref={ref} args={[g, m, spots.length]} raycast={() => null} />;
-}
-
-export function CityPark({ plan, hour, floor, drop, cutaway, lite }: { plan: Plan; hour: number; floor: number; drop: number; cutaway: boolean; lite: boolean }) {
-  const room = useCurrentRoom(), night = isNight(hour);
-  /** всички материали отвън: отвътре се притъмняват заедно с небето, като на снимка с правилна експозиция за стаята */
-  const reg = useMemo(() => new Map<THREE.MeshStandardMaterial, THREE.Color>(), []);
-  const track = useMemo(() => <T extends THREE.Material>(m: T): T => { const s = m as unknown as THREE.MeshStandardMaterial; reg.set(s, s.color.clone()); return m; }, [reg]);
+/** Гледката от апартамента. */
+function View({ light, drop, far }: { light: Light; drop: number; far: boolean }) {
+  const [ready, setReady] = useState(0);
   const mats = useMemo(() => {
-    const [map, glow] = facade(), far = glow.clone(), std = (p: THREE.MeshStandardMaterialParameters) => track(new THREE.MeshStandardMaterial(p));
-    const from = (id: string, k: number, rep: number) => { const m = (getMaterial(id, [rep, rep]) as THREE.MeshStandardMaterial).clone(); m.color.setScalar(k); return track(m); };
-    far.repeat.set(1 / 8, 1 / 4); // прозорец на далечен блок = едно поле от картината
-    return {
-      white: std({ color: '#f1efea', roughness: 0.65 }), wall: std({ map, emissiveMap: glow, emissive: '#ffffff', emissiveIntensity: 0, roughness: 0.55 }),
-      rail: std({ color: '#b9ccd2', roughness: 0.12, transparent: true, opacity: 0.32, depthWrite: false, side: THREE.DoubleSide }), roof: std({ color: '#8d8f90', roughness: 0.9, side: THREE.DoubleSide }),
-      town: std({ map: facadeTexture(), emissiveMap: far, emissive: '#ffffff', emissiveIntensity: 0, vertexColors: true, roughness: 0.85 }), tiles: std({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
-      land: from('lawn', 0.8, 0.06), lawn: from('lawn', 0.95, 0.35), path: from('stone_paving', 1, 0.4), deck: from('deck_wood', 1.1, 0.5), road: std({ color: '#55575a', roughness: 0.95 }), line: std({ color: '#e8e8e2', roughness: 0.9 }),
-      water: std({ color: '#2fa6bd', roughness: 0.06, metalness: 0.1 }), play: std({ color: '#c8743f', roughness: 1 }), shade: std({ color: '#f4f1e8', roughness: 0.9, side: THREE.DoubleSide }),
-    };
-  }, [track]);
-
-  const blocks = useMemo(() => {
-    const p: Parts = { white: [], wall: [], rail: [], roof: [] };
-    neighbour(p, 46, 16, 3.2, 43, 47, Math.PI / 2, 1);
-    neighbour(p, 48, 16, -3.2, -6, 97, 0, 2);
-    neighbour(p, 46, 16, -3.2, -52, 48, Math.PI / 2, 3);
-    return Object.fromEntries(Object.entries(p).map(([k, l]) => [k, mergeGeometries(l)!.translate(0, -drop, 0)])) as Record<keyof Parts, THREE.BufferGeometry>;
-  }, [drop]);
-  const ours = useMemo(() => {
-    const p: Parts = { white: [], wall: [], rail: [], roof: [] };
-    home(p, plan, floor, cutaway);
-    return { white: mergeGeometries(p.white), wall: mergeGeometries(p.wall), rail: p.rail.length ? mergeGeometries(p.rail) : null };
-  }, [plan, floor, cutaway]);
-  const ground = useMemo(() => {
-    const strip = (pts: P2[], hole?: P2[]) => { const s = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, -z))); if (hole) s.holes = [new THREE.Path(hole.map(([x, z]) => new THREE.Vector2(x, -z)))]; return new THREE.ShapeGeometry(s, 48).rotateX(-Math.PI / 2); };
-    const e = (k: number) => ellipse(PARK.x, PARK.z, PARK.a * k, PARK.b * k), r = (x0: number, z0: number, x1: number, z1: number): P2[] => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
-    return {
-      land: new THREE.CircleGeometry(468, 96).rotateX(-Math.PI / 2).translate(PARK.x, 0, PARK.z), yard: strip(ellipse(PARK.x, PARK.z, 78, 78)), lawn: strip(e(1.2)), ring: strip(e(0.86), e(0.76)), cross: strip(r(PARK.x - 1.1, 17, PARK.x + 1.1, 75)),
-      deck: strip(ellipse(POOL.x, POOL.z, POOL.a + 3.2, POOL.b + 3.2)), rim: strip(ellipse(POOL.x, POOL.z, POOL.a + 0.4, POOL.b + 0.4)), pool: strip(ellipse(POOL.x, POOL.z, POOL.a, POOL.b)), play: strip(ellipse(-20, 50, 6, 5)),
-      road: strip(r(-460, -46, 460, -28)), lines: mergeGeometries(Array.from({ length: 90 }, (_, i) => strip(r(-450 + i * 10, -37.15, -446 + i * 10, -36.85))))!,
-    };
+    const bg = new THREE.ShaderMaterial({
+      ...blended, side: THREE.BackSide, uniforms: uniforms({ ground: { value: 0 } }), vertexShader: WORLD,
+      // под хоризонта точката е на земята до FAR метра, нататък е на стена от далечни къщи и хълмове
+      fragmentShader: `${LOOK} uniform float ground; varying vec3 w;
+        void main() {
+          vec3 d = normalize(w - cameraPosition), c = vec3(eye.x, ground, eye.z), o = cameraPosition - c; float t = d.y < 0.0 ? -o.y / d.y : 1e9; vec3 p = o + d * t;
+          if (t > 1e8 || length(p.xz) > ${FAR.toFixed(1)}) { vec3 e = cameraPosition - eye; float b = dot(e, d), r = ${FAR.toFixed(1)}; p = cameraPosition + d * (-b + sqrt(max(0.0, b * b - dot(e, e) + r * r))); } else p += c;
+          vec4 s = look(p); gl_FragColor = vec4(light(s.rgb), s.a);${END}}`,
+    });
+    const near = new THREE.ShaderMaterial({ ...blended, side: THREE.DoubleSide, uniforms: uniforms(), vertexShader: WORLD, fragmentShader: `${LOOK} varying vec3 w; void main() { vec4 s = look(w); if (s.a < 0.004) discard; gl_FragColor = vec4(light(s.rgb), s.a);${END}}` });
+    const trees = new THREE.ShaderMaterial({
+      ...blended, side: THREE.DoubleSide, uniforms: uniforms(), vertexShader: 'varying vec2 q; void main() { q = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: `${LOOK} varying vec2 q; void main() { vec4 s = texture2D(map, q); if (s.a < 0.004) discard; gl_FragColor = vec4(light(s.rgb), s.a);${END}}`,
+    });
+    return { bg, near, trees };
   }, []);
-  const city = useMemo(() => town(drop), [drop]);
-  const { day } = sunAt(hour), dim = useRef(1);
+  useEffect(() => {
+    let live = true;
+    const done = () => live && setReady((n) => n + 1);
+    (['bg', 'near', 'trees'] as const).forEach((k) => (mats[k].uniforms.map.value = layer(`citypark_${light}_${k}`, done)));
+    return () => void (live = false);
+  }, [light, mats]);
+  mats.bg.uniforms.ground.value = -drop;
+  // далечните първи: по-близката сграда закрива по-далечната
+  const walls = useMemo(() => (site.neighbours as P2[][]).map((n) => ({ g: strip(n, -drop - 0.1, FLOORS * STEP - drop + 3.2), d: Math.min(...n.map(([x, z]) => Math.hypot(x - EYE.x, z - EYE.z))) })).sort((a, b) => b.d - a.d), [drop]);
+  const cards = useMemo(() => {
+    const n = cardsJson.n;
+    return cardsJson.cards.map((k, i) => {
+      const [c, r, u] = [k.c, k.r, k.u].map((v) => new THREE.Vector3(...v)), h = k.half, a = 0.002, x = i % n, y = Math.floor(i / n), g = new THREE.BufferGeometry(), at = (s: number, t: number) => c.clone().addScaledVector(r, s * h).addScaledVector(u, t * h);
+      g.setFromPoints([at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)]);
+      g.setAttribute('uv', new THREE.Float32BufferAttribute([x + a, n - 1 - y + a, x + 1 - a, n - 1 - y + a, x + 1 - a, n - y - a, x + a, n - y - a].map((v) => v / n), 2));
+      g.setIndex([0, 1, 2, 0, 2, 3]);
+      return { g, d: c.distanceTo(EYE) };
+    }).sort((a, b) => b.d - a.d);
+  }, []);
+  return (
+    <group visible={ready > 2}>
+      <mesh material={mats.bg} position={[EYE.x, 0, EYE.z]} renderOrder={-9} frustumCulled={false} raycast={() => null}><sphereGeometry args={[580, 48, 24]} /></mesh>
+      {!far && walls.map((x, i) => <mesh key={i} geometry={x.g} material={mats.near} renderOrder={-8 + i * 0.01} raycast={() => null} />)}
+      {!far && cards.map((x, i) => <mesh key={i} geometry={x.g} material={mats.trees} renderOrder={-7 + i * 0.01} raycast={() => null} />)}
+      <Tint mats={Object.values(mats)} light={light} />
+    </group>
+  );
+}
+
+/** Отвътре гледката се притъмнява, както фотографът намалява светлината на прозореца; часът сменя силата ѝ. */
+function Tint({ mats, light }: { mats: THREE.ShaderMaterial[]; light: Light }) {
+  const room = useCurrentRoom(), k = useRef(1);
   useFrame(({ gl }, dt) => {
-    dim.current += ((room ? Math.min(1, 3.4 / gl.toneMappingExposure) : 1) - dim.current) * Math.min(1, dt * 3);
-    for (const [m, c] of reg) m.color.copy(c).multiplyScalar(dim.current);
-    mats.wall.emissiveIntensity = mats.town.emissiveIntensity = (night ? 0.75 : day < 0.35 ? 0.2 : 0) * dim.current;
+    k.current += ((room ? Math.min(1, 3.4 / gl.toneMappingExposure) : 1) - k.current) * Math.min(1, dt * 3);
+    for (const m of mats) m.uniforms.tint.value.setScalar(k.current * (light === 'night' ? 1.5 : 1));
   });
-  const flat = (g: THREE.BufferGeometry, m: THREE.Material, y: number) => <mesh geometry={g} material={m} position-y={-drop + y} raycast={() => null} />;
-  const solid = (g: THREE.BufferGeometry | null, m: THREE.Material, order = 0) => g && <mesh geometry={g} material={m} renderOrder={order} raycast={() => null} />;
+  return null;
+}
+
+const GLB = `${DIR}citypark.glb`;
+const NOISE = `
+  float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  float noise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x), mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z); }`;
+
+/** Сградите, земята и дърветата за гледане отвън. Светлината е изпечена с Cycles, тук само се показва. */
+function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: boolean }) {
+  const { nodes } = useGLTF(GLB), key: Light = light === 'day' ? 'noon' : light, { gl } = useThree();
+  const [, setReady] = useState(0);
+  const mats = useMemo(() => {
+    // на мястото на апартамента сградата е празна (там е истинският модел), а в „Макет“ се маха и всичко над него
+    const cut = 'uniform float top; varying vec3 w; void hide() { if (top > 0.5 && w.y > -0.03) discard; }';
+    const solid = () => new THREE.ShaderMaterial({
+      uniforms: { top: { value: 0 } }, side: THREE.DoubleSide,
+      vertexShader: `attribute vec4 _${key}; varying vec4 c; ${WORLD.replace('void main() {', `void main() { c = _${key};`)}`,
+      // светлината е в точките, а дребният рисунък (летви, фуги, листа, чакъл) се смята тук и избледнява с разстоянието
+      fragmentShader: `varying vec4 c; ${cut} ${NOISE}
+        float gap(float x, float size, float wide) { float k = fwidth(x), d = abs(fract(x / size) - 0.5) * size; return mix(smoothstep(size * 0.5 - wide - k, size * 0.5 - wide + k, d), 2.0 * wide / size, clamp(k / size * 2.0 - 0.3, 0.0, 1.0)); }
+        void main() {
+          hide(); vec3 e = min(c.rgb, 0.992); e *= e; e /= 1.0 - e; float kind = floor(c.a * 5.1 + 0.5), px = length(fwidth(w));
+          if (kind == 1.0) { vec3 n = normalize(cross(dFdx(w), dFdy(w))); float s = dot(w.xz, normalize(vec2(-n.z, n.x) + 1e-5)); e *= (1.0 - 0.72 * gap(s, 0.12, 0.012)) * mix(1.0, 0.82 + 0.36 * hash(vec3(floor(s / 0.12 + 0.5), 1.0, 2.0)), clamp(1.4 - px * 14.0, 0.0, 1.0)); }
+          else if (kind == 2.0) e *= (1.0 - 0.45 * max(gap(w.x, 0.6, 0.004), gap(w.z, 0.6, 0.004)));
+          else if (kind == 3.0) e *= mix(0.95, 0.3 + 1.5 * noise(w * 34.0) * (0.5 + noise(w * 11.0)), clamp(1.6 - px * 14.0, 0.0, 1.0));
+          else if (kind == 4.0) e *= 0.88 + 0.24 * noise(w * 9.0);
+          gl_FragColor = vec4(e, 1.0);${END}}`,
+    });
+    const glass = (rail: boolean) => new THREE.ShaderMaterial({
+      ...(rail ? { ...blended } : {}), uniforms: { top: { value: 0 }, sky: { value: null }, bg: { value: null }, near: { value: null } }, side: THREE.DoubleSide,
+      vertexShader: `attribute vec4 _tone; varying vec3 c; ${WORLD.replace('void main() {', 'void main() { c = _tone.rgb;')}`,
+      fragmentShader: `varying vec3 c; uniform sampler2D sky; uniform sampler2D bg; uniform sampler2D near; ${cut}
+        vec3 lin(vec3 e) { e = min(e, 0.985); e *= e; return e / (1.0 - e); }
+        vec3 around(vec3 d) { // в стъклото се оглежда истинската гледка: небето, градът и съседните сгради
+          float u = fract(0.5 + atan(d.x, -d.z) * 0.15915494), a = asin(clamp(d.y, -1.0, 1.0)) * 57.29578, v = (max(a, -14.0) + 90.0) / ${(90 + UP).toFixed(1)}; vec3 s = lin(textureLod(sky, vec2(u, clamp(a / 90.0, 0.002, 0.998)), 0.0).rgb);
+          if (v < 0.998) { vec4 b = textureLod(bg, vec2(u, v), 1.0), n = textureLod(near, vec2(u, v), 1.0); s = mix(mix(s, lin(b.rgb), b.a), lin(n.rgb), n.a); }
+          return mix(vec3(dot(s, vec3(0.3, 0.6, 0.1))), s, 0.55); }
+        void main() {
+          hide(); vec3 v = normalize(w - cameraPosition), m = normalize(cross(dFdx(w), dFdy(w))); if (dot(v, m) > 0.0) m = -m;
+          float f = 0.11 + 0.89 * pow(1.0 - abs(dot(v, m)), 5.0); vec3 s = around(reflect(v, m));
+          vec3 inside = (0.035 + c.r * 0.32) * ${key === 'night' ? 'vec3(0.02) + c.g * vec3(1.0, 0.74, 0.46) * (0.4 + 0.6 * c.r)' : key === 'gold' ? 'vec3(0.9, 0.72, 0.52)' : 'vec3(0.8, 0.84, 0.9)'};
+          gl_FragColor = vec4(mix(inside, s, f), ${rail ? 'clamp(0.1 + f, 0.0, 0.85)' : '1.0'});${END}}`,
+    });
+    const flat = new THREE.ShaderMaterial({
+      ...blended, uniforms: { map: { value: null } }, vertexShader: 'varying vec2 q; varying vec3 w; void main() { q = uv; vec4 p = modelMatrix * vec4(position, 1.0); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }',
+      // 10 cm на точка е малко за отблизо: тревата и настилката получават ситно зърно
+      fragmentShader: `uniform sampler2D map; varying vec2 q; varying vec3 w; ${NOISE}
+        void main() { vec4 t = texture2D(map, q); vec3 e = min(t.rgb, 0.992); e *= e; float grass = smoothstep(1.02, 1.12, t.g / max(t.r, 0.01)) * smoothstep(1.05, 1.25, t.g / max(t.b, 0.01)), px = length(fwidth(w)); vec3 g = vec3(w.x, 0.0, w.z);
+          float n = mix(noise(g * 5.0) * 0.5 + noise(g * 23.0) * 0.5, noise(g * 40.0), 1.0 - grass); e *= mix(1.0, 1.0 + (n - 0.5) * mix(0.16, 0.8, grass), clamp(1.5 - px * 12.0, 0.0, 1.0)); gl_FragColor = vec4(e / (1.0 - min(e, 0.98)), t.a);${END}}`,
+    });
+    const tint = (outside.tint as Record<string, number[]>)[key];
+    const leaf = new THREE.ShaderMaterial({
+      uniforms: { map: { value: null }, tint: { value: new THREE.Vector3(...tint) } }, side: THREE.DoubleSide, alphaToCoverage: true,
+      vertexShader: `attribute vec4 at; attribute float kind; varying vec2 q; varying float k;
+        void main() { vec3 p = (modelMatrix * vec4(at.xyz, 1.0)).xyz, d = normalize(cameraPosition - p), r = normalize(vec3(d.z, 0.0, -d.x)), u = normalize(mix(vec3(0.0, 1.0, 0.0), cross(d, r), 0.45)); k = position.y;
+          p += (r * position.x + u * position.y) * 10.0 * at.w; float n = ${outside.n.toFixed(1)}; q = (vec2(mod(kind, n), n - 1.0 - floor(kind / n)) + vec2(position.x + 0.5, position.y) * 0.996 + 0.002) / n; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `uniform sampler2D map; uniform vec3 tint; varying vec2 q; varying float k; void main() { vec4 t = texture2D(map, q); float a = clamp((t.a - 0.5) / max(fwidth(t.a), 0.001) + 0.5, 0.0, 1.0); if (a < 0.02) discard; vec3 e = min(t.rgb, 0.992); e *= e; gl_FragColor = vec4(e / (1.0 - e) * tint, a);${END}}`,
+    });
+    return { own: solid(), solid: solid(), own_win: glass(false), own_rail: glass(true), win: glass(false), rail: glass(true), flat, leaf };
+  }, [key]);
+  useEffect(() => {
+    let live = true;
+    const done = () => live && setReady((n) => n + 1);
+    mats.flat.uniforms.map.value = layer(`citypark_${key}_ground`, done);
+    mats.leaf.uniforms.map.value = layer('citypark_sprites', done);
+    for (const m of [mats.own_win, mats.own_rail, mats.win, mats.rail]) for (const k of ['sky', 'bg', 'near'] as const) m.uniforms[k].value = layer(`citypark_${key}_${k}`, done);
+    return () => { live = false; Object.values(mats).forEach((m) => m.dispose()); };
+  }, [key, mats, gl]);
+  for (const m of [mats.own, mats.own_win, mats.own_rail]) m.uniforms.top.value = cutaway ? 1 : 0;
+  const parts = useMemo(() => {
+    const out: { name: string; g: THREE.BufferGeometry; m: THREE.Matrix4 }[] = [];
+    for (const n of ['own', 'solid', 'own_win', 'win', 'own_rail', 'rail']) {
+      const o = nodes[n] as THREE.Mesh | undefined;
+      if (!o?.geometry) continue;
+      o.updateMatrix();
+      out.push({ name: n, g: o.geometry, m: o.matrix.clone() });
+    }
+    return out;
+  }, [nodes]);
+  /** Подът на етажа: в „Макет“ сградата е отрязана на нивото на апартамента. */
+  const plate = useMemo(() => new THREE.ShapeGeometry(new THREE.Shape((outside.own as P2[]).map(([x, z]) => new THREE.Vector2(x, -z)))), []);
+  const trees = useMemo(() => {
+    const g = new THREE.InstancedBufferGeometry(), t = outside.trees as number[][];
+    g.setAttribute('position', new THREE.Float32BufferAttribute([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], 3));
+    g.setIndex([0, 1, 2, 0, 2, 3]);
+    g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(t.flatMap(([x, y, z, , s]) => [x, y, z, s])), 4));
+    g.setAttribute('kind', new THREE.InstancedBufferAttribute(new Float32Array(t.map((q) => q[3])), 1));
+    g.instanceCount = t.length;
+    return g;
+  }, []);
+  return (
+    <group position={[0, -drop, 0]}>
+      <mesh material={mats.flat} position={[4, 0, 20]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-6} raycast={() => null}><planeGeometry args={[300, 300]} /></mesh>
+      {parts.map((p) => <mesh key={p.name} geometry={p.g} matrix={p.m} matrixAutoUpdate={false} material={mats[p.name as 'own']} renderOrder={p.name.endsWith('rail') ? 1 : 0} raycast={() => null} />)}
+      {cutaway && <mesh geometry={plate} position={[0, drop - 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}><meshBasicMaterial color={key === 'night' ? '#16181c' : key === 'gold' ? '#a39a90' : '#b9babb'} side={THREE.DoubleSide} /></mesh>}
+      <mesh geometry={trees} material={mats.leaf} frustumCulled={false} raycast={() => null} />
+    </group>
+  );
+}
+
+export function CityPark({ hour, drop, cutaway }: { hour: number; drop: number; cutaway: boolean }) {
+  const light = lightOf(hour), { camera } = useThree();
+  const outer = () => Math.hypot(camera.position.x - 5.3, camera.position.z - 3.5) > NEAR || Math.abs(camera.position.y - EYE.y) > 3;
+  const [far, setFar] = useState(outer);
+  useFrame(() => { const f = outer(); if (f !== far) setFar(f); }, -1);
   return (
     <group name="citypark" userData={{ noExport: true, view: true }}>
-      {flat(ground.land, mats.land, -0.3)}{flat(ground.yard, mats.path, -0.15)}{flat(ground.lawn, mats.lawn, 0)}{flat(ground.ring, mats.path, 0.06)}{flat(ground.cross, mats.path, 0.05)}
-      {flat(ground.deck, mats.deck, 0.12)}{flat(ground.rim, mats.white, 0.18)}{flat(ground.pool, mats.water, 0.22)}{flat(ground.play, mats.play, 0.1)}
-      {flat(ground.road, mats.road, -0.1)}{flat(ground.lines, mats.line, -0.02)}
-      {[[-6, 7], [-1, 8.6], [5, 8.4], [11, 6.4]].map(([x, z], i) => (
-        <group key={i} position={[POOL.x + x, -drop + 0.12, POOL.z + (i % 2 ? -z : z)]}>
-          <mesh position-y={2.5} material={mats.shade} raycast={() => null}><coneGeometry args={[1.6, 0.55, 8, 1, true]} /></mesh>
-          <mesh position-y={1.2} material={mats.line} raycast={() => null}><cylinderGeometry args={[0.04, 0.04, 2.4, 8]} /></mesh>
-        </group>
-      ))}
-      {solid(blocks.wall, mats.wall)}{solid(blocks.white, mats.white)}{solid(blocks.roof, mats.roof)}{solid(blocks.rail, mats.rail, 2)}
-      {solid(ours.wall, mats.wall)}{solid(ours.white, mats.white)}{solid(ours.rail, mats.rail, 2)}
-      {solid(city.walls, mats.town)}{solid(city.roofs, mats.tiles)}
-      <Trees y={-drop} count={lite ? 22 : 58} mats={track} />
+      <View light={light} drop={drop} far={far} />
+      {far && <Suspense fallback={null}><Block light={light} drop={drop} cutaway={cutaway} /></Suspense>}
     </group>
   );
 }

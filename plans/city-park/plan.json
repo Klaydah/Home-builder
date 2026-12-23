@@ -12,7 +12,7 @@
  "property": {
   "type": "apartment",
   "world": "citypark",
-  "floor": 7
+  "floor": 3
  },
  "levels": [
   {
@@ -41,7 +41,7 @@
        "width": 102,
        "height": 215,
        "hinge": "right",
-       "finish": "walnut"
+       "finish": "white"
       }
      ]
     },
@@ -296,7 +296,8 @@
       ]
      ],
      "area_plan_m2": 4.55,
-     "floor_material": "herringbone",
+     "floor_material": "herringbone_grey",
+     "wall_color": "#f4f5f5",
      "label_at": [
       282,
       132
@@ -326,6 +327,7 @@
      ],
      "area_plan_m2": 4.61,
      "floor_material": "tiles_grey_xl",
+     "wall_color": "#f4f5f5",
      "label_at": [
       107,
       162
@@ -363,14 +365,15 @@
       ]
      ],
      "area_plan_m2": 12.38,
-     "floor_material": "herringbone",
+     "floor_material": "herringbone_grey",
+     "wall_color": "#f4f5f5",
      "label_at": [
       247,
       512
      ],
      "walls": {
       "w8": {
-       "color": "#c9b79c"
+       "color": "#b9bec2"
       }
      }
     },
@@ -413,7 +416,8 @@
       ]
      ],
      "area_plan_m2": 27.2,
-     "floor_material": "herringbone",
+     "floor_material": "herringbone_grey",
+     "wall_color": "#f4f5f5",
      "label_at": [
       572,
       342
@@ -498,12 +502,12 @@
       ]
      ],
      "area_plan_m2": 4.18,
-     "floor_material": "deck_wood",
+     "floor_material": "tiles_grey_xl",
      "label_at": [
       912,
       532
      ],
-     "wall_color": "#efebe4"
+     "wall_color": "#eceded"
     }
    ],
    "items": [
@@ -519,7 +523,7 @@
       64,
       225
      ],
-     "variant": "oak",
+     "variant": "grey_oak",
      "room": "living"
     },
     {
@@ -534,7 +538,7 @@
       60,
       225
      ],
-     "variant": "oak",
+     "variant": "grey_oak",
      "room": "living"
     },
     {
@@ -581,7 +585,7 @@
       60,
       90
      ],
-     "variant": "sand",
+     "variant": "light_grey",
      "materials": {
       "top": "quartz_white"
      },
@@ -599,7 +603,7 @@
       60,
       90
      ],
-     "variant": "sand",
+     "variant": "light_grey",
      "materials": {
       "top": "quartz_white"
      },
@@ -617,7 +621,7 @@
       60,
       90
      ],
-     "variant": "sand",
+     "variant": "light_grey",
      "materials": {
       "top": "quartz_white"
      },
@@ -650,7 +654,7 @@
       60,
       90
      ],
-     "variant": "sand",
+     "variant": "light_grey",
      "materials": {
       "top": "quartz_white"
      },
@@ -669,7 +673,7 @@
       80
      ],
      "elevation": 145,
-     "variant": "oak",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -685,7 +689,7 @@
       80
      ],
      "elevation": 145,
-     "variant": "oak",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -701,7 +705,7 @@
       80
      ],
      "elevation": 145,
-     "variant": "oak",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -714,10 +718,10 @@
      "size": [
       60,
       35,
-      80
+      50
      ],
-     "elevation": 145,
-     "variant": "oak",
+     "elevation": 175,
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -733,7 +737,23 @@
       80
      ],
      "elevation": 145,
-     "variant": "oak",
+     "variant": "snow",
+     "room": "living"
+    },
+    {
+     "id": "k_hood",
+     "catalog_id": "hood_slim",
+     "position": [
+      752.0,
+      233
+     ],
+     "size": [
+      60,
+      35,
+      16
+     ],
+     "elevation": 159,
+     "on": true,
      "room": "living"
     },
     {
@@ -767,6 +787,7 @@
       52
      ],
      "elevation": 92,
+     "variant": "daylight",
      "on": true,
      "room": "living"
     },
@@ -797,7 +818,7 @@
       37
      ],
      "elevation": 188,
-     "variant": "oak",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -809,7 +830,7 @@
      ],
      "rotation": 20,
      "elevation": 90,
-     "variant": "black",
+     "variant": "white",
      "room": "living"
     },
     {
@@ -820,18 +841,7 @@
       241
      ],
      "elevation": 90,
-     "variant": "black",
-     "room": "living"
-    },
-    {
-     "id": "k_board",
-     "catalog_id": "cutting_board_real",
-     "position": [
-      708.0,
-      257
-     ],
-     "rotation": 70,
-     "elevation": 90,
+     "variant": "white",
      "room": "living"
     },
     {
@@ -846,7 +856,7 @@
       78,
       75
      ],
-     "variant": "oak",
+     "variant": "grey_oak",
      "room": "living"
     },
     {
@@ -856,7 +866,7 @@
       948,
       282
      ],
-     "variant": "cream",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -866,7 +876,7 @@
       1008,
       282
      ],
-     "variant": "cream",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -877,7 +887,7 @@
       390
      ],
      "rotation": 180,
-     "variant": "cream",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -888,17 +898,18 @@
       390
      ],
      "rotation": 180,
-     "variant": "cream",
+     "variant": "snow",
      "room": "living"
     },
     {
      "id": "t_vase",
-     "catalog_id": "vase_flowers",
+     "catalog_id": "ph_ceramic_vase_01",
      "position": [
       978,
       334
      ],
      "elevation": 75,
+     "scale": 0.7,
      "room": "living"
     },
     {
@@ -914,7 +925,7 @@
       100
      ],
      "elevation": 165,
-     "variant": "black",
+     "variant": "white",
      "room": "living"
     },
     {
@@ -931,7 +942,7 @@
       60
      ],
      "elevation": 125,
-     "variant": "minimal_lines",
+     "variant": "grey_lines",
      "room": "living"
     },
     {
@@ -947,7 +958,7 @@
       42,
       225
      ],
-     "variant": "walnut",
+     "variant": "light_grey",
      "room": "living"
     },
     {
@@ -963,7 +974,7 @@
       42,
       225
      ],
-     "variant": "sand",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -979,7 +990,7 @@
       42,
       45
      ],
-     "variant": "walnut",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -996,7 +1007,7 @@
       135
      ],
      "elevation": 45,
-     "variant": "walnut",
+     "variant": "grey_oak",
      "room": "living"
     },
     {
@@ -1029,7 +1040,7 @@
       45
      ],
      "elevation": 180,
-     "variant": "sand",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -1045,7 +1056,7 @@
       42,
       225
      ],
-     "variant": "sand",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -1061,18 +1072,18 @@
       42,
       225
      ],
-     "variant": "walnut",
+     "variant": "light_grey",
      "room": "living"
     },
     {
      "id": "l_sofa",
-     "catalog_id": "own_sofa_corner",
+     "catalog_id": "own_sofa_corner_r",
      "position": [
       733,
       480
      ],
      "rotation": 270,
-     "variant": "grey",
+     "variant": "silver",
      "room": "living"
     },
     {
@@ -1087,7 +1098,7 @@
       70,
       40
      ],
-     "variant": "sand",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -1103,7 +1114,7 @@
       95
      ],
      "elevation": 170,
-     "variant": "brass",
+     "variant": "chrome",
      "on": true,
      "room": "living"
     },
@@ -1120,24 +1131,24 @@
       200,
       1
      ],
-     "variant": "sand",
+     "variant": "silver",
      "room": "living"
     },
     {
      "id": "l_books",
-     "catalog_id": "ph_book_encyclopedia_set_01",
+     "catalog_id": "ph_potted_plant_04",
      "position": [
       540,
       499
      ],
      "rotation": 30,
      "elevation": 40,
-     "scale": 0.5,
+     "scale": 0.8,
      "room": "living"
     },
     {
      "id": "l_plant",
-     "catalog_id": "ph_potted_plant_01",
+     "catalog_id": "own_plant_white",
      "position": [
       427,
       654
@@ -1165,7 +1176,7 @@
      ],
      "rotation": 180,
      "elevation": 0,
-     "variant": "ivory",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -1177,7 +1188,7 @@
      ],
      "rotation": 180,
      "elevation": 0,
-     "variant": "ivory",
+     "variant": "snow",
      "room": "living"
     },
     {
@@ -1188,7 +1199,7 @@
       499
      ],
      "rotation": 90,
-     "variant": "sand",
+     "variant": "silver",
      "room": "bedroom"
     },
     {
@@ -1204,7 +1215,7 @@
       40,
       48
      ],
-     "variant": "walnut",
+     "variant": "snow",
      "room": "bedroom"
     },
     {
@@ -1220,29 +1231,39 @@
       40,
       48
      ],
-     "variant": "walnut",
+     "variant": "snow",
      "room": "bedroom"
     },
     {
      "id": "b_l1",
-     "catalog_id": "lamp_table_glass",
+     "catalog_id": "pendant_lamp",
      "position": [
-      32,
+      36,
       386
      ],
-     "elevation": 48,
-     "scale": 0.8,
+     "size": [
+      20,
+      20,
+      167
+     ],
+     "elevation": 98,
+     "variant": "white",
      "room": "bedroom"
     },
     {
      "id": "b_l2",
-     "catalog_id": "lamp_table_glass",
+     "catalog_id": "pendant_lamp",
      "position": [
-      32,
+      36,
       612
      ],
-     "elevation": 48,
-     "scale": 0.8,
+     "size": [
+      20,
+      20,
+      167
+     ],
+     "elevation": 98,
+     "variant": "white",
      "room": "bedroom"
     },
     {
@@ -1258,7 +1279,7 @@
       60,
       240
      ],
-     "variant": "oak",
+     "variant": "snow",
      "room": "bedroom"
     },
     {
@@ -1285,7 +1306,7 @@
       60
      ],
      "elevation": 130,
-     "variant": "mist_forest",
+     "variant": "grey_lines",
      "room": "bedroom"
     },
     {
@@ -1296,7 +1317,7 @@
       676
      ],
      "rotation": 180,
-     "variant": "ivory",
+     "variant": "silver",
      "room": "bedroom"
     },
     {
@@ -1312,7 +1333,7 @@
       60,
       230
      ],
-     "variant": "oak",
+     "variant": "snow",
      "room": "hall"
     },
     {
@@ -1329,6 +1350,7 @@
       150
      ],
      "elevation": 40,
+     "variant": "daylight",
      "on": true,
      "room": "hall"
     },
@@ -1339,7 +1361,7 @@
       92,
       37
      ],
-     "variant": "sand",
+     "variant": "light_grey",
      "room": "bath"
     },
     {
@@ -1355,6 +1377,7 @@
       80
      ],
      "elevation": 118,
+     "variant": "daylight",
      "on": true,
      "room": "bath"
     },
@@ -1407,6 +1430,7 @@
       12
      ],
      "elevation": 253,
+     "variant": "daylight",
      "on": true,
      "room": "living"
     },
@@ -1423,6 +1447,7 @@
       12
      ],
      "elevation": 253,
+     "variant": "daylight",
      "on": true,
      "room": "living"
     },
@@ -1439,6 +1464,7 @@
       12
      ],
      "elevation": 253,
+     "variant": "daylight",
      "on": true,
      "room": "bedroom"
     },
@@ -1455,6 +1481,7 @@
       12
      ],
      "elevation": 253,
+     "variant": "daylight",
      "on": true,
      "room": "hall"
     },
@@ -1471,6 +1498,7 @@
       12
      ],
      "elevation": 253,
+     "variant": "daylight",
      "on": true,
      "room": "bath"
     },
@@ -1485,51 +1513,56 @@
     },
     {
      "id": "o_chair1",
-     "catalog_id": "ph_modern_arm_chair_01",
+     "catalog_id": "own_chair",
      "position": [
-      980,
-      508
+      997,
+      510
      ],
      "rotation": 300,
-     "scale": 0.9,
+     "variant": "grey",
      "room": "loggia"
     },
     {
      "id": "o_table",
-     "catalog_id": "ph_side_table_01",
+     "catalog_id": "drum_table",
      "position": [
-      1032,
-      554
+      1024,
+      568
      ],
-     "scale": 0.8,
+     "size": [
+      42,
+      42,
+      46
+     ],
+     "variant": "light_grey",
      "room": "loggia"
     },
     {
      "id": "o_chair2",
-     "catalog_id": "ph_modern_arm_chair_01",
+     "catalog_id": "own_chair",
      "position": [
-      956,
-      604
+      980,
+      624
      ],
-     "rotation": 300,
-     "scale": 0.9,
+     "rotation": 285,
+     "variant": "grey",
      "room": "loggia"
     },
     {
      "id": "o_plant",
-     "catalog_id": "ph_potted_plant_02",
+     "catalog_id": "own_plant_white",
      "position": [
-      1056,
-      476
+      1052,
+      482
      ],
-     "scale": 0.7,
+     "scale": 0.62,
      "room": "loggia"
     }
    ]
   }
  ],
  "uncertainties": [
-  "Етажът не е посочен: приет е 7-и от 12. Сменя се в property.floor.",
+  "Не е посочено в коя от седемте сгради на комплекса е апартаментът: приета е източната до басейна, с лоджия към юг.",
   "Банята е увеличена с 40 cm за сметка на спалнята (преградата е изместена надолу): точният размер не е даден. На чертежа са 4,61 и 12,38 m².",
   "Височина на тавана 265 cm, окачен до 253 cm: прието.",
   "Височините на прозорците и парапетите им (75 cm) не се четат от чертежа.",
@@ -1538,6 +1571,6 @@
   "Кухнята започва на 90 cm от прохода от антрето, за да се минава, затова хладилникът влиза с около 90 cm в бившата кухненска ниша.",
   "Пералнята и сушилнята са една над друга; ако са една до друга, кухнята не се побира до прохода.",
   "Ширините на кухненските колони (60 cm), витрините и секцията са приети.",
-  "Посоките на света не са дадени: приема се, че лоджията гледа към парка и залива."
+  "Късата страна на дивана е при прозорците и спира преди вратата към терасата: остават 97 cm за минаване."
  ]
 }

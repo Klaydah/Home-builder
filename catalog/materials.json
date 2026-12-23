@@ -560,6 +560,23 @@
       }
     },
     {
+      "id": "herringbone_grey",
+      "name": "Паркет рибена кост, сив",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 3.4,
+      "roughness": 3.67,
+      "avg": "#a8a6a2",
+      "maps": {
+        "color": "/catalog/textures/herringbone_grey/color.webp",
+        "normal": "/catalog/textures/herringbone/normal.webp",
+        "roughness": "/catalog/textures/herringbone/rough.webp"
+      }
+    },
+    {
       "id": "slate",
       "name": "Шисти антрацит",
       "kinds": [
@@ -608,6 +625,23 @@
       "avg": "#a9845b",
       "maps": {
         "color": "/catalog/textures/veneer_oak/color.webp",
+        "normal": "/catalog/textures/veneer_oak/normal.webp",
+        "roughness": "/catalog/textures/veneer_oak/rough.webp"
+      }
+    },
+    {
+      "id": "veneer_oak_grey",
+      "name": "Фурнир сив дъб",
+      "kinds": [
+        "veneer"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.83,
+      "roughness": 0.94,
+      "avg": "#a8a4a1",
+      "maps": {
+        "color": "/catalog/textures/veneer_oak_grey/color.webp",
         "normal": "/catalog/textures/veneer_oak/normal.webp",
         "roughness": "/catalog/textures/veneer_oak/rough.webp"
       }
