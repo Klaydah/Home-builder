@@ -9,6 +9,7 @@ export const WORLD_NAMES: Record<WorldName, string> = {
   mountain: 'Планина',
   forest: 'Гора',
   field: 'Поле',
+  citypark: 'City Park',
 };
 
 /**
@@ -16,6 +17,7 @@ export const WORLD_NAMES: Record<WorldName, string> = {
  * По-късно тук може да се включи AI за непознати думи; интерфейсът остава същият.
  */
 const WORDS: [WorldName, string[]][] = [
+  ['citypark', ['сити парк', 'city park', 'ситипарк', 'citypark']],
   ['beach', ['плаж', 'море', 'морск', 'бунгало', 'бийч', 'beach', 'яхт', 'остров']],
   ['mountain', ['хижа', 'планин', 'шале', 'ски', 'chalet', 'връх']],
   ['forest', ['вила', 'гора', 'горск', 'къмпинг', 'колиба', 'ловн', 'cabin', 'дървес']],

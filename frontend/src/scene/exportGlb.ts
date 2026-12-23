@@ -96,7 +96,8 @@ function copy(o: THREE.Object3D, pose = false): THREE.Object3D | null {
     g.position.copy(o.position);
     return g;
   }
-  if (o.userData.noExport || !o.visible) return null;
+  // гледката навън не се изнася, но във „Фото“ трябва да се вижда през прозореца
+  if ((o.userData.noExport && !(pose && o.userData.view)) || !o.visible) return null;
   const mesh = o as THREE.InstancedMesh;
   let out: THREE.Object3D;
   if (mesh.isInstancedMesh) {

@@ -15,10 +15,11 @@ function Stage({ id }: { id: string }) {
   const cat = catalog.items.find((i) => i.id === id)!;
   useEffect(() => {
     const fit = () => {
-      const box = new THREE.Box3().setFromObject(scene.getObjectByName('thumb')!), c = box.getCenter(new THREE.Vector3()), r = box.getSize(new THREE.Vector3()).length() / 2 || M(cat.size[0]);
+      const box = new THREE.Box3().setFromObject(scene.getObjectByName('thumb')!), c = box.getCenter(new THREE.Vector3()), size = box.getSize(new THREE.Vector3()), r = size.length() / 2 || M(cat.size[0]);
+      const room = size.y > r * 1.7 ? 1.08 : 0.92; // високите шкафове искат повече място
       const cam = camera as THREE.PerspectiveCamera;
       cam.fov = 24;
-      cam.position.copy(c).addScaledVector(new THREE.Vector3(0.62, 0.42, 1).normalize(), (r / Math.sin((12 * Math.PI) / 180)) * 0.92);
+      cam.position.copy(c).addScaledVector(new THREE.Vector3(0.62, 0.42, 1).normalize(), (r / Math.sin((12 * Math.PI) / 180)) * room);
       cam.near = r * 0.1; cam.far = r * 40;
       cam.lookAt(c);
       cam.updateProjectionMatrix();

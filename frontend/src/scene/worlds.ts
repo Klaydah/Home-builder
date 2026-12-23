@@ -4,14 +4,17 @@ import type { WorldName } from '../types/plan';
 
 /** turn = допълнително завъртане, за да е хубавата гледка откъм двора */
 /** Истински 360° снимки от Poly Haven (CC0). u = къде по ширина е слънцето; земя = линеен цвят на тревата/пясъка в снимката. */
-export const PANO: Record<WorldName, { u: number; turn?: number; ground: [number, number, number] }> = {
+export const PANO: Record<WorldName, { u: number; turn?: number; /** ползва снимката на друг свят */ sky?: WorldName; ground: [number, number, number] }> = {
   suburb: { u: 0.5996, turn: 0.3, ground: [0.087, 0.132, 0.034] },
   city: { u: 0.5996, ground: [0.234, 0.196, 0.142] },
   beach: { u: 0.6006, ground: [0.58, 0.459, 0.376] },
   mountain: { u: 0.5996, ground: [0.162, 0.161, 0.075] },
   forest: { u: 0.5996, ground: [0.09, 0.112, 0.041] },
   field: { u: 0.5996, ground: [0.213, 0.171, 0.057] },
+  // небето и морето на хоризонта са от плажа, завъртени към Варненския залив; сградите и паркът са в CityPark.tsx
+  citypark: { u: 0.6006, turn: 0.5, sky: 'beach', ground: [0.2, 0.2, 0.16] },
 };
+export const skyOf = (w: WorldName) => PANO[w].sky ?? w;
 export const DEFAULT_HOUR = 15;
 
 /** След 19:45 лампите светят сами. */
@@ -39,7 +42,7 @@ const cache = new Map<WorldName, Promise<Sky>>();
 export function loadSky(world: WorldName): Promise<Sky> {
   let p = cache.get(world);
   if (!p) {
-    p = new RGBELoader().setDataType(THREE.FloatType).loadAsync(`/catalog/worlds/${world}.hdr`).then((t) => {
+    p = new RGBELoader().setDataType(THREE.FloatType).loadAsync(`/catalog/worlds/${skyOf(world)}.hdr`).then((t) => {
       const { width: W, height: H } = t.image, src = t.image.data as unknown as Float32Array, k = Math.round((((shiftOf(world) % 1) + 1) % 1) * W);
       const px = new Float32Array(src.length), low = new Float32Array(64 * 32 * 3), S = W / 64;
       for (let y = 0; y < H; y++)

@@ -11,7 +11,7 @@ export type OpenMode = 'turn' | 'double' | 'slide' | 'tilt' | 'fixed';
 export type GlassKind = 'clear' | 'frosted' | 'ribbed' | 'bronze' | 'grey' | 'mirror';
 export type FrameKind = 'anthracite' | 'white' | 'black' | 'oak' | 'walnut';
 
-export type WorldName = 'city' | 'suburb' | 'beach' | 'mountain' | 'forest' | 'field';
+export type WorldName = 'city' | 'suburb' | 'beach' | 'mountain' | 'forest' | 'field' | 'citypark';
 
 export interface Property {
   type: 'apartment' | 'house' | 'other';
@@ -89,6 +89,8 @@ export interface Item {
   room?: string;
   /** холограма: мястото е запазено, моделът още не е избран */
   placeholder?: boolean;
+  /** свети или е отворено още при влизане */
+  on?: boolean;
   /** слот → id на материал от catalog/materials.json */
   materials?: Record<string, string>;
 }

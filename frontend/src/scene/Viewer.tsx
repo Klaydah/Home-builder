@@ -15,6 +15,7 @@ import { Floors } from './Floors';
 import { Items } from './Items';
 import { Site } from './Site';
 import { Roof } from './Roof';
+import { Balconies } from './Balcony';
 import { World, dropOf } from './World';
 import { Backdrop } from './Backdrop';
 import { Light, Sun } from './Light';
@@ -205,7 +206,7 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
     <Canvas frameloop={paused ? 'never' : 'always'} shadows dpr={quality === 'high' ? [1, 2] : slow ? 0.8 : [1, 1.25]} camera={{ fov: 45, near: 0.1, far: 1500 }} gl={{ antialias: true, toneMapping: THREE.AgXToneMapping }} onPointerMissed={(e) => { if (e.type === 'click' && !ego) onSelect(null); }}>
       <SceneHandle />
       <GhostClock />
-      <Backdrop world={world} hour={sunHour} center={site2} ground={-drop - 0.02} height={drop ? 9 : 1.7} radius={drop ? 160 : 45} />
+      <Backdrop world={world} hour={sunHour} center={site2} ground={-drop - 0.02} height={world === 'citypark' ? drop + 1.6 : drop ? 9 : 1.7} radius={world === 'citypark' ? 470 : drop ? 160 : 45} />
       <Sun hour={sunHour} center={center} big={quality === 'high'} />
       <Light plan={plan} world={world} hour={sunHour} quality={quality} inside={cut === null} />
       {quality === 'fast' && <PlainRender />}
@@ -220,7 +221,7 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
 
       {about && <Measure key={about.id} plan={plan} about={about} ego={ego} />}
 
-      {(layers.yard || ego) && <World plan={plan} cutaway={!roof} />}
+      {(layers.yard || ego) && <World plan={plan} cutaway={!roof} hour={sunHour} lite={quality === 'fast'} />}
 
       {plan.levels.map((lvl) => {
         const floorY = M(lvl.elevation ?? 0);
@@ -228,9 +229,10 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
           <group key={lvl.id} name={`level:${lvl.id}`}>
             <Floors level={lvl} selectedRoom={sel('room')} onSelectRoom={(id) => { if (!ego) onSelect({ kind: 'room', id }); }} />
             <Walls level={lvl} cutHeight={cut} selected={selection?.wall} onPick={ego ? undefined : (wall, room, d) => { if (d <= 7) onSelect(room ? { kind: 'room', id: room, wall } : { kind: 'facade', id: lvl.id }); }} />
+            <Balconies level={lvl} />
             <Openings level={lvl} cut={cut} selectedId={sel('opening')} onPick={(id, d) => onTouch({ kind: 'opening', id }, d)} />
             {roof && <Roof level={lvl} flat={!apartment} lamps={lamps} />}
-            {layers.furniture && <Items items={lvl.items ?? []} floorY={floorY} selectedId={sel('item')} onSelect={touchItem} lite={quality === 'fast'} />}
+            {layers.furniture && <Items items={lvl.items ?? []} cut={cut !== null} floorY={floorY} selectedId={sel('item')} onSelect={touchItem} lite={quality === 'fast'} />}
             {layers.labels && cut !== null &&
               lvl.rooms.map((r) => {
                 const at = r.label_at ?? centroid(r.polygon);

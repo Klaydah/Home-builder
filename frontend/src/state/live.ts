@@ -34,7 +34,8 @@ export function setActiveAll(ids: string[], on: boolean) {
   for (const i of ids) if (on) next.add(i); else next.delete(i);
   active.set(next);
 }
-export const resetActive = () => active.set(new Set());
+/** Ново жилище: свети и е отворено само това, което планът иска. */
+export const resetActive = (ids: string[] = []) => active.set(new Set(ids));
 
 /* какво гледа героят в момента */
 export interface Target {

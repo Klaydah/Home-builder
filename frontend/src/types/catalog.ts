@@ -50,6 +50,8 @@ export interface CatalogItem {
   top?: number;
   /** лампа: къде е крушката (x, y, z от средата на дъното, метри) и колко е силна */
   light?: [number, number, number, number];
+  /** ъглова мебел: от кои правоъгълници се състои [x, y, ширина, дълбочина] в cm от центъра, лице към +y */
+  parts?: [number, number, number, number][];
 }
 
 export interface Catalog {

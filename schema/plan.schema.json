@@ -289,8 +289,10 @@
             "office",
             "laundry",
             "garage",
+            "balcony",
             "other"
-          ]
+          ],
+          "description": "balcony: балкон, лоджия или тераса на етажа; на открито, със стъклен парапет там, където няма стена"
         },
         "polygon": {
           "$ref": "#/$defs/polygon"
@@ -407,6 +409,11 @@
           "type": "boolean",
           "default": false,
           "description": "true = холограма: мястото е запазено, моделът още не е избран"
+        },
+        "on": {
+          "type": "boolean",
+          "default": false,
+          "description": "Свети (или е отворено) още при влизане в дома"
         }
       }
     },
@@ -562,7 +569,8 @@
             "beach",
             "mountain",
             "forest",
-            "field"
+            "field",
+            "citypark"
           ]
         },
         "floor": {

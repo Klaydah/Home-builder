@@ -75,3 +75,5 @@ HDRI осветлението (`park`) идва от пакета `@pmndrs/asset
 Материали: marble_01, terrazzo_tiles, concrete_floor_02, large_grey_tiles, rectangular_parquet, diagonal_parquet, marble_mosaic_tiles, blue_floor_tiles_01, cobblestone_floor_04, red_brick_03, brick_wall_006, stone_tile_wall, dark_paneled_wood, wooden_panels, white_planks_clean, concrete_wall_007, square_tiles_03, japanese_cedar_planks, white_sandstone_bricks_03.
 
 **Собствени модели** (25) от `tools/assets/make_ware.py`: съдове, прибори, кухненски уреди, мивка, вана, тоалетна, шкаф с мивка, кошове, дъска за гладене, чехли, колело.
+
+**City Park** (2026-12-23): `own_sofa_corner.glb` е наш модел от `tools/assets/make_soft.py`. `tree_far.glb` е далечна версия на `tree_small_02` от Poly Haven (CC0 1.0), олекотена с `tools/assets/lite_tree.mjs`. Витрините, пералното, гардеробът, климатикът и LED таванът са процедурни (`frontend/src/catalog/modern.tsx`).

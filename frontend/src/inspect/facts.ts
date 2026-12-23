@@ -1,6 +1,6 @@
 import type { Item, Level, Opening, Plan, Pt, Wall } from '../types/plan';
 import { getCatalogItem } from '../data/sources';
-import { itemSize } from '../lib/collision';
+import { itemSize, partsOf } from '../lib/collision';
 import { findItem } from '../lib/edit';
 import { pointInPolygon } from '../lib/geometry';
 import { CASING, frameOf, isLeaf, leavesOf, modeOf, panes, sideOf } from '../lib/openings';
@@ -46,7 +46,7 @@ export function rectOf(item: Item): Rect | null {
   const k = item.scale ?? 1, [w, d, h] = itemSize(item).map((v) => v * k), a = ((item.rotation ?? 0) * Math.PI) / 180, y0 = item.elevation ?? 0;
   return { item, name: cat.name, c: item.position, w, d, cos: Math.cos(a), sin: Math.sin(a), y0, y1: y0 + h, family: cat.family };
 }
-const solids = (l: Level) => (l.items ?? []).map(rectOf).filter((r): r is Rect => !!r && !GHOSTS.has(r.family ?? '') && r.y1 - r.y0 > 8 && r.item.catalog_id !== 'rug');
+const solids = (l: Level) => (l.items ?? []).flatMap(partsOf).map(rectOf).filter((r): r is Rect => !!r && !GHOSTS.has(r.family ?? '') && r.y1 - r.y0 > 8 && r.item.catalog_id !== 'rug');
 /** точка в правоъгълник; front на предмета е локалното +y (план) */
 const local = (r: Rect, p: Pt): Pt => { const x = p[0] - r.c[0], y = p[1] - r.c[1]; return [x * r.cos - y * r.sin, x * r.sin + y * r.cos]; };
 const world = (r: Rect, x: number, y: number): Pt => [r.c[0] + x * r.cos + y * r.sin, r.c[1] - x * r.sin + y * r.cos];

@@ -3,7 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { WorldName } from '../types/plan';
 import { useCurrentRoom } from '../state/live';
-import { shiftOf, sunAt } from './worlds';
+import { shiftOf, skyOf, sunAt } from './worlds';
 
 /**
  * Околността: истинска 360° снимка. Долната ѝ половина се „разстила“ по земята,
@@ -38,7 +38,7 @@ export function Backdrop({ world, hour, center, ground, height, radius }: { worl
   );
   useEffect(() => {
     let live = true;
-    const t = new THREE.TextureLoader().load(`/catalog/worlds/${world}.webp`, () => { if (live) { mat.uniforms.map.value?.dispose?.(); mat.uniforms.map.value = t; mat.uniforms.shift.value = shiftOf(world); } });
+    const t = new THREE.TextureLoader().load(`/catalog/worlds/${skyOf(world)}.webp`, () => { if (live) { mat.uniforms.map.value?.dispose?.(); mat.uniforms.map.value = t; mat.uniforms.shift.value = shiftOf(world); } });
     t.generateMipmaps = false;
     t.minFilter = THREE.LinearFilter;
     t.wrapS = THREE.RepeatWrapping;

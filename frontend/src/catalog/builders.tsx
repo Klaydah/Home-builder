@@ -5,6 +5,7 @@ import { glassMaterial } from '../scene/materials';
 import { getMaterial, getMaterialDef, isWood, veneerMaterial } from '../materials/library';
 import { extraBuilders } from './builders-extra';
 import { openableBuilders } from './openables';
+import { modernBuilders } from './modern';
 
 /**
  * Процедурни модели за каталога.
@@ -185,6 +186,7 @@ export const builders: Record<string, Builder> = {
   box_cabinet, flat, rug, shelf, round_table, chair, sofa, coffee_table, bed, sink_pedestal, shower, car, plant_pot, hose_reel,
   ...extraBuilders,
   ...openableBuilders,
+  ...modernBuilders,
 };
 
 /** Резервен модел, когато builder-ът липсва: полупрозрачна кутия, за да се вижда, че нещо не е наред. */

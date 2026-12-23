@@ -167,6 +167,29 @@ def sofa(name, w, seats, d=.95, chaise=False):
         puff("cush", .44, .44, .15, (x * (w / 2 - aw - .24), -.06, .67), pil, rot=(math.radians(62), 0, math.radians(r)), pressure=5, frames=26)
     export(name)
 
+def corner(name, w=2.2, d=.95, reach=1.6, cw=.95):
+    """Ъглов диван, лице към −Y (в сайта +Z). Лежанката е отдясно, гледано отпред към дивана: x < 0 тук, −X в сайта."""
+    reset()
+    body = material("body", BODY, "fabric"); leg = material("leg", (.06, .05, .045), rough=.45); pil = material("pillow", (.8, .74, .64), "linen")
+    aw, y1 = .2, reach / 2; y0 = y1 - d  # гърбът е при y1, предният ръб на дивана при y0, на лежанката при −y1
+    L, R = -w / 2, w / 2
+    block("base", (w, d - .02, .18), (0, y1 - d / 2, .12), body, .035, 5)
+    block("base2", (cw, reach - d + .06, .18), (L + cw / 2, (y0 + .03 - y1) / 2, .12), body, .035, 5)
+    block("back", (w - .02, .2, .52), (0, y1 - .11, .28), body, .06, 7)
+    block("armL", (aw, d, .46), (L + aw / 2, y1 - d / 2, .13), body, .055, 7)
+    block("armR", (aw, d, .46), (R - aw / 2, y1 - d / 2, .13), body, .055, 7)
+    for x, y in ((L + .1, y1 - .1), (R - .1, y1 - .1), (R - .1, y0 + .1), (L + .1, -y1 + .1), (L + cw - .1, -y1 + .1)): block("leg", (.045, .045, .125), (x, y, 0), leg, .006)
+    # седалките: дълга на лежанката и две обикновени
+    sw = (w - aw - cw) / 2
+    puff("chaise", cw - aw - .004, reach - .24, .17, (L + aw + (cw - aw) / 2, -.12 , .375), body, cut=30, pressure=9, shrink=-.03, frames=22)
+    puff("chaise_side", aw - .004, reach - d - .004, .17, (L + aw / 2, (y0 - y1) / 2, .375), body, cut=20, pressure=9, shrink=-.03, frames=18)
+    for i in range(2): puff(f"seat{i}", sw - .004, d - .24, .17, (L + cw + sw * (i + .5), y1 - d / 2 - .1, .375), body, cut=24, pressure=9, shrink=-.03, frames=22)
+    for i, (x, bw) in enumerate(((L + aw + (cw - aw) / 2, cw - aw), (L + cw + sw / 2, sw), (L + cw + sw * 1.5, sw))):
+        puff(f"back{i}", bw - .01, .44, .19, (x, y1 - .27, .64), body, rot=(math.radians(78), 0, 0), cut=24, pressure=7, shrink=-.05, frames=24)
+    for x, r in ((L + aw + .26, 14), (R - aw - .24, -10)):
+        puff("cush", .44, .44, .15, (x, y1 - d / 2 - .06, .67), pil, rot=(math.radians(62), 0, math.radians(r)), pressure=5, frames=26)
+    export(name)
+
 def chair(name):
     """Трапезен стол с тапицирана черупка и дървени крака; лице към −Y."""
     reset()
@@ -210,7 +233,7 @@ def curtain(name, w=.7, h=2.45):
 
 JOBS = {
     "own_bed_double": lambda: bed("own_bed_double", 1.8), "own_bed_queen": lambda: bed("own_bed_queen", 1.6), "own_bed_single": lambda: bed("own_bed_single", .9),
-    "own_sofa_3": lambda: sofa("own_sofa_3", 2.3, 3), "own_sofa_2": lambda: sofa("own_sofa_2", 1.7, 2), "own_armchair": lambda: sofa("own_armchair", .95, 1, .9),
+    "own_sofa_3": lambda: sofa("own_sofa_3", 2.3, 3), "own_sofa_2": lambda: sofa("own_sofa_2", 1.7, 2), "own_sofa_corner": lambda: corner("own_sofa_corner"), "own_armchair": lambda: sofa("own_armchair", .95, 1, .9),
     "own_chair": lambda: chair("own_chair"), "own_curtain": lambda: curtain("own_curtain"),
 }
 for k, f in JOBS.items():

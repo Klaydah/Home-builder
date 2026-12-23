@@ -49,6 +49,8 @@ export default function App() {
   const room = useCurrentRoom();
 
   const plan = plans.find((p) => p.id === planId) ?? plans[0];
+  // лампите, които планът иска запалени при влизане
+  useEffect(() => { resetActive(plan?.levels.flatMap((l) => l.items ?? []).filter((i) => i.on).map((i) => i.id)); }, [plan?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const ego = view === 'walk' || view === 'fly';
 
   useEffect(() => {
@@ -71,7 +73,6 @@ export default function App() {
   };
   const open = (id: string) => {
     history.current = { undo: [], redo: [] };
-    resetActive();
     setPlanId(id);
     setSelection(null);
     setSpawn(null);

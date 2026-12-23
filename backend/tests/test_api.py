@@ -77,3 +77,17 @@ def test_key_resolver_order(tmp_path):
     assert keys.resolve("claude", "u1", "my-key").source == "user"  # BYOK работи и след прага
     with pytest.raises(AIUnavailable):
         KeyResolver(Settings(anthropic_api_key="", usage_db=tmp_path / "v.db"), ledger).resolve("claude", "u2")
+
+
+def test_every_bundled_plan_is_valid():
+    for path in get_settings().plans_dir.glob("*/plan.json"):
+        report = validate_plan(json.loads(path.read_text(encoding="utf-8")))
+        assert report.ok, (path, report.errors)
+
+
+def test_balcony_and_citypark_are_known():
+    plan = copy.deepcopy(SAMPLE)
+    plan["property"] = {"type": "apartment", "world": "citypark", "floor": 7}
+    plan["levels"][0]["rooms"][0]["type"] = "balcony"
+    plan["levels"][0]["items"][0]["on"] = True
+    assert validate_plan(plan).ok

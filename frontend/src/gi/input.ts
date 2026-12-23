@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Item, Plan } from '../types/plan';
 import { getCatalogItem } from '../data/sources';
 import { M, pointInPolygon } from '../lib/geometry';
+import { partsOf } from '../lib/collision';
 import { coatOf } from '../lib/openings';
 import { averageColor } from '../materials/library';
 import type { GiBox, GiInput, GiPortal } from './core';
@@ -100,7 +101,7 @@ export function giInput(plan: Plan, sky: Float32Array, sunDir: THREE.Vector3, su
       }
     }
   }
-  for (const i of l.items ?? []) { const b = boxOf(i, y0); if (b) boxes.push(b); }
+  for (const i of (l.items ?? []).flatMap(partsOf)) { const b = boxOf(i, y0); if (b) boxes.push(b); }
   const items = lampItems(plan).filter((i) => on.includes(i.id)), lit = new Set(items.map((i) => i.room ?? ''));
   const lamps = [
     ...lampRooms(plan, night, lit).map((r) => ({ p: [M(r.at[0]), y0 + H - 0.2, M(r.at[1])] as [number, number, number], I: [1.5, 1.3, 1.08] as [number, number, number] })),

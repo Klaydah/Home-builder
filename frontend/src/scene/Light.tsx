@@ -6,6 +6,7 @@ import { M, centroid, pointInPolygon } from '../lib/geometry';
 import { useActiveOf, useCurrentRoom } from '../state/live';
 import type { GiResult } from '../gi/core';
 import { giInput, lampItems } from '../gi/input';
+import { isBalcony } from '../lib/balcony';
 import { applyGi } from '../gi/shader';
 import { showGlass } from './materials';
 import { isNight, loadSky, sunAt, type Sky } from './worlds';
@@ -73,7 +74,7 @@ export function Light({ plan, world, hour, quality, inside }: { plan: Plan; worl
     if (!sky) return;
     scene.environment = sky.env;
     const lvl = plan.levels[0], r = inside ? lvl.rooms.find((x) => x.id === room) : undefined;
-    if (!r || !res) return;
+    if (!r || isBalcony(r) || !res) return;
     const c = r.label_at ?? centroid(r.polygon);
     let out: THREE.WebGLRenderTarget | null = null;
     const shoot = () => {

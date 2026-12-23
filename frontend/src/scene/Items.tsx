@@ -18,6 +18,8 @@ interface Props {
   onSelect: (id: string, delta: number) => void;
   /** леки модели: тежките дървета се заменят с процедурни (телефони, „бързо“ качество) */
   lite: boolean;
+  /** при разрез окаченият таван се маха, за да се вижда стаята */
+  cut?: boolean;
 }
 
 /** Липсващ или повреден .glb не бива да сваля цялата сцена: показва се резервната форма. */
@@ -151,7 +153,8 @@ function OneItem({ item, cat, floorY, selected, onSelect, lite }: { item: Item; 
     >
       {/* key: при смяна холограма ↔ модел частите се строят наново с истинските си материали */}
       {ghost ? <Ghost key={'g' + cat.id}>{body}</Ghost> : <group key={'m' + cat.id}>{body}</group>}
-      {cat.light && open && !ghost && <pointLight position={[cat.light[0], cat.light[1], cat.light[2]]} intensity={1.3 * cat.light[3]} distance={2.8} decay={1.8} color="#ffd9a3" />}
+      {/* скритата лента осветява равномерно цялата стая (gi/), без ярко петно под нея */}
+      {cat.light && cat.family !== 'cove' && open && !ghost && <pointLight position={[cat.light[0], cat.light[1], cat.light[2]]} intensity={1.3 * cat.light[3]} distance={2.8} decay={1.8} color="#ffd9a3" />}
       {selected && (
         <mesh position={[0, h / 2, 0]} raycast={() => null} userData={{ noExport: true }}>
           <boxGeometry args={[w + 0.06, h + 0.06, d + 0.06]} />
@@ -163,11 +166,12 @@ function OneItem({ item, cat, floorY, selected, onSelect, lite }: { item: Item; 
   );
 }
 
-export function Items({ items, floorY, selectedId, onSelect, lite }: Props) {
+export function Items({ items, floorY, selectedId, onSelect, lite, cut }: Props) {
   return (
     <group>
       {items.map((item) => {
         const cat = getCatalogItem(item.catalog_id);
+        if (cut && cat?.family === 'cove') return null;
         if (!cat) return null; // неизвестен артикул: валидацията в backend-а го хваща
         if (cat.model.builder === 'hose') return <Hose key={item.id} item={item} cat={cat} />;
         return <OneItem key={item.id} item={item} cat={cat} floorY={floorY} selected={item.id === selectedId} onSelect={onSelect} lite={lite} />;

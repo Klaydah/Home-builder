@@ -12,9 +12,9 @@ import { Hinge, Slide } from '../scene/Motion';
  * Мебели и уреди, които се отварят или включват. Кухи са, за да се вижда вътрешността.
  * Правилата са като в builders.tsx: метри, дъно на y = 0, лице към +z. open идва от живото състояние.
  */
-const DARK = '#2a2d33', CHROME = '#b9bcc2';
+export const DARK = '#2a2d33', CHROME = '#b9bcc2';
 
-function Box({ x = 0, y = 0, z = 0, w, h, d, color, rough = 0.7, metal = 0, material, glow }: {
+export function Box({ x = 0, y = 0, z = 0, w, h, d, color, rough = 0.7, metal = 0, material, glow }: {
   x?: number; y?: number; z?: number; w: number; h: number; d: number; color?: string; rough?: number; metal?: number; material?: THREE.Material; glow?: number;
 }) {
   const mat = material ?? (isWood(color) && !glow ? veneerMaterial(color!, w, Math.max(h, d), h > w ? 'y' : 'x') : undefined);
@@ -26,7 +26,7 @@ function Box({ x = 0, y = 0, z = 0, w, h, d, color, rough = 0.7, metal = 0, mate
 }
 
 /** Корпус без лице: гръб, страници, дъно, таван и рафтове. */
-function Shell({ w, h, d, y = 0, color, inner = color, t = 0.018, shelves = 1, rough }: {
+export function Shell({ w, h, d, y = 0, color, inner = color, t = 0.018, shelves = 1, rough }: {
   w: number; h: number; d: number; y?: number; color: string; inner?: string; t?: number; shelves?: number; rough?: number;
 }) {
   return (
@@ -42,7 +42,7 @@ function Shell({ w, h, d, y = 0, color, inner = color, t = 0.018, shelves = 1, r
 }
 
 /** Врата на панта: x е левият край, side = от коя страна е пантата. */
-function Door({ x, y, z, w, h, side = -1, open, color, rough = 0.6, angle = 1.75, handle = CHROME, children }: {
+export function Door({ x, y, z, w, h, side = -1, open, color, rough = 0.6, angle = 1.75, handle = CHROME, children }: {
   x: number; y: number; z: number; w: number; h: number; side?: 1 | -1; open: boolean; color: string; rough?: number; angle?: number; handle?: string | null; children?: ReactNode;
 }) {
   return (
@@ -328,7 +328,7 @@ const dishwasher: Builder = ({ w, d, h, c, open = false }) => (
     </Hinge>
   </group>
 );
-function Drum({ w, d, h, open, color }: { w: number; d: number; h: number; open: boolean; color: string }) {
+export function Drum({ w, d, h, open, color }: { w: number; d: number; h: number; open: boolean; color: string }) {
   const r = w * 0.31, cy = h * 0.46, z = d / 2;
   const front = (() => {
     const s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]].map(([x, y]) => new THREE.Vector2(x, y)));
