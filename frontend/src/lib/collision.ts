@@ -42,7 +42,7 @@ function itemBox(item: Item, floorY: number): Box | null {
   const [w, d, h] = itemSize(item);
   const y0 = M(item.elevation ?? 0) + (item.base === 'ground' ? 0 : floorY);
   // килими, камъчета, висящи лампи и храсти не спират героя
-  if (M(h) * k < 0.25 || y0 > floorY + 1.6 || cat.family === 'bush' || cat.family === 'rug') return null;
+  if (M(h) * k < 0.25 || y0 > floorY + 1.6 || cat.family === 'bush' || cat.family === 'rug' || cat.family === 'curtain') return null;
   const trunk = cat.family === 'tree';
   const a = ((item.rotation ?? 0) * Math.PI) / 180;
   return { id: item.id, x: M(item.position[0]), z: M(item.position[1]), cos: Math.cos(a), sin: Math.sin(a), hw: trunk ? 0.2 : (M(w) * k) / 2, hd: trunk ? 0.2 : (M(d) * k) / 2 };

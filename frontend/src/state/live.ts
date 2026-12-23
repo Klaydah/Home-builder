@@ -54,3 +54,6 @@ export const useLocked = () => useSyncExternalStore(locked.sub, locked.get);
 
 /** Вход от екранния джойстик (телефон): пише го HUD-ът, чете го Walker. */
 export const stick = { x: 0, y: 0, lift: 0 };
+
+/** Картата с размери: сцената я мести всеки кадър, без да минава през React. */
+export const card: { el: HTMLElement | null } = { el: null };
