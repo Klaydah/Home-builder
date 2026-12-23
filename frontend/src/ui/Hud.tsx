@@ -5,15 +5,15 @@ import type { Selection, ViewName } from '../scene/Viewer';
 import { getCatalogItem } from '../data/sources';
 import { findItem, findOpening, similar } from '../lib/edit';
 import { isApartment } from '../lib/project';
+import { OPENING_NAMES } from '../inspect/facts';
 import { DOOR_FINISHES } from '../scene/Openings';
 import { stick, useActive, useCurrentRoom, useLocked, useTarget } from '../state/live';
 
-export const OPENING_NAMES: Record<Opening['type'], string> = { door: 'Врата', entrance: 'Входна врата', window: 'Прозорец', balcony_door: 'Балконска врата', sliding_door: 'Плъзгаща витрина', opening: 'Отвор' };
 export const verb = (cat: CatalogItem | undefined, on: boolean) => (cat?.action === 'switch' ? (on ? 'Изключи' : 'Включи') : on ? 'Затвори' : 'Отвори');
 const coarse = matchMedia('(pointer: coarse)').matches;
 
 /** Прицел, подсказка какво гледаш, джойстик за телефон. */
-export function WalkHud({ plan, fly, busy, onPhoto, onAct, onSwap, onFly, onSpawn }: { plan: Plan; fly: boolean; busy: boolean; onPhoto: () => void; onAct: () => void; onSwap: () => void; onFly: () => void; onSpawn: (room: string) => void }) {
+export function WalkHud({ plan, fly, busy, info, onInfo, onPhoto, onAct, onSwap, onFly, onSpawn }: { plan: Plan; fly: boolean; busy: boolean; info: boolean; onInfo: () => void; onPhoto: () => void; onAct: () => void; onSwap: () => void; onFly: () => void; onSpawn: (room: string) => void }) {
   const t = useTarget(), locked = useLocked(), roomId = useCurrentRoom();
   const on = useActive(t?.id ?? '');
   const item = t?.kind === 'item' ? findItem(plan, t.id) : undefined, cat = item && getCatalogItem(item.catalog_id);
@@ -32,6 +32,7 @@ export function WalkHud({ plan, fly, busy, onPhoto, onAct, onSwap, onFly, onSpaw
         </select>
         <button className="primary" onClick={onPhoto}>Фото</button>
         <button aria-pressed={fly} onClick={onFly}>{fly ? 'Кацни' : 'Лети'}</button>
+        <button aria-pressed={info} onClick={onInfo} title="Клавиш I">Размери</button>
         {!coarse && <button onClick={lock} aria-pressed={locked}>{locked ? 'Esc за мишката' : 'Игрови режим'}</button>}
       </div>
       {(door || cat) && !busy && (
@@ -41,7 +42,7 @@ export function WalkHud({ plan, fly, busy, onPhoto, onAct, onSwap, onFly, onSpaw
           <button onClick={onSwap}>{!coarse && <kbd>F</kbd>}{item?.placeholder ? 'Избери модел' : 'Смени'}</button>
         </div>
       )}
-      {help && !coarse && <div className="hint">WASD: ходене · Влачи: оглеждане · Shift: тичане · E: отвори · F: смени · V: летене{fly ? ' · Space/C: нагоре/надолу' : ''}</div>}
+      {help && !coarse && <div className="hint">WASD: ходене · Влачи: оглеждане · Shift: тичане · E: отвори · F: смени · I: размери · V: летене{fly ? ' · Space/C: нагоре/надолу' : ''}</div>}
       {coarse && <Stick />}
       {coarse && fly && (
         <div className="lift">

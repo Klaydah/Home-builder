@@ -6,12 +6,13 @@ import { suggestForRoom } from './lib/furnish';
 import { M, centroid } from './lib/geometry';
 import { Viewer, type Layers, type Quality, type Selection, type ViewName } from './scene/Viewer';
 import { download, exportHome } from './scene/exportGlb';
-import { getTarget, resetActive, toggleActive, useCurrentRoom } from './state/live';
+import { getTarget, resetActive, toggleActive, useCurrentRoom, useTarget } from './state/live';
 import { Panel } from './ui/Panel';
 import { Plan2D } from './ui/Plan2D';
 import { PhotoMode } from './ui/PhotoMode';
 import { NewProject } from './ui/NewProject';
 import { SwapBar, WalkHud } from './ui/Hud';
+import { InfoCard } from './ui/InfoCard';
 
 const KEY = 'stroygen:v1';
 const phone = matchMedia('(pointer: coarse)').matches;
@@ -37,6 +38,8 @@ export default function App() {
   const [spawn, setSpawn] = useState<{ x: number; z: number } | null>(null);
   const [creating, setCreating] = useState(false);
   const [photo, setPhoto] = useState(false);
+  const [info, setInfo] = useState(true);
+  const target = useTarget();
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState('');
   const history = useRef<{ undo: Plan[]; redo: Plan[] }>({ undo: [], redo: [] });
@@ -107,6 +110,7 @@ export default function App() {
     if (e.ctrlKey || e.metaKey || e.repeat) return;
     if (e.code === 'Escape') setSelection(null);
     if (e.code === 'Delete') remove();
+    if (e.code === 'KeyI') setInfo((v) => !v);
     if (!ego) return;
     if (e.code === 'KeyE') act();
     if (e.code === 'KeyF') swapTarget();
@@ -117,6 +121,9 @@ export default function App() {
     window.addEventListener('keydown', f);
     return () => window.removeEventListener('keydown', f);
   }, []);
+
+  // за какво са размерите: избраното, а при разходка и това, което гледаш
+  const about = !info || photo || view === 'plan' ? null : selection?.kind === 'item' || selection?.kind === 'opening' ? { kind: selection.kind, id: selection.id } : ego && !selection ? target : null;
 
   const selected = useMemo(() => {
     if (!plan || !selection) return undefined;
@@ -141,10 +148,11 @@ export default function App() {
           {!plan ? <p className="empty">Няма планове. Създай нов проект от панела.</p> : view === 'plan' ? (
             <Plan2D plan={plan} selection={selection} onSelect={setSelection} onMove={(id, p) => commit(edit.moveItem(plan, id, p))} />
           ) : (
-            <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo} />
+            <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo} about={about} />
           )}
           {photo && plan && <PhotoMode plan={plan} indoor={ego && !!room} onClose={() => setPhoto(false)} />}
-          {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection} onPhoto={() => { setSelection(null); setPhoto(true); }} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} />}
+          {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection} info={info} onInfo={() => setInfo(!info)} onPhoto={() => { setSelection(null); setPhoto(true); }} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} />}
+          {plan && about && <InfoCard key={about.id} plan={plan} about={about} />}
           {!ego && !selection && <div className="hint">{view === 'plan' ? 'Влачи мебел, за да я преместиш · Колелце: мащаб' : 'Влачи: въртене · Докосни врата, мебел или холограма'}</div>}
           {plan && (
             <SwapBar
@@ -197,6 +205,7 @@ export default function App() {
             commit({ ...plan, levels: plan.levels.map((x, i) => (i ? x : { ...x, items: [...(x.items ?? []), ...add] })) });
             setToast(`Добавих ${add.length} холограми. Докосни някоя, за да избереш модел.`);
           }}
+          onInspect={(k, id) => { setInfo(true); if (view === 'plan') setView('cut'); setSelection({ kind: k, id }); }}
           onWalkHere={walkTo}
           busy={busy}
           onPhoto={() => { setSelection(null); setPhoto(true); }}

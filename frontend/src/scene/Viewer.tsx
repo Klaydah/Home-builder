@@ -20,6 +20,7 @@ import { Light, Sun } from './Light';
 import { installGi } from '../gi/shader';
 import { lampRooms } from '../gi/input';
 import { Walker } from './Walker';
+import { Measure } from './Measure';
 import { GhostClock } from './Ghost';
 import { registerScene } from './exportGlb';
 
@@ -53,6 +54,8 @@ interface Props {
   onCenterClick: () => void;
   /** спира живата картина, докато „Фото“ ползва видеокартата */
   paused: boolean;
+  /** предмет или отвор, за който се показват размерите */
+  about: { kind: 'item' | 'opening'; id: string } | null;
 }
 
 const isEgo = (v: ViewName) => v === 'walk' || v === 'fly';
@@ -150,7 +153,7 @@ function SceneHandle() {
   return null;
 }
 
-export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn, onSelect, onTouch, onCenterClick, paused }: Props) {
+export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn, onSelect, onTouch, onCenterClick, paused, about }: Props) {
   const sel = (k: NonNullable<Selection>['kind']) => (selection?.kind === k ? selection.id : null);
   const b = planBounds(plan);
   const center = useMemo(() => new THREE.Vector3(M(b.cx), 0, M(b.cy)), [b.cx, b.cy]);
@@ -177,6 +180,8 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
         </EffectComposer>
       )}
       {ego ? <Walker plan={plan} fly={view === 'fly'} outdoor={!apartment} spawn={spawn} onCenterClick={onCenterClick} /> : <CameraRig view={view} center={center} size={size} />}
+
+      {about && <Measure key={about.id} plan={plan} about={about} ego={ego} />}
 
       {(layers.yard || ego) && <World plan={plan} cutaway={!roof} />}
 

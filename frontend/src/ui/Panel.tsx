@@ -5,6 +5,7 @@ import type { Layers, Quality, ViewName } from '../scene/Viewer';
 import { catalog, parsePlanFile } from '../data/sources';
 import { WORLD_NAMES, isApartment, worldOf } from '../lib/project';
 import { polygonAreaM2 } from '../lib/geometry';
+import { HomeCheck } from './InfoCard';
 import { materialsOfKind, resolveMaterialId, swatch } from '../materials/library';
 
 type Selected =
@@ -37,6 +38,7 @@ interface Props {
   onDeletePlan?: () => void;
   onWorld: (w: WorldName) => void;
   onSuggest: (roomId: string) => void;
+  onInspect: (kind: 'item' | 'opening', id: string) => void;
   onWalkHere: (roomId: string) => void;
   onExport: () => void;
   onPhoto: () => void;
@@ -215,6 +217,8 @@ export function Panel(p: Props) {
       </div>
 
       {p.selected && <SelectedCard s={p.selected} p={p} />}
+
+      {plan && <HomeCheck key={plan.id} plan={plan} onPick={p.onInspect} />}
 
       <CatalogBrowser onAdd={p.onAddItem} />
 
