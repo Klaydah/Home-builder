@@ -94,9 +94,9 @@ export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cu
           let from = s, room = roomAt(s + 0.02);
           const flush = (to: number) => {
             if (!room || to - from < 0.03) return;
-            const coat = coatOf(room, w.id), color = coat.color ?? (facade ? PAINTS[0][0] : undefined), at = ops.some((x) => Math.abs(M(x.offset) - s) < 0.005) ? s : -1;
+            const coat = coatOf(room, w.id), color = coat.color ?? PAINTS[0][0], at = ops.some((x) => Math.abs(M(x.offset) - s) < 0.005) ? s : -1;
             if (coat.material) return panels(from, to, k, getMaterial(coat.material), 0.01, room.id, at);
-            if (color) panels(from, to, k, paintMaterial(color), 0.004, room.id, at);
+            panels(from, to, k, paintMaterial(color), 0.004, room.id, at);
             if (under) return; // под врата няма перваз
             const mid = (from + to) / 2, off = k * (t / 2 + 0.006);
             out.push({ key: `${w.id}-sk-${k}-${from.toFixed(2)}`, position: [ax + (dx / L) * mid + n[0] * off, base + 0.04, az + (dz / L) * mid + n[1] * off], size: [to - from, 0.08, 0.016], rotY: -ang, material: skirtingMaterial, shadow: false, wall: w.id, room: room.id });

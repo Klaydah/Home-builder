@@ -57,3 +57,21 @@ HDRI осветлението (`park`) идва от пакета `@pmndrs/asset
 - Панорами в `frontend/public/catalog/worlds/`: suburban_garden, construction_yard, spiaggia_di_mondello, alps_field, meadow_2, belfast_farmhouse.
 
 **Собствени модели** (8), направени в Blender със симулация на плат от `tools/assets/make_soft.py`: `own_chair`, `own_sofa_3`, `own_sofa_2`, `own_armchair`, `own_bed_double`, `own_bed_queen`, `own_bed_single`, `own_curtain`.
+
+## v0.10
+| Файл | Оригинал | Автор / собственик | Лиценз |
+|---|---|---|---|
+| car_sport.glb | Sportscar от [pbrt-v4-scenes](https://github.com/mmp/pbrt-v4-scenes) | Yasutoshi Mori (@MirageYM) | [CC-BY 2.0](https://creativecommons.org/licenses/by/2.0/) |
+| car_coupe.glb | купе от [pbrt-v4-scenes](https://github.com/mmp/pbrt-v4-scenes) (Blend Swap) | tyrant monkey | CC0 1.0 |
+| car_concept.glb | CarConcept | Eric Chadwick, Darmstadt Graphics Group (2024) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| lamp_table_glass.glb | IridescenceLamp | Eric Chadwick, Wayfair LLC (2022) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| sneakers.glb | MaterialsVariantsShoe | Shopify (2021) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| sunglasses.glb | SunglassesKhronos | Eric Chadwick, Darmstadt Graphics Group (2024) | [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| vase_flowers.glb | GlassVaseFlowers | Eric Chadwick, Rico Cilliers (2023) | CC0 1.0 |
+
+Промени от нас: колите са събрани от сцените на pbrt с `tools/assets/make_cars.py`, опростени, без надписи и с нови материали; моделите на Khronos са с имена на материали за смяна на цвета и обикновена прозрачност (`tools/assets/khronos.mjs`).
+
+**Poly Haven, CC0 1.0**: 86 модела: `alarm_clock_01`, `all_purpose_cleaner`, `bananas`, `barrel_stove`, `boombox`, `brass_candleholders`, `brass_goblets`, `brass_pan_01`, `brass_pot_01`, `brass_pot_02`, `camera_01`, `cardboard_box_01`, `carrot_cake`, `carved_wooden_plate`, `ceramic_pot`, `chandelier_01`, `chandelier_03`, `chinese_cabinet`, `classic_laptop`, `classicconsole_01`, `concrete_cat_statue`, `croissant`, `dartboard`, `dustpan`, `fancy_picture_frame_02`, `fishermans_hat`, `food_apple_01`, `food_avocado_01`, `football`, `gallinera_chair`, `gallinera_table`, `gamepad`, `gaming_console`, `garden_gnome`, `garden_sprinkler_01`, `gothic_coffee_table`, `gothicbed_01`, `hanging_picture_frame_03`, `horse_statue_01`, `industrial_coffee_table`, `industrial_pipe_lamp`, `industrial_wall_sconce`, `jug_01`, `lantern_chandelier_01`, `large_iron_gate`, `lemon`, `mantel_clock_01`, `marble_bust_01`, `metal_jug`, `metal_stool_01`, `metal_stool_02`, `metal_tool_chest`, `old_bed_frame`, `painted_wooden_bench`, `painted_wooden_cabinet`, `painted_wooden_cabinet_02`, `painted_wooden_chair_01`, `painted_wooden_shelves`, `painted_wooden_stool`, `painted_wooden_table`, `planter_box_03`, `planter_pot_clay`, `plastic_broom`, `plastic_monobloc_chair_01`, `plunger`, `pot_enamel_01`, `rockingchair_01`, `rubber_boots`, `rubber_duck_toy`, `scandinavian_masonry_heater`, `small_wooden_table_01`, `sofa_03`, `strawberry_chocolate_cake`, `street_lamp_01`, `television_02`, `ukulele_01`, `vintage_grandfather_clock_01`, `vintage_oil_lamp`, `vintage_suitcase`, `vintage_wooden_drawer_01`, `watering_can_metal_01`, `wicker_basket_02`, `wine_barrel_01`, `wine_bottles_01`, `wooden_stool_01`, `wooden_table_02`.
+Материали: marble_01, terrazzo_tiles, concrete_floor_02, large_grey_tiles, rectangular_parquet, diagonal_parquet, marble_mosaic_tiles, blue_floor_tiles_01, cobblestone_floor_04, red_brick_03, brick_wall_006, stone_tile_wall, dark_paneled_wood, wooden_panels, white_planks_clean, concrete_wall_007, square_tiles_03, japanese_cedar_planks, white_sandstone_bricks_03.
+
+**Собствени модели** (25) от `tools/assets/make_ware.py`: съдове, прибори, кухненски уреди, мивка, вана, тоалетна, шкаф с мивка, кошове, дъска за гладене, чехли, колело.

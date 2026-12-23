@@ -150,7 +150,7 @@ export default function App() {
     setBusy('Изнасям…');
     try {
       await new Promise((r) => setTimeout(r, 50));
-      download(await exportHome(), `${plan.id}.glb`);
+      download(await exportHome(plan), `${plan.id}.glb`);
     } catch (e) {
       setToast('Износът не стана: ' + (e as Error).message);
     } finally {
@@ -175,7 +175,7 @@ export default function App() {
         {!plan ? <p className="empty">Няма планове. Създай нов проект от менюто горе вляво.</p> : view === 'plan' ? (
           <Plan2D plan={plan} selection={selection} onSelect={setSelection} onMove={(id, p) => commit(edit.moveItem(plan, id, p))} />
         ) : (
-          <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo} about={about} />
+          <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo || !!busy} about={about} />
         )}
         {plan && about && <InfoCard key={about.id} plan={plan} about={about} />}
         {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection || !!tool} info={info} onInfo={() => setInfo(!info)} onPhoto={openPhoto} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} onExit={() => { if (document.fullscreenElement) void document.exitFullscreen(); setSelection(null); setView('cut'); }} />}
