@@ -1,7 +1,7 @@
 {
   "name": "stroygen-frontend",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -11,10 +11,12 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@fontsource-variable/onest": "^5.3.2",
     "@pmndrs/assets": "^1.7.0",
     "@react-three/drei": "^9.117.0",
     "@react-three/fiber": "^8.17.10",
     "@react-three/postprocessing": "^2.19.1",
+    "lucide-react": "^1.96.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "three": "^0.170.0",

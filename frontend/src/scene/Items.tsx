@@ -1,5 +1,5 @@
 import { Component, Suspense, useMemo, type ReactNode } from 'react';
-import { useGLTF } from '@react-three/drei';
+import { Edges, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import type { ThreeEvent } from '@react-three/fiber';
 import type { Item } from '../types/plan';
@@ -41,7 +41,8 @@ function GltfModel({ url, w, d, h, native, ghost, c: paint }: { url: string; w: 
       const size = new THREE.Box3().setFromObject(clone).getSize(new THREE.Vector3());
       clone.scale.set(w / size.x, h / size.y, d / size.z);
     }
-    const b2 = new THREE.Box3().setFromObject(clone);
+    // точно по върховете: приблизителната кутия на завъртени части е по-голяма и предметът би увиснал
+    const b2 = new THREE.Box3().setFromObject(clone, !url.includes('tree'));
     const c = b2.getCenter(new THREE.Vector3());
     clone.position.set(-c.x, -b2.min.y, -c.z);
     clone.traverse((o) => {
@@ -147,7 +148,8 @@ function OneItem({ item, cat, floorY, selected, onSelect, lite }: { item: Item; 
       {selected && (
         <mesh position={[0, h / 2, 0]} raycast={() => null} userData={{ noExport: true }}>
           <boxGeometry args={[w + 0.06, h + 0.06, d + 0.06]} />
-          <meshBasicMaterial color="#1240e0" wireframe />
+          <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          <Edges color="#ffc933" toneMapped={false} />
         </mesh>
       )}
     </group>

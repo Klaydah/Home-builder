@@ -116,10 +116,9 @@ def bed(name, w, L=2.0):
     reset()
     linen, blanket, frame = material("linen", LINEN, "linen"), material("blanket", BLANKET, "linen"), material("body", BODY, "fabric")
     leg = material("leg", (.05, .05, .05), rough=.5)
-    base = block("base", (w, L - .06, .2), (0, -.03, .1), frame, .03)
-    for x in (-1, 1):
-        for y in (-1, 1): block("leg", (.05, .05, .1), (x * (w / 2 - .12), y * (L / 2 - .15), 0), leg, .008)
-    head = block("head", (w + .06, .1, .95), (0, L / 2 - .05, .05), frame, .045, 6)
+    # основата стига до пода: върху скрити крачета леглото изглеждаше като висящо
+    base = block("base", (w, L - .06, .3), (0, -.03, 0), frame, .03)
+    head = block("head", (w + .06, .1, 1.0), (0, L / 2 - .05, 0), frame, .045, 6)
     n = 2 if w > 1.2 else 1
     for i in range(n): block("pad", (w / n - .02, .05, .52), ((i - (n - 1) / 2) * (w / n), L / 2 - .115, .5), frame, .024, 6)
     mat = block("mattress", (w - .05, L - .17, .24), (0, -.045, .3), linen, .06, 6)

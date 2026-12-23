@@ -50,7 +50,7 @@ export function InfoCard({ plan, about }: { plan: Plan; about: { kind: 'item' | 
   const [more, setMore] = useState(false);
   if (!f) return null;
   return (
-    <aside className={`info${more ? ' more' : ''}`} ref={(el) => void (card.el = el)} aria-label={`Размери: ${f.title}`}>
+    <aside className={`film info${more ? ' more' : ''}`} ref={(el) => void (card.el = el)} aria-label={`Размери: ${f.title}`}>
       <button className="info-top" onClick={() => setMore(!more)} aria-expanded={more}><b>{f.title}</b><span>{f.rows[0].value}</span></button>
       <dl>{f.rows.map((r) => <div key={r.label}><dt>{r.label}</dt><dd className={r.state}>{r.value}</dd></div>)}{f.flat && <div><dt>Внасяне</dt><dd>на части</dd></div>}</dl>
       {(move || f.issues.length > 0) && (
@@ -66,12 +66,10 @@ export function InfoCard({ plan, about }: { plan: Plan; about: { kind: 'item' | 
 
 /** „Проверка на дома“: всичко, в което ще се спънеш, на едно място. */
 export function HomeCheck({ plan, onPick }: { plan: Plan; onPick: (kind: 'item' | 'opening', id: string) => void }) {
-  const [open, setOpen] = useState(false);
-  const all = useMemo(() => (open ? homeIssues(plan) : null), [open, plan]);
+  const all = useMemo(() => homeIssues(plan), [plan]);
   const [moves, setMoves] = useState<HomeIssue[]>([]), [left, setLeft] = useState(0);
   useEffect(() => {
     setMoves([]);
-    if (!all) return;
     let live = true;
     setLeft(all.moves.length);
     for (const m of all.moves) void ask(m.input).then((r) => {
@@ -82,19 +80,12 @@ export function HomeCheck({ plan, onPick }: { plan: Plan; onPick: (kind: 'item' 
     });
     return () => void (live = false);
   }, [all, plan]);
-  const list = all ? [...moves, ...all.issues].sort((a, b) => +(a.state === 'warn') - +(b.state === 'warn')) : [];
+  const list = [...moves, ...all.issues].sort((a, b) => +(a.state === 'warn') - +(b.state === 'warn'));
   return (
-    <details className="catalog check" onToggle={(e) => setOpen(e.currentTarget.open)}>
-      <summary><h3>Проверка на дома</h3></summary>
-      {all && (
-        <>
-          <p className="note" role="status">{left > 0 ? `Внасям мебелите… остават ${left}` : list.length ? `${list.filter((i) => i.state === 'bad').length} сериозни, ${list.filter((i) => i.state === 'warn').length} дребни` : 'Няма забележки.'}</p>
-          <ul className="items">
-            {list.map((i, k) => <li key={i.id + k}><button className={i.state} onClick={() => onPick(i.kind, i.id)}><span>{i.name}</span><small>{i.text}</small></button></li>)}
-          </ul>
-          <p className="note">Удобните разстояния са ориентири, не норматив. Точността е колкото на чертежа.</p>
-        </>
-      )}
-    </details>
+    <div className="check">
+      <p className="sum" role="status">{left > 0 ? `Внасям мебелите, остават ${left}` : list.length ? <><b className="bad">{list.filter((i) => i.state === 'bad').length}</b> сериозни <b className="warn">{list.filter((i) => i.state === 'warn').length}</b> дребни</> : 'Всичко минава и нищо не си пречи.'}</p>
+      <ul>{list.map((i, k) => <li key={i.id + k}><button className={i.state} onClick={() => onPick(i.kind, i.id)}><b>{i.name}</b><small>{i.text}</small></button></li>)}</ul>
+      <p className="note">Удобните разстояния са ориентири, не норматив. Точността е колкото на чертежа.</p>
+    </div>
   );
 }

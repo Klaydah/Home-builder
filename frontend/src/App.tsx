@@ -8,11 +8,11 @@ import { typing } from './lib/keys';
 import { Viewer, type Layers, type Quality, type Selection, type ViewName } from './scene/Viewer';
 import { download, exportHome } from './scene/exportGlb';
 import { getTarget, resetActive, toggleActive, useCurrentRoom, useTarget, useTouch } from './state/live';
-import { Panel } from './ui/Panel';
+import { Inspector, Rail, ToolSheet, TopBar, type Selected, type Tool } from './ui/Chrome';
 import { Plan2D } from './ui/Plan2D';
 import { PhotoMode } from './ui/PhotoMode';
 import { NewProject } from './ui/NewProject';
-import { Loading, SwapBar, WalkHud } from './ui/Hud';
+import { Loading, WalkHud } from './ui/Hud';
 import { InfoCard } from './ui/InfoCard';
 
 const KEY = 'stroygen:v1';
@@ -40,6 +40,7 @@ export default function App() {
   const [creating, setCreating] = useState(false);
   const [photo, setPhoto] = useState(false);
   const [info, setInfo] = useState(true);
+  const [tool, setTool] = useState<Tool>(null);
   const target = useTarget(), touchUi = useTouch();
   const [busy, setBusy] = useState<string | null>(null);
   const [toast, setToast] = useState('');
@@ -110,7 +111,7 @@ export default function App() {
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyZ') { e.preventDefault(); return e.shiftKey ? step('redo', 'undo') : step('undo', 'redo'); }
     if ((e.ctrlKey || e.metaKey) && e.code === 'KeyY') { e.preventDefault(); return step('redo', 'undo'); }
     if (e.ctrlKey || e.metaKey || e.repeat) return;
-    if (e.code === 'Escape') setSelection(null);
+    if (e.code === 'Escape') { if (selection) setSelection(null); else setTool(null); }
     if (e.code === 'Delete') remove();
     if (e.code === 'KeyI') setInfo((v) => !v);
     if (!ego) return;
@@ -127,105 +128,79 @@ export default function App() {
   // за какво са размерите: избраното, а при разходка и това, което гледаш
   const about = !info || photo || view === 'plan' ? null : selection?.kind === 'item' || selection?.kind === 'opening' ? { kind: selection.kind, id: selection.id } : ego && !selection ? target : null;
 
-  const selected = useMemo(() => {
+  const selected = useMemo<Selected>(() => {
     if (!plan || !selection) return undefined;
     if (selection.kind === 'item') { const item = edit.findItem(plan, selection.id); return item && { kind: 'item' as const, item, cat: getCatalogItem(item.catalog_id) }; }
+    if (selection.kind === 'opening') { const o = edit.findOpening(plan, selection.id); return o && { kind: 'opening' as const, opening: o }; }
     if (selection.kind === 'room') { const r = plan.levels.flatMap((l) => l.rooms).find((x) => x.id === selection.id); return r && { kind: 'room' as const, room: r }; }
     if (selection.kind === 'surface') { const s = plan.site?.surfaces?.find((x) => x.id === selection.id); return s && { kind: 'surface' as const, surface: s }; }
     return undefined;
   }, [plan, selection]);
 
+  const exportGlb = async () => {
+    if (!plan) return;
+    setBusy('Изнасям…');
+    try {
+      await new Promise((r) => setTimeout(r, 50));
+      download(await exportHome(), `${plan.id}.glb`);
+    } catch (e) {
+      setToast('Износът не стана: ' + (e as Error).message);
+    } finally {
+      setBusy(null);
+    }
+  };
+  const openPhoto = () => { setSelection(null); setTool(null); setPhoto(true); };
+  const changeView = (v: ViewName) => { setView(v); if (v === 'walk' || v === 'fly') { setSelection(null); setTool(null); } };
+  const suggest = (id: string) => {
+    if (!plan) return;
+    const l = plan.levels[0], r = l.rooms.find((x) => x.id === id);
+    const add = r ? suggestForRoom(l, r, l.items ?? []) : [];
+    if (!add.length) return setToast('Няма какво да добавя: стаята е пълна или няма свободна стена.');
+    commit({ ...plan, levels: plan.levels.map((x, i) => (i ? x : { ...x, items: [...(x.items ?? []), ...add] })) });
+    setToast(`Добавих ${add.length} холограми. Докосни някоя, за да избереш модел.`);
+  };
+  const canDelete = plan && saved.some((s) => s.id === plan.id) && !bundledPlans.some((b) => b.id === plan.id);
+
   return (
-    <div className={`app${ego ? ' ego' : ''}${touchUi ? ' touch' : ''}`}>
-      <header className="top">
-        <h1>StroyGen</h1>
-        <div className="tools">
-          <button onClick={() => step('undo', 'redo')} aria-label="Отмени" title="Ctrl+Z">↶</button>
-          <button onClick={() => step('redo', 'undo')} aria-label="Върни" title="Ctrl+Y">↷</button>
-          <button onClick={() => setView(ego ? 'cut' : 'walk')}>{ego ? 'Изход' : 'Разходка'}</button>
-        </div>
-      </header>
-      <main className="work">
-        <section className="stage">
-          {!plan ? <p className="empty">Няма планове. Създай нов проект от панела.</p> : view === 'plan' ? (
-            <Plan2D plan={plan} selection={selection} onSelect={setSelection} onMove={(id, p) => commit(edit.moveItem(plan, id, p))} />
-          ) : (
-            <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo} about={about} />
-          )}
-          {photo && plan && <PhotoMode plan={plan} indoor={ego && !!room} onClose={() => setPhoto(false)} />}
-          {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection} info={info} onInfo={() => setInfo(!info)} onPhoto={() => { setSelection(null); setPhoto(true); }} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} onExit={() => { if (document.fullscreenElement) void document.exitFullscreen(); setSelection(null); setView('cut'); }} />}
-          <Loading />
-          {plan && about && <InfoCard key={about.id} plan={plan} about={about} />}
-          {!ego && !selection && <div className="hint">{view === 'plan' ? 'Влачи мебел, за да я преместиш · Колелце: мащаб' : 'Влачи: въртене · WASD: местене · Докосни врата, мебел или холограма'}</div>}
-          {plan && (
-            <SwapBar
-              plan={plan}
-              selection={selection}
-              view={view}
-              onAct={toggleActive}
-              onSwap={(it, to, v) => commit(edit.swapItem(plan, it, to, v))}
-              onFinish={(id, f) => commit(edit.updateOpening(plan, id, { finish: f }))}
-              onGhost={(it) => commit(edit.updateItem(plan, it.id, { placeholder: true }))}
-              onDelete={remove}
-              onClose={() => setSelection(null)}
-            />
-          )}
-          {toast && <div className="toast" role="status">{toast}</div>}
-        </section>
-        <Panel
-          plans={plans}
-          plan={plan}
-          onPickPlan={open}
-          onOpenPlan={(p) => { put(p); open(p.id); }}
-          onNew={() => setCreating(true)}
-          onDeletePlan={plan && saved.some((s) => s.id === plan.id) && !bundledPlans.some((b) => b.id === plan.id) ? () => { if (confirm(`Да изтрия ли „${plan.name}“? Това не може да се върне.`)) { setSaved((s) => s.filter((x) => x.id !== plan.id)); open(bundledPlans[0]?.id ?? ''); } } : undefined}
-          view={view}
-          onView={(v) => { setView(v); if (v === 'walk' || v === 'fly') setSelection(null); }}
-          layers={layers}
-          onLayers={setLayers}
-          quality={quality}
-          onQuality={setQuality}
-          sunHour={sunHour}
-          onSunHour={setSunHour}
-          selected={selected}
-          onClearSelection={() => setSelection(null)}
-          onPatchItem={(patch) => plan && selection && commit(edit.updateItem(plan, selection.id, patch))}
-          onDeleteItem={remove}
-          onPatchRoom={(patch) => plan && selection && commit(edit.updateRoom(plan, selection.id, patch))}
-          onPatchSurface={(patch) => plan && selection && commit(edit.updateSurface(plan, selection.id, patch))}
-          onAddItem={(cat) => {
-            if (!plan) return;
+    <div className={`app${ego ? ' ego' : ''}${touchUi ? ' touch' : ''}${view === 'plan' ? ' flat' : ''}`}>
+      <main className="stage">
+        {!plan ? <p className="empty">Няма планове. Създай нов проект от менюто горе вляво.</p> : view === 'plan' ? (
+          <Plan2D plan={plan} selection={selection} onSelect={setSelection} onMove={(id, p) => commit(edit.moveItem(plan, id, p))} />
+        ) : (
+          <Viewer plan={plan} view={view} layers={layers} sunHour={sunHour} quality={quality} selection={selection} spawn={spawn} onSelect={setSelection} onTouch={touch} onCenterClick={act} paused={photo} about={about} />
+        )}
+        {plan && about && <InfoCard key={about.id} plan={plan} about={about} />}
+        {plan && ego && <WalkHud plan={plan} fly={view === 'fly'} busy={!!selection || !!tool} info={info} onInfo={() => setInfo(!info)} onPhoto={openPhoto} onAct={act} onSwap={swapTarget} onFly={() => setView(view === 'fly' ? 'walk' : 'fly')} onSpawn={walkTo} onExit={() => { if (document.fullscreenElement) void document.exitFullscreen(); setSelection(null); setView('cut'); }} />}
+        {!ego && !selection && !tool && <p className="hint">{view === 'plan' ? 'Влачи мебел, за да я преместиш' : 'Завърти с влачене. Докосни предмет, врата или стая.'}</p>}
+        <Loading />
+        {toast && <div className="toast" role="status">{toast}</div>}
+      </main>
+
+      <TopBar plans={plans} plan={plan} view={view} onView={changeView} onPickPlan={open} onOpenPlan={(p) => { put(p); open(p.id); }} onNew={() => setCreating(true)}
+        onDeletePlan={canDelete ? () => { if (confirm(`Да изтрия ли „${plan.name}“? Това не може да се върне.`)) { setSaved((s) => s.filter((x) => x.id !== plan.id)); open(bundledPlans[0]?.id ?? ''); } } : undefined}
+        onUndo={() => step('undo', 'redo')} onRedo={() => step('redo', 'undo')} onPhoto={openPhoto} onExport={() => void exportGlb()} busy={busy} />
+      <Rail tool={tool} onTool={(t) => { setTool(t); if (document.pointerLockElement) document.exitPointerLock(); if (touchUi && t) setSelection(null); }} />
+      {plan && tool && (
+        <ToolSheet key={tool} tool={tool} plan={plan} onClose={() => setTool(null)} sunHour={sunHour} onSunHour={setSunHour} layers={layers} onLayers={setLayers} quality={quality} onQuality={setQuality}
+          onAdd={(cat) => {
             const r = edit.addItem(plan, cat, selection?.kind === 'room' ? selection.id : room);
             commit(r.plan);
             setSelection({ kind: 'item', id: r.id });
+            if (touchUi) setTool(null);
           }}
-          onWorld={(w: WorldName) => plan && commit({ ...plan, property: { ...(plan.property ?? { type: 'house' }), world: w }, ...(plan.site ? { site: { ...plan.site, ground: w === 'beach' ? 'sand' : w === 'city' ? 'gravel' : 'lawn' } } : {}) })}
-          onSuggest={(id) => {
-            if (!plan) return;
-            const l = plan.levels[0], r = l.rooms.find((x) => x.id === id);
-            const add = r ? suggestForRoom(l, r, l.items ?? []) : [];
-            if (!add.length) return setToast('Няма какво да добавя: стаята е пълна или няма свободна стена.');
-            commit({ ...plan, levels: plan.levels.map((x, i) => (i ? x : { ...x, items: [...(x.items ?? []), ...add] })) });
-            setToast(`Добавих ${add.length} холограми. Докосни някоя, за да избереш модел.`);
-          }}
-          onInspect={(k, id) => { setInfo(true); if (view === 'plan') setView('cut'); setSelection({ kind: k, id }); }}
-          onWalkHere={walkTo}
-          busy={busy}
-          onPhoto={() => { setSelection(null); setPhoto(true); }}
-          onExport={async () => {
-            if (!plan) return;
-            setBusy('Изнасям…');
-            try {
-              await new Promise((r) => setTimeout(r, 50));
-              download(await exportHome(), `${plan.id}.glb`);
-            } catch (e) {
-              setToast('Износът не стана: ' + (e as Error).message);
-            } finally {
-              setBusy(null);
-            }
-          }}
-        />
-      </main>
+          onInspect={(k, id) => { setInfo(true); if (view === 'plan') setView('cut'); setSelection({ kind: k, id }); if (touchUi) setTool(null); }}
+          onWorld={(w: WorldName) => commit({ ...plan, property: { ...(plan.property ?? { type: 'house' }), world: w }, ...(plan.site ? { site: { ...plan.site, ground: w === 'beach' ? 'sand' : w === 'city' ? 'gravel' : 'lawn' } } : {}) })} />
+      )}
+      {plan && selected && (
+        <Inspector plan={plan} s={selected} view={view} onClose={() => setSelection(null)} onAct={toggleActive} onDelete={remove} onSuggest={suggest} onWalkHere={walkTo}
+          onSwap={(it, to, v) => commit(edit.swapItem(plan, it, to, v))}
+          onFinish={(id, f) => commit(edit.updateOpening(plan, id, { finish: f }))}
+          onGhost={(it) => commit(edit.updateItem(plan, it.id, { placeholder: true }))}
+          onPatchItem={(p) => selection && commit(edit.updateItem(plan, selection.id, p))}
+          onPatchRoom={(p) => selection && commit(edit.updateRoom(plan, selection.id, p))}
+          onPatchSurface={(p) => selection && commit(edit.updateSurface(plan, selection.id, p))} />
+      )}
+      {photo && plan && <PhotoMode plan={plan} indoor={ego && !!room} onClose={() => setPhoto(false)} />}
       {creating && <NewProject plans={plans} onClose={() => setCreating(false)} onCreate={(p) => { put(p); open(p.id); setCreating(false); setView('walk'); }} />}
     </div>
   );

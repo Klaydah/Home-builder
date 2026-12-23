@@ -92,7 +92,7 @@ export function Site({ site, center, showGrass, selectedSurface, onSelectSurface
 
   return (
     <group>
-      {ground !== 'none' && <mesh name="ground" userData={{ noExport: true }} geometry={groundGeo} position-y={-0.005} renderOrder={-5} receiveShadow material={lawn} />}
+      {ground !== 'none' && <mesh name="ground" userData={{ noExport: true, solid: getMaterial(ground === 'sand' ? 'sand' : ground === 'lawn' ? 'lawn' : 'gravel') }} geometry={groundGeo} position-y={-0.005} renderOrder={-5} receiveShadow material={lawn} />}
       {flatMeshes.map(({ s, geo, mat }) => (
         <mesh key={s.id} geometry={geo} material={mat} receiveShadow onClick={click(s.id)}>
           {selectedSurface === s.id && <Outline poly={s.polygon} y={M(s.height ?? 0) + 0.01} />}
