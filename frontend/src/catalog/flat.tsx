@@ -399,6 +399,8 @@ const placemat: Builder = ({ w, c }) => {
   }, [w, c.body]);
   return <mesh geometry={g} castShadow receiveShadow><meshStandardMaterial vertexColors roughness={0.6} side={THREE.DoubleSide} /></mesh>;
 };
+/** светлината минава през плата: вълните не стават на райета, когато слънцето е отстрани (виж gi/shader.ts) */
+const SHEER = { STANDARD: '', PHYSICAL: '', GI_THIN: '', GI_SHEER: '' };
 /** Тънко перде: много ситни вълни, през които се вижда навън; където се застъпват, е по-плътно. */
 const sheer: Builder = ({ w, h, c, seed = 1 }) => {
   const g = useMemo(() => {
@@ -417,7 +419,7 @@ const sheer: Builder = ({ w, h, c, seed = 1 }) => {
   }, [w, h, seed]);
   return (
     <group>
-      <mesh geometry={g}><meshPhysicalMaterial color={c.body} roughness={0.95} transparent opacity={0.46} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+      <mesh geometry={g}><meshPhysicalMaterial defines={SHEER} color={c.body} roughness={0.95} transparent opacity={0.46} side={THREE.DoubleSide} depthWrite={false} /></mesh>
       <Box w={w} h={0.012} d={0.02} y={h - 0.004} color="#e9e7e2" />
     </group>
   );

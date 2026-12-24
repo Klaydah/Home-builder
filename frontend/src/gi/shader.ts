@@ -80,7 +80,12 @@ export function installGi() {
 		#endif
 		radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness ) * giDim;`)
     .replace('clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness );', 'clearcoatRadiance += getIBLRadiance( geometryViewDir, geometryClearcoatNormal, material.clearcoatRoughness ) * giDim;');
-  c.lights_physical_pars_fragment += FN;
+  // прозирното перде свети цялото, и гънката откъм слънцето, и тази от другата страна: нишките разсейват светлината
+  const lit = 'reflectedLight.directDiffuse += irradiance * BRDF_Lambert( material.diffuseColor );';
+  c.lights_physical_pars_fragment = c.lights_physical_pars_fragment.replace(lit, `#ifdef GI_SHEER
+		irradiance = directLight.color * ( 0.3 + 0.22 * abs( dot( geometryNormal, directLight.direction ) ) );
+	#endif
+	${lit}`) + FN;
   // AgX по подразбиране е блед; този завършек дава контраста на истинска снимка
   const agx = 'color = agxDefaultContrastApprox( color );';
   if (c.tonemapping_pars_fragment.includes(agx))

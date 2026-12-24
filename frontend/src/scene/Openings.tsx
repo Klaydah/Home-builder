@@ -189,7 +189,7 @@ function OneOpening({ wall, o, level, cut, selected, onPick }: {
     <group position={g.pos} rotation-y={g.rot} name={`opening:${o.type}:${o.id}`} userData={{ target: { kind: 'opening', id: o.id } }}>
       <group position-y={sill} onClick={pick}>
         {body}
-        {o.type === 'window' && <B p={[w / 2, -0.015, inner * (t / 2 + 0.06)]} s={[w + 0.1, 0.03, 0.18]} m={level.rooms.some((r) => r.skirting_color) ? sillGrey : trim} />}
+        {o.type === 'window' && <B p={[w / 2, -0.015, inner * (t / 2 + 0.03)]} s={[w + 0.1, 0.03, 0.13]} m={level.rooms.some((r) => r.skirting_color) ? sillGrey : trim} />}
         {selected && (
           <mesh position={[w / 2, h / 2, 0]} raycast={() => null} userData={{ noExport: true }}>
             <boxGeometry args={[w + 0.04, h + 0.04, t + 0.08]} />
