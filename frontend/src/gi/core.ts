@@ -387,11 +387,34 @@ export function gatherer(st: GiState) {
     return { z, E, kind };
   };
 }
+/** Вътрешността на затворен гардероб не е стая: точките в нея се броят за стена, иначе тъмното „прозира“ през тънката преграда отзад. */
+function shutCavities(inp: GiInput, n: number[], valid: Uint8Array, at: (v: number) => number[], link: (v: number, a: number) => boolean) {
+  const str = [1, n[0], n[0] * n[1]], part = new Int32Array(valid.length), counts: Int32Array[] = [], most = new Int32Array(inp.rooms.length);
+  for (let start = 0; start < valid.length; start++) {
+    if (valid[start] !== 1 || part[start]) continue;
+    const inside = new Int32Array(inp.rooms.length), todo = [start], id = counts.push(inside);
+    part[start] = id;
+    while (todo.length) {
+      const v = todo.pop()!, p = at(v), r = inp.rooms.findIndex((q) => within(p[0], p[2], q));
+      if (r >= 0) inside[r]++;
+      for (let a = 0; a < 3; a++) for (const d of [-1, 1]) {
+        const k = a === 0 ? v % n[0] : a === 1 ? Math.floor(v / n[0]) % n[1] : Math.floor(v / str[2]), q = v + d * str[a];
+        if (k + d < 0 || k + d >= n[a] || valid[q] !== 1 || part[q] || !link(d > 0 ? v : q, a)) continue;
+        part[q] = id;
+        todo.push(q);
+      }
+    }
+    inside.forEach((c, r) => { most[r] = Math.max(most[r], c); });
+  }
+  const shut = counts.map((c) => c.every((k, r) => k < most[r] * 0.35));
+  for (let v = 0; v < valid.length; v++) if (part[v] && shut[part[v] - 1]) valid[v] = 0;
+}
 export function finish(st: GiState, slices: GiSlice[]): GiResult {
   const t0 = performance.now(), { inp, grid } = st, { step, n } = fineGrid(inp), P = n[0] * n[1], V = P * n[2], { cell, sees } = tracer(inp, grid);
   const E = new Float32Array(V * 18), valid = new Uint8Array(V);
   for (const s of slices) { E.set(s.E, s.z * P * 18); valid.set(s.kind, s.z * P); }
   const { at } = points(inp, n, step, cell), link = linker(inp, at, sees, step, cell), str = [1, n[0], P];
+  shutCavities(inp, n, valid, at, link);
   const { fill, smooth } = repair(n, valid, (v, a) => valid[v] === valid[v + str[a]] && link(v, a));
   smooth(E);
   for (let v = 0; v < V; v++) if (valid[v] === 1) for (let k = 0; k < 18; k++) E[v * 18 + k] *= FILL;
