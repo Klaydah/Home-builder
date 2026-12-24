@@ -25,6 +25,7 @@ for L in LIGHTS:                                                                
     step(f"{R}/back_{L}", py, "render.py", BLEND, f"{R}/back_{L}.exr", "--light", L, "--layer", "back", "--width", W // 2, "--spp", SPP // 2)
     step(f"{R}/cards_{L}", py, "render.py", BLEND, f"{R}/cards_{L}.exr", "--light", L, "--layer", "cards", "--width", 512, "--spp", SPP // 2)
 step(f"{R}/pack", py, "pack.py", R, WORLDS, *LIGHTS); step(f"{R}/sky", py, "sky.py", WORLDS, *LIGHTS)
+if {"day", "night"} <= set(LIGHTS) and not draft: step(f"{R}/night", py, "night.py", WORLDS)
 three = [L for L in LIGHTS if L != "day"]
 step(f"{OO}/bake", py, "outside.py", BLEND, OO, ",".join(three), SPP, env=dict(ONLY="bake"))
 for L in three: step(f"{OO}/{L}", py, "outside.py", BLEND, OO, L, SPP, env=dict(ONLY="ground", GROUND=str(G), GROUND_SPP=str(SPP // 2)))
