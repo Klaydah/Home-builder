@@ -172,6 +172,7 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
           hide(); vec3 v = normalize(w - cameraPosition), m = normalize(cross(dFdx(w), dFdy(w))); if (dot(v, m) > 0.0) m = -m;
           float f = 0.11 + 0.89 * pow(1.0 - abs(dot(v, m)), 5.0); vec3 s = around(reflect(v, m));
           vec3 inside = (0.035 + c.r * 0.32) * ${key === 'night' ? 'vec3(0.02) + c.g * vec3(0.62, 0.43, 0.25) * (0.35 + 0.65 * c.r) * (0.35 + fract(w.y / 3.0))' : key === 'gold' ? 'vec3(0.9, 0.72, 0.52)' : 'vec3(0.8, 0.84, 0.9)'};
+          if (c.r > 0.2) { vec2 t = normalize(vec2(-m.z, m.x) + 1e-5); float q = dot(w.xz, t), px = length(fwidth(w)); inside *= (0.78 + 0.22 * fract(w.y / 3.0)) * (1.0 + 0.24 * sin(q * 41.0 + sin(q * 9.0) * 2.0) * clamp(1.3 - px * 16.0, 0.0, 1.0)); } // гънките на пердето
           gl_FragColor = vec4(mix(inside, s, f), ${rail ? 'clamp(0.1 + f, 0.0, 0.85)' : '1.0'});${END}}`,
     });
     const flat = new THREE.ShaderMaterial({
