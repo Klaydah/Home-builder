@@ -11,7 +11,7 @@ import { PAINTS, coatOf } from '../lib/openings';
 /** Кутия с UV в метри. u0, v0: откъде започва по стената, за да не се чупят фугите над и до прозорците. */
 const cache = new Map<string, THREE.BufferGeometry>();
 function metreBox(w: number, h: number, d: number, u0: number = 0, v0: number = 0) {
-  const key = [w, h, d, u0, v0].map((v) => v.toFixed(3)).join();
+  const key = [w, h, d, u0, v0].map((v) => v.toFixed(4)).join();
   let g = cache.get(key);
   if (!g) {
     g = new THREE.BoxGeometry(w, h, d);
@@ -81,7 +81,8 @@ export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cu
       // перваз само откъм стаите
       const n = [-dz / L, dx / L];
       /** боя или облицовка от пода до тавана, 4–10 mm пред стената; отворите остават свободни; парчетата се застъпват с 1 mm, за да не прозира цепка */
-      const panels = (s: number, e: number, k: number, m: THREE.Material, th: number, room: string, opening: number) => {
+      const panels = (s: number, e: number, k: number, m: THREE.Material, depth: number, room: string, opening: number) => {
+        const th = opening < 0 ? depth : depth - 0.0006; // застъпените парчета не са в една равнина, за да не трептят
         const o = opening < 0 ? undefined : ops.find((x) => Math.abs(M(x.offset) - opening) < 0.005);
         const bands: [number, number][] = o ? [[0, M(o.sill ?? 0)], [M((o.sill ?? 0) + o.height), H]] : [[0, H]];
         for (const [y0, y1] of bands) {
@@ -138,7 +139,7 @@ export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cu
         for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const half of [-1, 1]) {
           const cx = px + (half * nz * t) / 4, cz = pz + (half * nx * t) / 4, r = level.rooms.find((q) => pointInPolygon([(cx + nx * (t / 2 + 0.03)) * 100, (cz + nz * (t / 2 + 0.03)) * 100], q.polygon));
           if (!r) continue;
-          const coat = coatOf(r, w.id), th = coat.material ? 0.0099 : 0.0039, face = (k: string, h: number, y: number, d: number, m: THREE.Material) =>
+          const coat = coatOf(r, w.id), th = (coat.material ? 0.009 : 0.003) - (half > 0 ? 0.0006 : 0), face = (k: string, h: number, y: number, d: number, m: THREE.Material) =>
             out.push({ key: `${w.id}-${k}-${px}-${pz}-${nx}-${nz}-${half}`, position: [cx + nx * (t / 2 + d / 2), base + y, cz + nz * (t / 2 + d / 2)], size: nx ? [d, h, t / 2 + 0.003] : [t / 2 + 0.003, h, d], rotY: 0, material: m, shadow: false, wall: w.id, room: r.id });
           face('cap', H, H / 2, th, coat.material ? getMaterial(coat.material) : paintMaterial(coat.color ?? PAINTS[0][0]));
           if (!coat.material) face('cap-sk', 0.08, 0.04, 0.0135, skirtingMaterial(r.skirting_color));
