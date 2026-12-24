@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Plan } from '../types/plan';
 import { startPhoto } from '../scene/photo';
-import { download } from '../scene/exportGlb';
+import { download } from '../lib/base';
 
 /** средната светлина, към която се стреми картината, и най-силната експозиция */
 const KEY = 0.2, MAX = 14;

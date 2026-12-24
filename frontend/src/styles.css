@@ -123,7 +123,7 @@ kbd { font: 600 13px/1 'Onest Variable', sans-serif; background: var(--ink); col
 .touch .prompt { left: auto; right: max(14px, env(safe-area-inset-right)); top: auto; bottom: 84px; margin: 0; flex-direction: column; align-items: stretch; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; padding: 0; gap: 8px; max-width: calc(100% - 190px); } .touch .prompt.high { bottom: 232px; }
 .touch .prompt span { margin: 0; color: #fff; text-align: center; font-size: 14px; text-shadow: 0 0 8px rgba(0, 0, 0, .8), 0 1px 2px rgba(0, 0, 0, .7); } .touch .prompt button { min-height: 54px; min-width: 124px; border-radius: 27px; background: var(--film); } .touch .prompt button:first-of-type { background: var(--tape); color: #1b2120; }
 .touch .info { opacity: 1; left: var(--edge); right: var(--edge); top: var(--edge); width: auto; max-width: 340px; pointer-events: auto; padding: 8px 14px; max-height: 42%; overflow-y: auto; }
-.touch .info-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 32px; } .touch .info-top span { display: inline; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.touch .info-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 32px; } .touch .info-top b { flex: 1; min-width: 0; } .touch .info-top span { flex: none; display: inline; font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .touch .info:not(.more) dl, .touch .info:not(.more) p { display: none; }
 .touch:not(.ego) .info { top: 124px; }
 .app.touch.ego { -webkit-user-select: none; user-select: none; } .touch.ego .top, .touch.ego .rail { display: none; }
