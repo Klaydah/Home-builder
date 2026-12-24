@@ -12,7 +12,7 @@ def materials():
     n = Nodes("rail"); lp = n.n("ShaderNodeLightPath"); t = n.n("ShaderNodeBsdfTransparent", {"Color": (.86, .93, .91, 1.)}).outputs[0]; gl = n.n("ShaderNodeBsdfGlossy", {"Roughness": .02}).outputs[0]; fr = n.n("ShaderNodeFresnel", {"IOR": 1.3}).outputs[0]
     M["rail"] = n.done(n.n("ShaderNodeMixShader", {0: n.n("ShaderNodeMath", {0: n.n("ShaderNodeMath", {0: 1., 1: lp.outputs["Is Shadow Ray"]}, operation="SUBTRACT").outputs[0], 1: fr}, operation="MULTIPLY").outputs[0], 1: t, 2: gl}).outputs[0])
     M["white"] = simple("white", "#e6e4df", .55, bump=.12, scale=30, vary=.05); M["soffit"] = simple("soffit", "#dcdad4", .8); M["tile"] = pbr("btile", "tiles_grey_xl", 1.8, (.8, .8, .8))
-    M["wood"] = pbr("bwood", "veneer_teak", 1.9, (.62, .55, .5), .9); M["dark"] = simple("dark", "#3b3d40", .5, bump=.1, scale=40, vary=.08); M["plaster"] = simple("bplaster", "#d9d6cf", .85, bump=.25, scale=60, vary=.04)
+    M["wood"] = pbr("bwood", "veneer_teak", 1.9, (.62, .55, .5), .9); M["panel"] = simple("panel", "#4d5054", .55, bump=.12, scale=35, vary=.06); M["dark"] = simple("dark", "#3b3d40", .5, bump=.1, scale=40, vary=.08); M["plaster"] = simple("bplaster", "#d9d6cf", .85, bump=.25, scale=60, vary=.04)
     M["frame"] = simple("frame", "#2c2e31", .35, .5); M["alu"] = simple("alu", "#8d9195", .3, .9); M["roof"] = simple("broof", "#8f8d88", .95, bump=.8, scale=25, vary=.15); M["room"] = simple("room", "#c9c2b6", .9); M["room2"] = simple("room2", "#8f8a84", .9)
     n = Nodes("sheer"); d = n.n("ShaderNodeBsdfDiffuse", {"Color": (.86, .85, .82, 1.)}).outputs[0]; t = n.n("ShaderNodeBsdfTranslucent", {"Color": (.86, .85, .82, 1.)}).outputs[0]; s = n.n("ShaderNodeMixShader", {0: .45, 1: d, 2: t}).outputs[0]
     M["sheer"] = n.done(n.n("ShaderNodeMixShader", {0: .22, 1: s, 2: n.n("ShaderNodeBsdfTransparent").outputs[0]}).outputs[0]); M["drape"] = simple("drape", "#8e8b87", .9); M["steel"] = simple("steel", "#b9bcbf", .35, .8)
@@ -42,7 +42,7 @@ def tower(name, poly, seed, coll, floors=12, props=None, skip=None):
     units = max(6, round(per / 9.5)); zone = []                                   # вдадена тераса, после издадена стая
     for u in range(units):
         a, b = round(u * n / units), round((u + 1) * n / units); c = a + round((b - a) * R.choice((.6, .66, .72))); zone += [(a, c, 1.75, u), (c, b, .4, u)]
-    pal = [[R.choice(("wood", "win", "win", "win", "dark")) for _ in range(8)] for _ in range(units * 2)]
+    pal = [[R.choice(("panel", "win", "win", "win", "dark")) for _ in range(8)] for _ in range(units * 2)]
     for f in range(floors + 1):
         z = f * FLOOR; ph = seed * 1.7 + f * .55; e = .1 + .2 * np.sin(np.arange(n) * 2 * math.pi * 3 / n + ph) + .1 * np.sin(np.arange(n) * 2 * math.pi * 7 / n - f * .9)
         if f:                                                                  # бялата плоча със заоблен ръб
@@ -57,7 +57,7 @@ def tower(name, poly, seed, coll, floors=12, props=None, skip=None):
         for zi, (a, b, dep, u) in enumerate(zone):
             L = b - a; k = max(1, round(L * .5 / 1.35)); cut = [a + round(q * L / k) for q in range(k + 1)]; lit = R.random() < (.42 if f else .7); lm = R.choice(("lampw", "lampw", "lampn", "lampc")); cur = R.random(); q0 = zone[zi - 1][2]
             if abs(q0 - dep) > .1:                                              # страничната стена на нишата
-                A, B = at(a, -min(q0, dep)), at(a, -max(q0, dep)); m("wood" if (u + f) % 3 == 0 else "plaster").quad((*A, zz), (*B, zz), (*B, top), (*A, top), ((0, 0), (1.35, 0), (1.35, H), (0, H))); m("wood" if (u + f) % 3 == 0 else "plaster").quad((*B, zz), (*A, zz), (*A, top), (*B, top))
+                A, B = at(a, -min(q0, dep)), at(a, -max(q0, dep)); m("panel" if (u + f) % 3 == 0 else "plaster").quad((*A, zz), (*B, zz), (*B, top), (*A, top), ((0, 0), (1.35, 0), (1.35, H), (0, H))); m("panel" if (u + f) % 3 == 0 else "plaster").quad((*B, zz), (*A, zz), (*A, top), (*B, top))
             if zi % 2 == 0 and dep > 1 and f:                                      # матова преграда между съседни тераси
                 A, B = P[a % n] - N[a % n] * .25, N[a % n]; m("plaster").box(A, (-B[1], B[0]), (-B[0], -B[1]), -.05, .05, 0, dep - .25, zz, top)
             for q in range(k):

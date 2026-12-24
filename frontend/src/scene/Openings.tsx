@@ -15,7 +15,7 @@ export const DOOR_FINISHES: Record<DoorFinish, { name: string; color: string }> 
   white: { name: 'Бяла', color: '#f1efea' },
   oak: { name: 'Дъб', color: '#b78a5c' },
   walnut: { name: 'Орех', color: '#6b4830' },
-  grey: { name: 'Сива', color: '#a7a6a2' },
+  grey: { name: 'Сива', color: '#a5a8aa' },
   sage: { name: 'Градински чай', color: '#8f9c83' },
   navy: { name: 'Тъмносиня', color: '#2f4256' },
   anthracite: { name: 'Антрацит', color: '#3c4046' },
@@ -34,6 +34,8 @@ const finishMat = Object.fromEntries(
   ]),
 ) as unknown as Record<DoorFinish, THREE.Material>;
 const steel = new THREE.MeshStandardMaterial({ color: '#b9bcc2', roughness: 0.25, metalness: 0.9 });
+/** боядисаните врати са с каса в същия цвят, дървените са с бяла */
+const PAINTED = new Set<string>(['grey', 'anthracite', 'black', 'sage', 'navy']);
 const trim = new THREE.MeshStandardMaterial({ color: '#e9e8e4', roughness: 0.6 });
 
 function B({ p, s, m }: { p: [number, number, number]; s: [number, number, number]; m: THREE.Material }) {
@@ -106,16 +108,16 @@ function OneOpening({ wall, o, level, cut, selected, onPick }: {
   const mode = modeOf(o), leaves = leavesOf(o, side), glass = GLASS[o.glass ?? 'clear'].m, frame = FRAMES[o.frame ?? 'anthracite'].m, sash = { h, capped, frame, glass };
   let body: ReactNode;
   if (isLeaf(o)) {
-    const mat = finishMat[o.finish ?? (o.type === 'entrance' ? 'walnut' : 'oak')], c = M(CASING), lh = h - (capped ? c + 0.01 : 0);
+    const mat = finishMat[o.finish ?? (o.type === 'entrance' ? 'walnut' : 'oak')], c = M(CASING), lh = h - (capped ? c + 0.01 : 0), jamb = PAINTED.has(o.finish ?? '') ? mat : trim;
     const handle = (x: number, dir: number) => h > 1.04 && [1, -1].map((s) => (
       <group key={s}><B p={[x, 1.02, s * 0.045]} s={[0.018, 0.018, 0.05]} m={steel} /><B p={[x - dir * 0.05, 1.02, s * 0.068]} s={[0.12, 0.018, 0.014]} m={steel} /></group>
     ));
     const leaf = (lw: number) => <DoorLeaf w={lw} h={lh} m={mat} style={o.finish === 'glass' ? 'flat' : (o.style ?? 'flat')} glass={glass} />;
     body = (
       <>
-        <B p={[c / 2, h / 2, 0]} s={[c, h, t + 0.03]} m={trim} />
-        <B p={[w - c / 2, h / 2, 0]} s={[c, h, t + 0.03]} m={trim} />
-        {capped && <B p={[w / 2, h - c / 2, 0]} s={[w, c, t + 0.03]} m={trim} />}
+        <B p={[c / 2, h / 2, 0]} s={[c, h, t + 0.03]} m={jamb} />
+        <B p={[w - c / 2, h / 2, 0]} s={[c, h, t + 0.03]} m={jamb} />
+        {capped && <B p={[w / 2, h - c / 2, 0]} s={[w, c, t + 0.03]} m={jamb} />}
         {leaves.map((l, i) => (
           <Hinge key={`${mode}${i}${l.dir}${side}`} open={open} angle={-l.dir * side * 1.65} position={[M(l.x), 0, side * (t / 2 - 0.03)]}>
             <group position-x={l.dir > 0 ? 0 : -M(l.len)}>{leaf(M(l.len))}</group>

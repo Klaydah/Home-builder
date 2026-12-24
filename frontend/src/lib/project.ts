@@ -9,7 +9,7 @@ export const WORLD_NAMES: Record<WorldName, string> = {
   mountain: 'Планина',
   forest: 'Гора',
   field: 'Поле',
-  citypark: 'City Park',
+  citypark: 'City Park Юг, Варна',
 };
 
 /**

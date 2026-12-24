@@ -49,7 +49,12 @@ const panesAll = new Set<THREE.Material>(Object.values(GLASS).map((g) => g.m));
 export const isGlass = (m: THREE.Material) => panesAll.has(m);
 export const showGlass = (v: boolean) => panesAll.forEach((m) => (m.visible = v));
 
-export const skirtingMaterial = new THREE.MeshPhysicalMaterial({ color: '#f4f2ed', roughness: 0.45, clearcoat: 0.2 });
+const skirtings = new Map<string, THREE.Material>();
+export function skirtingMaterial(color = '#f4f2ed'): THREE.Material {
+  let m = skirtings.get(color);
+  if (!m) skirtings.set(color, (m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.45, clearcoat: 0.2 })));
+  return m;
+}
 
 const alu = (color: string, metalness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness });
 export const FRAMES: Record<FrameKind, { name: string; color: string; m: THREE.Material }> = {

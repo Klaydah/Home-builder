@@ -324,6 +324,11 @@
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
         },
+        "skirting_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Перваз; ако липсва, е бял"
+        },
         "walls": {
           "type": "object",
           "description": "Само отделни стени: id на стена → покритие",

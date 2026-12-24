@@ -160,6 +160,14 @@
             "body": "#b9bdc0",
             "top": "#d8d4cb"
           }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "top": "#d8d4cb"
+          }
         }
       ],
       "material_slots": [
@@ -463,6 +471,14 @@
             "body": "#b9bdc0",
             "top": "#d8d4cb"
           }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "top": "#d8d4cb"
+          }
         }
       ],
       "material_slots": [
@@ -751,6 +767,13 @@
           "colors": {
             "body": "#a8a49d"
           }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
         }
       ],
       "family": "upper_cabinet",
@@ -870,6 +893,17 @@
           "name": "Сив дъб",
           "colors": {
             "body": "#a8a49d",
+            "inner": "#4a4e52",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "rack": "#c3c7ca"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
             "inner": "#4a4e52",
             "frame": "#8f959a",
             "led": "#fffaf3",
@@ -1355,6 +1389,14 @@
           "colors": {
             "body": "#f3f4f4"
           }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво стъкло",
+          "colors": {
+            "body": "#b9bdc0",
+            "led": "#fffaf3"
+          }
         }
       ],
       "family": "hood",
@@ -1437,6 +1479,13 @@
           "colors": {
             "body": "#a8a49d"
           }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
         }
       ],
       "family": "washer",
@@ -1499,6 +1548,14 @@
           "name": "Сребристо",
           "colors": {
             "body": "#c4c7ca",
+            "leg": "#c9ccce"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#abadaf",
             "leg": "#c9ccce"
           }
         }
@@ -2963,6 +3020,14 @@
             "body": "#b3b7ba",
             "pillow": "#f2f3f3"
           }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#a0a4a8",
+            "pillow": "#d3d5d6"
+          }
         }
       ],
       "realistic": true,
@@ -3053,6 +3118,14 @@
           "colors": {
             "body": "#b3b7ba",
             "pillow": "#f2f3f3"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#a0a4a8",
+            "pillow": "#d3d5d6"
           }
         }
       ],
@@ -4027,6 +4100,13 @@
           "colors": {
             "body": "#a8a49d"
           }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
         }
       ],
       "family": "tv_unit",
@@ -4151,6 +4231,17 @@
             "led": "#fffaf3",
             "ware": "neutral"
           }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "inner": "#c9cdd0",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
         }
       ],
       "family": "vitrine",
@@ -4227,6 +4318,13 @@
           "colors": {
             "body": "#a8a49d"
           }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
         }
       ],
       "family": "vitrine",
@@ -4274,6 +4372,13 @@
           "name": "Сив дъб",
           "colors": {
             "body": "#a8a49d"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
           }
         }
       ],
@@ -4328,6 +4433,13 @@
           "name": "Светлосиво",
           "colors": {
             "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
           }
         }
       ],
@@ -4502,6 +4614,15 @@
             "body": "#b7babd",
             "blanket": "#c7cacd",
             "linen": "#fbfbfb"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#a0a2a4",
+            "blanket": "#b0b3b5",
+            "linen": "#d5d8da"
           }
         }
       ],
@@ -4857,6 +4978,13 @@
           "name": "Сив дъб",
           "colors": {
             "body": "#a8a49d"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
           }
         }
       ],
@@ -5366,6 +5494,13 @@
           "colors": {
             "body": "#a8a49d"
           }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
         }
       ],
       "family": "wardrobe",
@@ -5455,6 +5590,17 @@
           "colors": {
             "body": "#a8a49d",
             "inner": "#eceded",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "inner": "#c9cdd0",
             "frame": "#8f959a",
             "led": "#fffaf3",
             "ware": "neutral"
@@ -5577,6 +5723,14 @@
           "name": "Светлосиво",
           "colors": {
             "body": "#b9bdc0",
+            "accent": "#f1f2f2"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
             "accent": "#f1f2f2"
           }
         }
@@ -6015,6 +6169,13 @@
           "name": "Сребристо",
           "colors": {
             "body": "#d3d6d8"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#bcc0c3"
           }
         }
       ],
@@ -8928,6 +9089,14 @@
           "colors": {
             "body": "#f2f0eb"
           }
+        },
+        {
+          "id": "grey",
+          "name": "Сива",
+          "colors": {
+            "body": "#9ea3a7",
+            "led": "#fffaf3"
+          }
         }
       ],
       "family": "pendant",
@@ -8985,6 +9154,14 @@
           "colors": {
             "led": "#dfeaff",
             "body": "#f7f5f0"
+          }
+        },
+        {
+          "id": "daylight_grey",
+          "name": "Бяла 5000K, сив таван",
+          "colors": {
+            "led": "#fffaf3",
+            "body": "#cfd1d3"
           }
         }
       ],

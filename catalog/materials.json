@@ -170,6 +170,54 @@
       }
     },
     {
+      "id": "porcelain_light_grey",
+      "name": "Гранитогрес светлосив 60×60",
+      "kinds": [
+        "floor",
+        "wet",
+        "outdoor"
+      ],
+      "pattern": "tiles",
+      "tile_m": 1.2,
+      "roughness": 0.35,
+      "params": {
+        "colors": [
+          "#a5a8aa",
+          "#a1a4a6",
+          "#a9acae"
+        ],
+        "grout": "#7d8082",
+        "cols": 2,
+        "rows": 2,
+        "grout_w": 0.003,
+        "speckle": 0.15
+      }
+    },
+    {
+      "id": "porcelain_mid_grey",
+      "name": "Гранитогрес средно сив 60×60",
+      "kinds": [
+        "floor",
+        "wet",
+        "outdoor"
+      ],
+      "pattern": "tiles",
+      "tile_m": 1.2,
+      "roughness": 0.35,
+      "params": {
+        "colors": [
+          "#8b8f92",
+          "#878b8e",
+          "#8f9396"
+        ],
+        "grout": "#6d7174",
+        "cols": 2,
+        "rows": 2,
+        "grout_w": 0.003,
+        "speckle": 0.2
+      }
+    },
+    {
       "id": "porcelain_anthracite",
       "name": "Гранитогрес антрацит 60×60",
       "kinds": [

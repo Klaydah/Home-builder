@@ -52,7 +52,10 @@ export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cu
       const ang = Math.atan2(dz, dx);
       const t = M(w.thickness);
       const facade = w.type === 'exterior' ? level.facade : undefined;
-      const mat = facade?.material ? getMaterial(facade.material) : facade?.color ? paintMaterial(facade.color, true) : wallMaterials[w.type];
+      // сърцевината се вижда по отворите и краищата: вътре е с боята на стаята
+      const side = (k: number) => level.rooms.find((r) => pointInPolygon([((ax + bx) / 2 - (dz / L) * k * (t / 2 + 0.08)) * 100, ((az + bz) / 2 + (dx / L) * k * (t / 2 + 0.08)) * 100], r.polygon))?.wall_color;
+      const paint = w.type === 'interior' ? side(1) ?? side(-1) : undefined;
+      const mat = facade?.material ? getMaterial(facade.material) : facade?.color ? paintMaterial(facade.color, true) : paint ? paintMaterial(paint) : wallMaterials[w.type];
 
       const add = (s: number, e: number, y0: number, y1: number, m: THREE.Material) => {
         if (e - s < 0.005 || y1 - y0 < 0.005) return;
@@ -99,7 +102,7 @@ export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cu
             panels(from, to, k, paintMaterial(color), 0.004, room.id, at);
             if (under) return; // под врата няма перваз
             const mid = (from + to) / 2, off = k * (t / 2 + 0.006);
-            out.push({ key: `${w.id}-sk-${k}-${from.toFixed(2)}`, position: [ax + (dx / L) * mid + n[0] * off, base + 0.04, az + (dz / L) * mid + n[1] * off], size: [to - from, 0.08, 0.016], rotY: -ang, material: skirtingMaterial, shadow: false, wall: w.id, room: room.id });
+            out.push({ key: `${w.id}-sk-${k}-${from.toFixed(2)}`, position: [ax + (dx / L) * mid + n[0] * off, base + 0.04, az + (dz / L) * mid + n[1] * off], size: [to - from, 0.08, 0.016], rotY: -ang, material: skirtingMaterial(room.skirting_color), shadow: false, wall: w.id, room: room.id });
           };
           for (let m = s + 0.05; m < e; m += 0.05) {
             const r = roomAt(m);

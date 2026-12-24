@@ -70,6 +70,8 @@ export interface Room {
   /** боя на стените, #rrggbb */
   wall_color?: string;
   ceiling_color?: string;
+  /** перваз; ако липсва, е бял */
+  skirting_color?: string;
   /** само отделни стени: id на стена → покритие */
   walls?: Record<string, Coat>;
   label_at?: Pt;

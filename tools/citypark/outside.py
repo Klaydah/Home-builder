@@ -12,7 +12,7 @@ from towers import normals, ring
 T0 = time.time(); log = lambda *a: print(f"{time.time() - T0:.0f}s", *a, flush=True)
 BLEND, OUT, LIGHTS = sys.argv[1], sys.argv[2], sys.argv[3].split(","); SPP = int(sys.argv[4]) if len(sys.argv) > 4 else 48; os.makedirs(OUT, exist_ok=True)
 bpy.ops.wm.open_mainfile(filepath=BLEND); S = bpy.context.scene; app = lambda x, y: ((x - O[0]) * U[0] + (y - O[1]) * U[1], (x - O[0]) * V[0] + (y - O[1]) * V[1])
-C = {k: lin(v) for k, v in dict(white="#e6e4df", soffit="#dcdad4", tile="#a9a8a5", wood="#8d745c", dark="#3b3d40", plaster="#d9d6cf", frame="#2c2e31", alu="#8d9195", roof="#8f8d88", steel="#b9bcbf").items()}
+C = {k: lin(v) for k, v in dict(white="#e6e4df", soffit="#dcdad4", tile="#a9a8a5", wood="#8d745c", dark="#3b3d40", panel="#4d5054", plaster="#d9d6cf", frame="#2c2e31", alu="#8d9195", roof="#8f8d88", steel="#b9bcbf").items()}
 solid, glass = Mesh(), Mesh(); GL = []                                             # GL: тон на пердето и дали свети нощем
 
 
@@ -23,7 +23,7 @@ def tower(poly, seed, floors=12, home=None):
     """home: контурът на апартамента; на неговия етаж фасадата пред него се пропуска."""
     R = random.Random(seed); P = ring(poly, 1.); N = normals(P); n = len(P); at = lambda i, d: tuple(P[i % n] + N[i % n] * d); units = max(6, round(n / 9.5)); zone = []
     for u in range(units): a, b = round(u * n / units), round((u + 1) * n / units); c = a + round((b - a) * R.choice((.6, .66, .72))); zone += [(a, c, 1.75, u), (c, b, .4, u)]
-    pal = [[R.choice(("wood", "win", "win", "win", "dark")) for _ in range(8)] for _ in range(units * 2)]; own = home.buffer(1.) if home else None; mine = lambda *p: own is not None and any(own.contains(Point(q)) for q in p)
+    pal = [[R.choice(("panel", "win", "win", "win", "dark")) for _ in range(8)] for _ in range(units * 2)]; own = home.buffer(1.) if home else None; mine = lambda *p: own is not None and any(own.contains(Point(q)) for q in p)
     for f in range(floors + 1):
         z = f * FLOOR; ph = seed * 1.7 + f * .55; e = .1 + .2 * np.sin(np.arange(n) * 2 * math.pi * 3 / n + ph) + .1 * np.sin(np.arange(n) * 2 * math.pi * 7 / n - f * .9); lo, hi = -.34, .09
         if home and f == 2: hi = -.03
@@ -39,7 +39,7 @@ def tower(poly, seed, floors=12, home=None):
         for zi, (a, b, dep, u) in enumerate(zone):
             k = max(1, round((b - a) / 1.35)); cut = [a + (b - a) * q / k for q in range(k + 1)]; pt = lambda t, d: tuple((np.array(at(int(t), d)) * (1 - t % 1) + np.array(at(int(t) + 1, d)) * (t % 1))); lit = R.random() < (.42 if f else .7); warm = R.random(); cur = R.random(); q0 = zone[zi - 1][2]
             if abs(q0 - dep) > .1:
-                A, B = at(a, -min(q0, dep)), at(a, -max(q0, dep)); col = C["wood" if (u + f) % 3 == 0 else "plaster"]
+                A, B = at(a, -min(q0, dep)), at(a, -max(q0, dep)); col = C["panel" if (u + f) % 3 == 0 else "plaster"]
                 if not (f == 2 and mine(A)): solid.quad((*A, zz), (*B, zz), (*B, top), (*A, top), col=col); solid.quad((*B, zz), (*A, zz), (*A, top), (*B, top), col=col)
             for q in range(k):
                 A, B = np.array(pt(cut[q], -dep)), np.array(pt(cut[q + 1], -dep)); w = math.hypot(*(B - A)); t = (B - A) / w; o = np.array([t[1], -t[0]]); kind = pal[zi][q % 8] if f else ("win" if q % 4 else "dark"); p = lambda x, y, h: (A[0] + t[0] * x + o[0] * y, A[1] + t[1] * x + o[1] * y, h); draw = R.random()

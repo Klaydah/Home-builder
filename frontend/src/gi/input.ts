@@ -4,6 +4,7 @@ import { getCatalogItem } from '../data/sources';
 import { M, pointInPolygon } from '../lib/geometry';
 import { partsOf } from '../lib/collision';
 import { coatOf } from '../lib/openings';
+import { DOOR_FINISHES } from '../scene/Openings';
 import { averageColor } from '../materials/library';
 import type { GiBox, GiInput, GiPortal } from './core';
 
@@ -82,7 +83,7 @@ export function giInput(plan: Plan, sky: Float32Array, sunDir: THREE.Vector3, su
     for (const o of [...(w.openings ?? [])].sort((p, q) => p.offset - q.offset)) {
       const s = M(o.offset), e = M(o.offset + o.width), a = M(o.sill ?? 0), b = a + M(o.height);
       add(cur, s, 0, H); add(s, e, 0, a); add(s, e, b, H);
-      if (o.type === 'entrance') add(s, e, a, b, 0.05, DOOR); // входната е затворена, вътрешните пускат светлина
+      if (o.type === 'entrance') add(s, e, a, b, 0.05, o.finish ? soft(lin(DOOR_FINISHES[o.finish].color)) : DOOR); // входната е затворена, вътрешните пускат светлина
       if (w.type === 'exterior' && o.type !== 'entrance' && o.type !== 'door') {
         const ux = (bx - ax) / L, uz = (bz - az) / L, m = (s + e) / 2, k = (e - s) / 2 - 0.05, v = (b - a) / 2 - 0.05;
         portals.push({ c: [ax + ux * m, y0 + (a + b) / 2, az + uz * m], u: [ux * k, 0, uz * k], v: [0, v, 0], n: [-uz, 0, ux] });
@@ -117,7 +118,7 @@ export function giInput(plan: Plan, sky: Float32Array, sunDir: THREE.Vector3, su
   const poly = (p: [number, number][]) => p.map(([x, y]) => [M(x), M(y)] as [number, number]);
   const slabs = l.rooms.flatMap((r) => [
     { poly: poly(r.polygon), y0: y0 - 0.06, y1: y0, alb: soft(averageColor(r.floor_material)) },
-    { poly: poly(r.polygon), y0: y0 + H, y1: y0 + H + 0.4, alb: CEIL },
+    { poly: poly(r.polygon), y0: y0 + H, y1: y0 + H + 0.4, alb: r.ceiling_color ? soft(lin(r.ceiling_color)) : CEIL },
   ]);
   return {
     min: [x0 - 1, y0 - 0.1, z0 - 1], max: [x1 + 1, y0 + H + 0.3, z1 + 1], boxes, slabs, portals, lamps, rooms: l.rooms.map((r) => poly(r.polygon)), sky,
