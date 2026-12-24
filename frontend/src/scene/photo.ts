@@ -120,7 +120,8 @@ function viewFrom(h: NonNullable<ReturnType<typeof getHandle>>, W = 3072): THREE
   return t;
 }
 
-const isGlass = (m: THREE.MeshPhysicalMaterial) => m.transmission > 0 || (m.transparent && m.opacity < 0.7);
+/** прозирното перде е плат, не матирано стъкло: през дупките му се вижда гледката */
+const isGlass = (m: THREE.MeshPhysicalMaterial) => !(m.defines && 'GI_SHEER' in m.defines) && (m.transmission > 0 || (m.transparent && m.opacity < 0.7));
 
 /**
  * Библиотеката брои по един материал на мрежа. Мрежа с няколко материала измества всички след нея
@@ -255,6 +256,19 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
     step: () => pt.renderSample(),
     samples: () => Math.floor(pt.samples),
     exposure: (v: number) => void (gl.toneMappingExposure = v),
+    /** Колко светла е картината: средата от осреднени квадратчета, за да не я заблуди нито шумът, нито лампата. */
+    level: () => {
+      const t = (pt as unknown as { target: THREE.WebGLRenderTarget }).target, cols = 24, rows = 14, bw = Math.floor(t.width / cols), bh = Math.min(6, Math.floor(t.height / rows)), row = new Float32Array(bw * cols * bh * 4), all: number[] = [];
+      for (let r = 0; r < rows; r++) {
+        gl.readRenderTargetPixels(t, 0, Math.floor(((r + 0.5) * t.height) / rows - bh / 2), bw * cols, bh, row);
+        for (let c = 0; c < cols; c++) {
+          let sum = 0;
+          for (let y = 0; y < bh; y++) for (let x = c * bw; x < (c + 1) * bw; x++) { const k = (y * bw * cols + x) * 4; sum += Math.min(4, row[k] * 0.3 + row[k + 1] * 0.6 + row[k + 2] * 0.1); }
+          all.push(sum / (bw * bh));
+        }
+      }
+      return all.sort((a, b) => a - b)[all.length >> 1];
+    },
     stop: () => {
       // dispose() в тази версия на библиотеката хвърля грешка; картата се освобождава от forceContextLoss по-долу
       try {
