@@ -16,6 +16,9 @@ interface Props {
 const poly = (p: Pt[]) => p.map((q) => q.join(',')).join(' ');
 
 /** Архитектурен 2D план: мащаб 1 единица = 1 cm. Мебелите се влачат, стъпката е 5 cm. */
+/** отгоре се вижда най-високото: килимът остава под леглото */
+const topOf = (i: Item) => (i.elevation ?? 0) + itemSize(i)[2];
+
 export function Plan2D({ plan, selection, onSelect, onMove }: Props) {
   const svg = useRef<SVGSVGElement>(null);
   const [zoom, setZoom] = useState(1);
@@ -92,7 +95,7 @@ export function Plan2D({ plan, selection, onSelect, onMove }: Props) {
         {lvl.rooms.map((r) => (
           <polygon key={r.id} points={poly(r.polygon)} fill={fill(r.floor_material)} className={selection?.kind === 'room' && selection.id === r.id ? 'p2-room on' : 'p2-room'} onPointerDown={down('pan', r.id, pan)} />
         ))}
-        {[...(lvl.items ?? [])].sort((a, b) => (a.elevation ?? 0) - (b.elevation ?? 0)).map(item)}
+        {[...(lvl.items ?? [])].sort((a, b) => topOf(a) - topOf(b)).map(item)}
         {lvl.walls.map((w) => <line key={w.id} x1={w.start[0]} y1={w.start[1]} x2={w.end[0]} y2={w.end[1]} strokeWidth={w.thickness} className="p2-wall" />)}
         {lvl.walls.flatMap((w) => {
           const L = Math.hypot(w.end[0] - w.start[0], w.end[1] - w.start[1]) || 1, a = (Math.atan2(w.end[1] - w.start[1], w.end[0] - w.start[0]) * 180) / Math.PI;
