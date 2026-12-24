@@ -238,7 +238,13 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
     });
   }, [nodes, mats, key]);
   useEffect(() => () => cars.forEach((m) => { m.geometry.dispose(); m.dispose(); }), [cars]);
-  /** Подът на етажа: в „Макет“ сградата е отрязана на нивото на апартамента. */
+  /** Подът на етажа: в „Макет“ сградата е отрязана на нивото на апартамента; бетонът е на петна, с фуги през 6 m. */
+  const deck = useMemo(() => new THREE.ShaderMaterial({
+    uniforms: { tone: { value: new THREE.Color(key === 'night' ? '#16181c' : key === 'gold' ? '#a39a90' : '#a9a8a4') } }, side: THREE.DoubleSide, vertexShader: WORLD,
+    fragmentShader: `uniform vec3 tone; varying vec3 w; ${NOISE} float line(float x) { float d = abs(fract(x / 6.0) - 0.5) * 6.0, k = fwidth(x); return smoothstep(2.985 - k, 2.985 + k, d); }
+      void main() { vec3 g = vec3(w.x, 0.0, w.z); float n = noise(g * 0.35) * 0.5 + noise(g * 1.7) * 0.3 + noise(g * 9.0) * 0.2; gl_FragColor = vec4(tone * (0.8 + 0.4 * n) * (1.0 - 0.35 * max(line(w.x), line(w.z))), 1.0);${END}}`,
+  }), [key]);
+  useEffect(() => () => deck.dispose(), [deck]);
   const plate = useMemo(() => new THREE.ShapeGeometry(new THREE.Shape((outside.own as P2[]).map(([x, z]) => new THREE.Vector2(x, -z)))), []);
   const trees = useMemo(() => {
     const g = new THREE.InstancedBufferGeometry(), t = outside.trees as number[][];
@@ -253,7 +259,7 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
     <group position={[0, -drop, 0]}>
       <mesh material={mats.flat} position={[site.ground[0], 0, site.ground[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-6} raycast={() => null}><planeGeometry args={[300, 300]} /></mesh>
       {parts.map((p) => <mesh key={p.name} geometry={p.g} matrix={p.m} matrixAutoUpdate={false} material={mats[p.name as 'own']} renderOrder={p.name.endsWith('rail') ? 1 : 0} raycast={() => null} />)}
-      {cutaway && <mesh geometry={plate} position={[0, drop - 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}><meshBasicMaterial color={key === 'night' ? '#16181c' : key === 'gold' ? '#a39a90' : '#b9babb'} side={THREE.DoubleSide} /></mesh>}
+      {cutaway && <mesh geometry={plate} position={[0, drop - 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null} material={deck} />}
       {cars.map((m, i) => <primitive key={i} object={m} />)}
       <mesh geometry={trees} material={mats.leaf} frustumCulled={false} raycast={() => null} />
     </group>

@@ -163,7 +163,7 @@ SC = np.array(solid.c); kind = np.zeros(len(SC), np.uint8)                      
 for k, n in enumerate(("wood", "tile"), 1): kind[abs(SC - np.array(C[n])).max(1) < 1e-6] = k
 kind[abs(SC - np.array(C["roof"])).max(1) < 1e-6] = 4; kind[abs(SC - np.array(C["bronze"])).max(1) < 1e-6] = 5
 for k in hedges: kind[k:k + 24] = 3
-if ONLY in (None, "bake"): np.savez(OUT + "/outside.npz", kind=kind, solid=toapp(P), index=I, glass=toapp(g), tone=np.array(glass.c, np.float32), **{"b_" + k: v for k, v in data.items()}); json.dump(dict(cars=CARS, trees=trees, species=SP, own=OWN_N, ring=[[round(float(v), 2) for v in app(*p)] for p in OWN.exterior.coords[:-1]]), open(OUT + "/outside.json", "w")); log("saved")
+if ONLY in (None, "bake"): np.savez(OUT + "/outside.npz", kind=kind, albedo=SC.astype(np.float32), solid=toapp(P), index=I, glass=toapp(g), tone=np.array(glass.c, np.float32), **{"b_" + k: v for k, v in data.items()}); json.dump(dict(cars=CARS, trees=trees, species=SP, own=OWN_N, ring=[[round(float(v), 2) for v in app(*p)] for p in OWN.exterior.coords[:-1]]), open(OUT + "/outside.json", "w")); log("saved")
 if ONLY == "bake": sys.exit()
 # --- земята отгоре и дърветата като картинки
 R.film_transparent = True; Y.use_denoising = True; Y.denoiser = "OPENIMAGEDENOISE"; S.view_settings.view_transform = "Raw"; R.image_settings.media_type = "MULTI_LAYER_IMAGE"; R.image_settings.file_format = "OPEN_EXR_MULTILAYER"; R.image_settings.color_depth = "32"; so.visible_camera = go.visible_camera = False; bpy.context.view_layer.use_pass_z = True
