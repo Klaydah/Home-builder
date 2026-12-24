@@ -5,7 +5,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.prepared import prep
 import flora, town, towers
-from lib import BASE, GEO, Mesh, Nodes, height, instance, library, lin, load_model, pbr, simple, world
+from lib import BASE, EYE, GEO, HOME, Mesh, Nodes, height, instance, library, lin, load_model, pbr, simple, world
 
 T0 = time.time(); log = lambda *a: print(f"{time.time() - T0:.0f}s", *a, flush=True)
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; rng = random.Random(7)
@@ -32,13 +32,17 @@ for k, paint in (("c1", "body"), ("c1", "body"), ("c1", "body"), ("c2", "body"),
         for a, b in zip(P[k].objects, c.objects):
             if a.parent: b.parent = c.objects[list(P[k].objects).index(a.parent)]; b.matrix_parent_inverse = a.matrix_parent_inverse.copy()
         cars.append(c)
+SPORT = cars[24:32]; EX, EY = world(*EYE[:2])
 def car(x, y, z, a):
-    s = rng.choice(((1, 1, 1), (1, .93, 1.12), (1.03, .97, 1.2), (1.05, 1, 1.3))); instance(rng.choice(cars), (x, y, z), a + math.pi / 2 + rng.gauss(0, .02), s, misc)
+    """Спортните коли са рядкост, а пред прозорците ги няма: кварталът кара хечбек."""
+    s = rng.choice(((1, 1, 1), (1, .93, 1.12), (1.03, .97, 1.2), (1.05, 1, 1.3))); c = rng.choice(cars)
+    if c in SPORT and (math.hypot(x - EX, y - EY) < 160 or rng.random() < .7): c = rng.choice(cars[:24])
+    instance(c, (x, y, z), a + math.pi / 2 + rng.gauss(0, .02), s, misc)
 log("models")
 
 # --- комплексът
 B = [b for b in town.load("building") if b["num_floors"] == 12]; T = [q for b in B for q in town.polys(town.geom(b)) if math.hypot(q.centroid.x, q.centroid.y) < 170]
-mine = min(T, key=lambda q: math.hypot(q.centroid.x - 4.9, q.centroid.y - 7.8))
+mine = min(T, key=lambda q: math.hypot(q.centroid.x - HOME[0], q.centroid.y - HOME[1]))
 for i, q in enumerate(T): towers.tower(f"tower{i}", list(q.exterior.coords), 3 + i, own if q is mine else neigh, props=P)
 log("towers", len(T))
 town.terrain(); town.houses(None); log("houses")
@@ -51,10 +55,10 @@ pave = pbr("pave", "stone_paving", 1.6, (.72, .7, .67), 1., 1.4); asph = simple(
 n = Nodes("ground"); g = n.n("ShaderNodeNewGeometry").outputs["Position"]
 slots = near.buffer(0)
 aisle = unary_union([p.buffer(8.2, cap_style="flat") for p in park]).difference(blocks.buffer(3)).difference(inner.buffer(-6)) if park else Point(0, 0).buffer(.1)
-hard = unary_union([near, aisle]).difference(blocks.buffer(2.5)).difference(inner.buffer(-9)); side = hard.buffer(1.9).difference(hard).difference(others)
+hard = unary_union([near, aisle]).buffer(2.2).buffer(-2.2).difference(blocks.buffer(2.5)).difference(inner.buffer(-9)).difference(others.buffer(.6)); side = hard.buffer(1.9).difference(hard).difference(others).buffer(-.7).buffer(.7)
 apron = blocks.buffer(1.9).difference(blocks.buffer(-1)); pools = [town.geom(r).buffer(0) for f in ("infrastructure", "water") for r in town.load(f) if "pool" in (r["class"] or "") and town.geom(r).distance(Point(0, 0)) < 140]; pool_zone = unary_union([p.buffer(2.6) for p in pools])
 walk = walk.difference(pool_zone); green = site.buffer(1).union(inner).difference(unary_union([hard, side, blocks, walk, apron, pool_zone]))
-town.flat(hard, asph, .02, "asphalt"); town.flat(side, pave, .14, "sidewalk"); town.kerb(side, -.1, .14, cc, "kerbs"); town.flat(unary_union([walk, apron]).difference(hard).difference(side).difference(blocks.buffer(-1)), pave, .1, "walks"); town.flat(green, lawn, .06, "lawn"); town.kerb(green, -.05, .11, cc, "edging")
+town.flat(hard, asph, .02, "asphalt"); town.flat(side, pave, .14, "sidewalk"); town.kerb(side, -.1, .14, cc, "kerbs"); town.flat(unary_union([walk, apron]).difference(hard).difference(side).difference(blocks.buffer(-1)), pave, .1, "walks"); town.flat(green, lawn, .06, "lawn"); rough = Point(EX, EY).buffer(230).difference(unary_union([green, hard, side, blocks.buffer(1.9), others, walk, pool_zone])).buffer(-.3); town.flat(rough, pbr("rough", "lawn", 3.1, (.5, .5, .32), uv=True), .05, "rough"); town.kerb(green, -.05, .11, cc, "edging")
 far_u = unary_union([f for f in far]).difference(hard.buffer(1)); town.flat(far_u, simple("asphalt2", "#5a5a5a", .92, vary=.15), .3, "far_roads", drape=True); log("roads")
 # пътна маркировка
 m = Mesh(); white = simple("paintline", "#dcdcd6", .7, vary=.06)
@@ -72,7 +76,7 @@ for g in park:
             q = a + u * t + o * s * 5.4
             if hard.contains(Point(*q)): m.box(q, o, u, -2.4, 2.4, -.05, .05, .024, .028)
             q = a + u * (t + 1.25) + o * s * 5.5
-            if rng.random() < .72 and hard.contains(Point(*q).buffer(1.6)) and near.intersection(Point(*q)).is_empty: car(*q, .02, math.atan2(o[1], o[0]) + (0 if rng.random() < .5 else math.pi))
+            if rng.random() < .6 and hard.contains(Point(*q).buffer(1.6)) and near.intersection(Point(*q)).is_empty: car(*q, .02, math.atan2(o[1], o[0]) + (0 if rng.random() < .5 else math.pi))
 m.build("lines", white)
 nc = 0
 for g, c, d in axes:                                                             # движение и паркирали край тротоара
@@ -80,8 +84,9 @@ for g, c, d in axes:                                                            
     L = g.length; w = town.WIDTH[c]; t = rng.uniform(0, 20)
     while t < L - 2:
         a, b = np.array(g.interpolate(t).coords[0]), np.array(g.interpolate(t + 2).coords[0]); u = (b - a) / (math.hypot(*(b - a)) or 1); o = np.array([u[1], -u[0]]); big = c in ("primary", "trunk", "motorway")
+        q0 = a
         for s in (-1, 1):
-            if rng.random() < (.62 if big else .3 if c != "service" else .12):
+            if rng.random() < (.62 if big else .3 if c != "service" else 0 if math.hypot(q0[0] - EX, q0[1] - EY) < 75 else .12):
                 off = s * (rng.choice((.18, .38)) * w if big else w / 2 - 1.05); q = a + o * off
                 if not (d < 200 and inner.contains(Point(*q))): car(*q, float(height(*q)) + (.03 if d < 420 else .32), math.atan2(u[1], u[0]) + (0 if s > 0 else math.pi)); nc += 1
         t += rng.uniform(7, 30) if big else rng.uniform(6, 16)
@@ -132,15 +137,43 @@ for g, d in foot:
         instance(lamp, (*q, .08), an, 1, misc); LAMPS.append((*(q - o * .3), 3.75))
         if rng.random() < .55: q = a + o * 1.95 + u * 2.5; instance(bench, (*q, .08), an, 1, misc)
 pg.build("pergola", wood); log("park", len(LAMPS))
+# --- високите улични стълбове и далекопроводът, който се вижда на запад; местата на стълбовете са от картата
+mast = library("mast"); q = Mesh(); flora.tube(q, np.zeros(3), np.array([0, 0, 8.6]), .085, .05, 12); flora.tube(q, np.array([0, 0, 8.55]), np.array([0, 1.7, 9.05]), .035, .03, 8); q.box((0, 1.9), (1, 0), (0, 1), -.13, .13, -.32, .34, 9.0, 9.09); q.build("mpost", towers.M["alu"], True, mast); q = Mesh(); q.quad((-.1, 1.62, 8.995), (-.1, 2.2, 8.995), (.1, 2.2, 8.995), (.1, 1.62, 8.995)); q.build("mled", towers.M["lampn"], coll=mast)
+for g, c, d in axes:
+    if d > 520 or c not in ("primary", "secondary", "tertiary", "trunk", "residential", "unclassified"): continue
+    for t in np.arange(8, g.length, 34):
+        a, b = np.array(g.interpolate(t).coords[0]), np.array(g.interpolate(min(t + 1, g.length)).coords[0]); u = b - a; u = u / (math.hypot(*u) or 1); o = np.array([u[1], -u[0]]); q = a + o * (town.WIDTH[c] / 2 + .9)
+        if hard.contains(Point(*q)) or others.contains(Point(*q)) or blocks.buffer(3).contains(Point(*q)): continue
+        instance(mast, (*q, float(height(*q)) + .05), math.atan2(-o[1], -o[0]) - math.pi / 2, 1, misc); LAMPS.append((*(q - o * 1.9), float(height(*q)) + 8.9))
+PY = [(-92, 883), (-256, 662), (-277, 475), (-264, 230), (-338, -57), (-267, -458), (-542, -533), (-880, -628), (-1160, -706)]; pyl, wire = Mesh(), Mesh(); ARMS = ((16.5, 3.4), (20.5, 4.4), (24.5, 3.2)); HP = 30.
+def frame(i):
+    a, b = np.array(PY[max(i - 1, 0)], float), np.array(PY[min(i + 1, len(PY) - 1)], float); u = (b - a) / math.hypot(*(b - a)); return np.array([*PY[i], float(height(*PY[i]))]), np.array([u[0], u[1], 0]), np.array([u[1], -u[0], 0])
+for i in range(len(PY)):
+    c, u, o = frame(i); w = lambda z: 2.4 * (1 - z / HP) ** 1.35 + .28; P4 = lambda z: [c + u * sx * w(z) + o * sy * w(z) + np.array([0, 0, z]) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]; Z = [0, 4.2, 8, 11.4, 14.2, 16.5, 18.6, 20.5, 22.6, 24.5, 27, HP]
+    for z0, z1 in zip(Z, Z[1:]):
+        A, B = P4(z0), P4(z1)
+        for k in range(4): j = (k + 1) % 4; flora.tube(pyl, A[k], B[k], .075, .07, 4); flora.tube(pyl, A[k], B[j], .035, .035, 4); flora.tube(pyl, A[j], B[k], .035, .035, 4); flora.tube(pyl, B[k], B[j], .035, .035, 4)
+    for z, L in ARMS:
+        for s in (-1, 1): tip = c + o * s * L + np.array([0, 0, z]); [flora.tube(pyl, p, tip, .05, .04, 4) for p in (c + o * s * w(z) + u * w(z) + np.array([0, 0, z]), c + o * s * w(z) - u * w(z) + np.array([0, 0, z]), c + o * s * w(z) + np.array([0, 0, z + 1.7]))]; flora.tube(pyl, tip, tip - np.array([0, 0, 1.6]), .07, .07, 5)
+    if i:
+        c0, _, o0 = frame(i - 1); span = math.dist(c0[:2], c[:2]); sag = span * span / 9500
+        for z, L in (*((z - 1.6, s * L) for z, L in ARMS for s in (-1, 1)), (HP, 0)):
+            A, B = c0 + o0 * L + np.array([0, 0, z]), c + o * L + np.array([0, 0, z]); pts = [A + (B - A) * t - np.array([0, 0, 4 * sag * t * (1 - t)]) for t in np.linspace(0, 1, 25)]; [flora.tube(wire, a, b, .022, .022, 3) for a, b in zip(pts, pts[1:])]
+pyl.build("pylons", simple("pylon", "#7f858a", .5, .7)); wire.build("wires", simple("wire", "#3b3d40", .5, .6)); log("line")
 
 # --- зеленина: дърветата са на местата си от OpenStreetMap
-ex, ey = world(8.6, 6.9); eye = Point(ex, ey); tr = [(town.geom(r).x, town.geom(r).y) for r in town.load("land") if r["class"] == "tree" and town.geom(r).distance(Point(0, 0)) < 2500]; N = 0; CARD = []
+ex, ey = world(*EYE[:2]); eye = Point(ex, ey); tr = [(town.geom(r).x, town.geom(r).y) for r in town.load("land") if r["class"] == "tree" and town.geom(r).distance(Point(0, 0)) < 2500]; N = 0; CARD = []
 road_p, oth_p = prep(hard.buffer(.4)), prep(others.buffer(1.2))
 for x, y in tr:
     d = math.hypot(x - ex, y - ey); inside = site.union(inner).contains(Point(x, y))
     if oth_p.contains(Point(x, y)): continue
     k = rng.choices(("lime", "maple", "plum", "col", "pine"), (4, 3, 1.5, 1, 1.2) if inside else (4, 5, .6, 1, .8))[0]; c = rng.choice(F[k]); s = rng.uniform(.72, .98) if inside else rng.uniform(1., 1.7); o = instance(c, (x, y, float(height(x, y)) + .05), rng.uniform(0, 6.28), s, cards if d < 48 else misc); N += 1
     if d < 48: o["card"] = len(CARD); CARD.append(o)
+rough_p = prep(rough.buffer(-1.2)); placed = [Point(x, y) for x, y in tr]
+for _ in range(900):                                                             # млади дръвчета по затревените ивици край паркинга и улиците
+    x, y = EX + rng.uniform(-170, 170), EY + rng.uniform(-170, 170); q = Point(x, y)
+    if math.hypot(x - EX, y - EY) < 49 or not rough_p.contains(q) or min(q.distance(p) for p in placed) < 9: continue
+    placed.append(q); kk = rng.choices(("lime", "maple", "col", "bush"), (4, 4, 1, 5))[0]; instance(rng.choice(F[kk]), (x, y, float(height(x, y)) + .05), rng.uniform(0, 6.28), rng.uniform(.5, .95) if kk != "bush" else rng.uniform(1., 2.2), misc)
 # храсти и жив плет край входовете и терасите на партера
 gp = prep(green.buffer(-.55))
 for q in T:

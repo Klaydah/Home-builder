@@ -4,8 +4,8 @@ export type Pt = [number, number];
 
 export type OpeningType = 'door' | 'entrance' | 'window' | 'balcony_door' | 'sliding_door' | 'opening';
 
-export type DoorFinish = 'white' | 'oak' | 'walnut' | 'anthracite' | 'glass' | 'black' | 'grey' | 'sage' | 'navy';
-export type DoorStyle = 'flat' | 'panel' | 'glazed';
+export type DoorFinish = 'white' | 'oak' | 'walnut' | 'walnut_light' | 'anthracite' | 'glass' | 'black' | 'grey' | 'sage' | 'navy';
+export type DoorStyle = 'flat' | 'panel' | 'glazed' | 'panes';
 /** turn: на панти; double: двукрила; slide: плъзга се; tilt: пада навътре отгоре; fixed: не се отваря */
 export type OpenMode = 'turn' | 'double' | 'slide' | 'tilt' | 'fixed';
 export type GlassKind = 'clear' | 'frosted' | 'ribbed' | 'bronze' | 'grey' | 'mirror';
@@ -38,6 +38,8 @@ export interface Opening {
   hinge?: 'left' | 'right';
   glass?: GlassKind;
   frame?: FrameKind;
+  /** брой крила на прозореца; без него следва от ширината */
+  panes?: number;
 }
 
 /** Покритие на стена: цвят боя или облицовка от catalog/materials.json. */

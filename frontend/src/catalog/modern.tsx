@@ -4,10 +4,12 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { roundedBox } from '../lib/rounded';
 import { veneerMaterial, getMaterial, getMaterialDef } from '../materials/library';
 import { GLASS, glassMaterial } from '../scene/materials';
+import { globesOf, trayOf } from '../lib/lamps';
+import { Mirror } from '../scene/Mirror';
 import { Hinge, Slide } from '../scene/Motion';
 import type { Builder } from './builders';
 import { slabMaterial } from './builders';
-import { Box, CHROME, DARK, Door, Drum, Shell } from './openables';
+import { Box, CHROME, DARK, Door, Shell } from './openables';
 
 /**
  * Модерен апартамент: окачен таван с LED лента, осветени витрини, перално в дървен корпус, климатик.
@@ -16,7 +18,7 @@ import { Box, CHROME, DARK, Door, Drum, Shell } from './openables';
 const LED = '#ffd9a6';
 const leds = new Map<string, THREE.MeshStandardMaterial>();
 /** Самата лента: свети, когато е включена. */
-function led(color: string, on = true) {
+export function led(color: string, on = true) {
   const k = color + on;
   let m = leds.get(k);
   if (!m) leds.set(k, (m = new THREE.MeshStandardMaterial({ color: '#f4efe6', emissive: color, emissiveIntensity: on ? 2.2 : 0, roughness: 0.5 })));
@@ -25,7 +27,7 @@ function led(color: string, on = true) {
 /** Мекото петно от лентата по тавана или стената: ярко при v = 1, изчезва при v = 0. */
 let fade: THREE.Texture | null = null;
 const glows = new Map<string, THREE.MeshBasicMaterial>();
-function glow(color: string, k: number) {
+export function glow(color: string, k: number) {
   if (!fade) {
     const c = document.createElement('canvas'), g = (c.width = 4, c.height = 128, c.getContext('2d')!), l = g.createLinearGradient(0, 0, 0, 128);
     for (let i = 0; i <= 8; i++) { const v = Math.round(255 * (1 - i / 8) ** 2.2); l.addColorStop(i / 8, `rgb(${v},${v},${v})`); }
@@ -37,12 +39,12 @@ function glow(color: string, k: number) {
   if (!m) glows.set(id, (m = new THREE.MeshBasicMaterial({ map: fade, color: new THREE.Color(color).multiplyScalar(k), blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, side: THREE.DoubleSide })));
   return m;
 }
-const noExport = { noExport: true };
+export const noExport = { noExport: true };
 
 /* ---------- таван ---------- */
 /** Окачен таван: рамка от гипсокартон край стените, а в процепа над нея е скрита LED лента. h е колко слиза. */
 const ceiling_tray: Builder = ({ w, d, h, c, open = false }) => {
-  const r = Math.min(0.38, w * 0.2, d * 0.2), t = Math.min(0.055, h * 0.5), iw = w - 2 * r, id = d - 2 * r, reach = Math.min(0.75, iw / 2, id / 2);
+  const { r, spots } = useMemo(() => trayOf(w, d), [w, d]), t = Math.min(0.055, h * 0.5), iw = w - 2 * r, id = d - 2 * r, reach = Math.min(0.75, iw / 2, id / 2);
   const g = useMemo(() => {
     const s = new THREE.Shape([[-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([x, y]) => new THREE.Vector2(x, y)));
     s.holes = [new THREE.Path([[-iw / 2, -id / 2], [-iw / 2, id / 2], [iw / 2, id / 2], [iw / 2, -id / 2]].map(([x, y]) => new THREE.Vector2(x, y)))];
@@ -58,10 +60,6 @@ const ceiling_tray: Builder = ({ w, d, h, c, open = false }) => {
     };
     return mergeGeometries([quad(iw, 0, -id / 2, 0), quad(iw, 0, id / 2, Math.PI), quad(id, -iw / 2, 0, Math.PI / 2), quad(id, iw / 2, 0, -Math.PI / 2)])!;
   }, [iw, id, h, reach]);
-  const spots: [number, number][] = [];
-  const nx = Math.max(1, Math.round(w / 1.3)), nz = Math.max(1, Math.round(d / 1.3));
-  for (let i = 0; i < nx; i++) for (const s of [-1, 1]) spots.push([-w / 2 + ((i + 0.5) * w) / nx, s * (d / 2 - r / 2)]);
-  for (let i = 1; i < nz - 1; i++) for (const s of [-1, 1]) spots.push([s * (w / 2 - r / 2), -d / 2 + ((i + 0.5) * d) / nz]);
   const strip = led(c.led, open);
   return (
     <group>
@@ -87,12 +85,11 @@ const led_strip: Builder = ({ w, d, h, c, open = false }) => (
 );
 /** Три стъклени глобуса на различна височина; размерът е на цялата група. */
 const pendant_trio: Builder = ({ w, h, c, open = false }) => {
-  const r = Math.min(0.105, w * 0.22), R = w / 2 - r;
+  const { r, at } = useMemo(() => globesOf(w, h), [w, h]);
   return (
     <group>
       <mesh position={[0, h - 0.0125, 0]} castShadow><cylinderGeometry args={[w * 0.36, w * 0.36, 0.025, 48]} /><meshStandardMaterial color={c.body} roughness={0.3} metalness={0.85} /></mesh>
-      {[0, 0.27, 0.54].map((k, i) => {
-        const a = (i / 3) * Math.PI * 2 + 0.5, x = Math.cos(a) * R, z = Math.sin(a) * R, y = r + h * k;
+      {at.map(([x, y, z], i) => {
         return (
           <group key={i} position={[x, 0, z]}>
             <mesh position-y={(y + r + h) / 2}><cylinderGeometry args={[0.0025, 0.0025, h - y - r, 6]} /><meshStandardMaterial color="#141414" /></mesh>
@@ -114,8 +111,8 @@ const GLASSWARE: [number, number][][] = [
 ];
 const lathes = new Map<number, THREE.BufferGeometry>();
 const ware = (i: number) => { let g = lathes.get(i); if (!g) lathes.set(i, (g = new THREE.LatheGeometry(GLASSWARE[i].map(([x, y]) => new THREE.Vector2(x, y)), 28))); return g; };
-const neutralWare = ['#f4f4f2', '#c3c7ca', '#8b9196', '#e2e4e5'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, side: THREE.DoubleSide }));
-const clearWare = new THREE.MeshPhysicalMaterial({ color: '#e9f3f6', roughness: 0.04, transparent: true, opacity: 0.38, side: THREE.DoubleSide, depthWrite: false });
+const neutralWare = ['#46484a', '#a9a9a7', '#c9c7c3', '#6b6d6f'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.45, side: THREE.DoubleSide }));
+const clearWare = new THREE.MeshPhysicalMaterial({ color: '#f2f7f8', roughness: 0.03, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false });
 const ceramics = ['#e8e2d6', '#a9765a', '#39424a', '#8f9a85'].map((color) => new THREE.MeshStandardMaterial({ color, roughness: 0.5, side: THREE.DoubleSide }));
 /** Стъклена врата с тънка рамка. */
 function GlassDoor({ x, y, z, w, h, open, frame, side = -1 }: { x: number; y: number; z: number; w: number; h: number; open: boolean; frame: string; side?: 1 | -1 }) {
@@ -137,7 +134,7 @@ function CaseLight({ w, h, d, y, color = LED }: { w: number; h: number; d: numbe
     <>
       {[-1, 1].map((s) => <mesh key={s} position={[s * (w / 2 - 0.024), y + h / 2, d / 2 - 0.05]} material={led(color)}><boxGeometry args={[0.006, h - 0.05, 0.01]} /></mesh>)}
       {[-1, 1].map((s) => <mesh key={`g${s}`} position={[s * (w / 4), y + h / 2, -d / 2 + 0.022]} rotation-z={(-s * Math.PI) / 2} material={glow(color, 0.34)} userData={noExport} raycast={() => null}><planeGeometry args={[h - 0.04, w / 2 - 0.02]} /></mesh>)}
-      <pointLight position={[0, y + h * 0.7, d / 2 - 0.08]} intensity={0.35} distance={1.6} decay={1.8} color={color} />
+      <pointLight position={[0, y + h * 0.7, d / 2 - 0.08]} intensity={0.16} distance={1.6} decay={1.8} color={color} />
     </>
   );
 }
@@ -193,20 +190,6 @@ const wine_cabinet: Builder = ({ w, d, h, c, open = false }) => {
 };
 
 /* ---------- кухня и перално ---------- */
-/** Пералня и сушилня една над друга в дървен корпус; уредите остават бели. */
-const laundry_case: Builder = ({ w, d, h, c, open = false }) => {
-  const t = 0.025, iw = w - 2 * t - 0.01, mh = 0.85, dd = Math.min(d - 0.04, 0.6), y1 = 0.06, y2 = y1 + mh + 0.05, top = y2 + mh + 0.02;
-  return (
-    <group>
-      <Box w={t} h={h} d={d} x={-w / 2 + t / 2} color={c.body} /><Box w={t} h={h} d={d} x={w / 2 - t / 2} color={c.body} />
-      <Box w={w - 2 * t} h={t} d={d} y={h - t} color={c.body} /><Box w={w - 2 * t} h={y1} d={d - 0.04} z={-0.02} color={c.body} />
-      <Box w={w - 2 * t} h={0.03} d={d} y={y1 + mh + 0.01} color={c.body} /><Box w={w - 2 * t} h={0.012} d={0.012 + d * 0.98} y={h / 2} z={0} color={c.body} />
-      <Box w={w - 2 * t} h={h} d={0.012} z={-d / 2 + 0.006} color={c.body} />
-      {[y1, y2].map((y) => <group key={y} position={[0, y, d / 2 - 0.02 - dd / 2]}><Drum w={iw} d={dd} h={mh - 0.01} open={open} color="#f3f4f4" /></group>)}
-      {h - top > 0.12 && <Door x={-w / 2 + t} y={top} z={d / 2 - 0.012} w={w - 2 * t} h={h - t - top} open={open} color={c.body} handle={null} />}
-    </group>
-  );
-};
 /** Плот без шкаф: над съдомиялна или пералня. */
 const worktop: Builder = ({ w, d, h, mats }) => <mesh position-y={h / 2} castShadow receiveShadow geometry={roundedBox(w, h, d)} material={slabMaterial(mats?.top ?? 'quartz_white', w, d)} />;
 /** Гръб между плота и горните шкафове, или облицовка на стена. */
@@ -339,13 +322,35 @@ const walkin_shower: Builder = ({ w, d, h, mats, open = false }) => {
     </group>
   );
 };
-const led_mirror: Builder = ({ w, d, h, c, open = false }) => (
-  <group>
-    <mesh position={[0, h / 2, -d / 4]} material={led(c.led, open)}><boxGeometry args={[w - 0.03, h - 0.03, d / 2]} /></mesh>
-    <mesh position={[0, h / 2, d / 4]}><boxGeometry args={[w, h, d / 2]} /><meshStandardMaterial color="#cdd6da" metalness={1} roughness={0.03} /></mesh>
-  </group>
-);
+/** Огледало, осветено по краищата: матирана лента в стъклото и меко сияние по стената зад него. */
+const led_mirror: Builder = ({ w, d, h, c, open = false }) => {
+  const g = useMemo(() => {
+    const r = Math.min(0.03, w * 0.08), rect = (S: THREE.Path, k: number, q: number) => {
+      const a = w / 2 - k, b = h / 2 - k;
+      S.moveTo(-a + q, -b); S.lineTo(a - q, -b); S.absarc(a - q, -b + q, q, -Math.PI / 2, 0); S.lineTo(a, b - q); S.absarc(a - q, b - q, q, 0, Math.PI / 2); S.lineTo(-a + q, b); S.absarc(-a + q, b - q, q, Math.PI / 2, Math.PI); S.lineTo(-a, -b + q); S.absarc(-a + q, -b + q, q, Math.PI, Math.PI * 1.5);
+      return S;
+    };
+    const out = rect(new THREE.Shape(), 0, r) as THREE.Shape, band = rect(new THREE.Shape(), 0.012, r - 0.008) as THREE.Shape;
+    band.holes = [rect(new THREE.Path(), 0.028, Math.max(0.002, r - 0.022))];
+    const e = 0.16, W = w + 2 * e, H = h + 2 * e, quad = (L: number, x: number, y: number, rot: number) => {
+      const q = new THREE.BufferGeometry(), a = L / 2, i = a - e;
+      q.setAttribute('position', new THREE.Float32BufferAttribute([-i, 0, 0, i, 0, 0, a, e, 0, -i, 0, 0, a, e, 0, -a, e, 0], 3));
+      q.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0], 2));
+      return q.rotateZ(rot).translate(x, y, 0);
+    };
+    const halo = mergeGeometries([quad(W, 0, h / 2, 0), quad(W, 0, -h / 2, Math.PI), quad(H, -w / 2, 0, Math.PI / 2), quad(H, w / 2, 0, -Math.PI / 2)])!;
+    return { glass: new THREE.ShapeGeometry(out, 10), back: new THREE.ExtrudeGeometry(out, { depth: d - 0.002, bevelEnabled: false, curveSegments: 10 }), band: new THREE.ShapeGeometry(band, 10), halo };
+  }, [w, h, d]);
+  return (
+    <group position-y={h / 2}>
+      <mesh geometry={g.back} position-z={-d / 2} castShadow><meshStandardMaterial color="#202224" metalness={0.5} roughness={0.4} /></mesh>
+      <group position-z={d / 2 - 0.0015}><Mirror w={w} h={h} geometry={g.glass} /></group>
+      <mesh geometry={g.band} position-z={d / 2 + 0.0004} material={led(c.led, open)} />
+      {open && <mesh geometry={g.halo} position-z={-d / 2 + 0.004} material={glow(c.led, 0.5)} userData={noExport} raycast={() => null} />}
+    </group>
+  );
+};
 
 export const modernBuilders: Record<string, Builder> = {
-  ceiling_tray, led_strip, pendant_trio, vitrine, wine_cabinet, laundry_case, worktop, backsplash, induction, hood_slim, tall_cabinet, wardrobe_glass, slat_panel, drum_table, ac_split, walkin_shower, led_mirror,
+  ceiling_tray, led_strip, pendant_trio, vitrine, wine_cabinet, worktop, backsplash, induction, hood_slim, tall_cabinet, wardrobe_glass, slat_panel, drum_table, ac_split, walkin_shower, led_mirror,
 };

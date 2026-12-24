@@ -6,8 +6,13 @@ import { M } from '../lib/geometry';
 import { loadSky } from '../scene/worlds';
 import { Items } from '../scene/Items';
 import { installGi } from '../gi/shader';
+import { mirrorMetal, restMirrors } from '../scene/Mirror';
 
 installGi();
+restMirrors(true);
+mirrorMetal.metalness = 0.15; // на снимката в каталога огледалото не отразява чужда поляна
+mirrorMetal.roughness = 0.2;
+mirrorMetal.color.set('#bccbd2');
 /** Само за разработка (?thumbs): снима всеки артикул за каталога. Пуска го tools/assets/thumbs.py. */
 function Stage({ id }: { id: string }) {
   const { scene, camera } = useThree();

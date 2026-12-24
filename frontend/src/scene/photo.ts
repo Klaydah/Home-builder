@@ -152,6 +152,7 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
     if (hit) return hit;
     const m = src.clone() as THREE.MeshPhysicalMaterial & { castShadow?: boolean };
     if (isGlass(m)) {
+      if (m.blending === THREE.CustomBlending) { m.color.set('#f4faf9'); m.blending = THREE.NormalBlending; } // прозрачното стъкло в сайта е само отблясък
       m.transmission = 1;
       m.thickness = 0;
       m.opacity = 1;

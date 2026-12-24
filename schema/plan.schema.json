@@ -143,6 +143,7 @@
             "white",
             "oak",
             "walnut",
+            "walnut_light",
             "anthracite",
             "glass",
             "black",
@@ -156,9 +157,10 @@
           "enum": [
             "flat",
             "panel",
-            "glazed"
+            "glazed",
+            "panes"
           ],
-          "description": "Крило: гладко, касетирано или остъклено"
+          "description": "Крило: гладко, касетирано, остъклено или с три матови стъкла в черни рамки"
         },
         "mode": {
           "enum": [
@@ -206,6 +208,12 @@
             "walnut"
           ],
           "default": "anthracite"
+        },
+        "panes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "Брой крила на прозореца; без него следва от ширината, по 90 cm"
         }
       }
     },

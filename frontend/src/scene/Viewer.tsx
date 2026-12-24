@@ -216,7 +216,7 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
       {quality === 'fast' && <PerformanceMonitor onDecline={() => setSlow(true)} />}
       {quality === 'high' && (
         <EffectComposer multisampling={4}>
-          <N8AO aoRadius={0.5} intensity={2.8} distanceFalloff={0.25} halfRes />
+          <N8AO aoRadius={0.22} intensity={1.5} distanceFalloff={0.3} halfRes />
           <ToneMapping mode={ToneMappingMode.AGX} />
           {/* AgX е мек като суров кадър; това е „проявяването“ */}
           <BrightnessContrast brightness={-0.02} contrast={0.13} />

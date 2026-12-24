@@ -218,7 +218,7 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
   }, []);
   return (
     <group position={[0, -drop, 0]}>
-      <mesh material={mats.flat} position={[4, 0, 20]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-6} raycast={() => null}><planeGeometry args={[300, 300]} /></mesh>
+      <mesh material={mats.flat} position={[site.ground[0], 0, site.ground[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-6} raycast={() => null}><planeGeometry args={[300, 300]} /></mesh>
       {parts.map((p) => <mesh key={p.name} geometry={p.g} matrix={p.m} matrixAutoUpdate={false} material={mats[p.name as 'own']} renderOrder={p.name.endsWith('rail') ? 1 : 0} raycast={() => null} />)}
       {cutaway && <mesh geometry={plate} position={[0, drop - 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}><meshBasicMaterial color={key === 'night' ? '#16181c' : key === 'gold' ? '#a39a90' : '#b9babb'} side={THREE.DoubleSide} /></mesh>}
       <mesh geometry={trees} material={mats.leaf} frustumCulled={false} raycast={() => null} />

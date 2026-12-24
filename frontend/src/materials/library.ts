@@ -148,9 +148,11 @@ export function neutralTint(hex: string, map?: THREE.Texture | null): THREE.Colo
 const WOODS = new Set(['#9c6b43', '#b78a5c', '#8a5a36', '#6b4830', '#b8895a', '#5c3a24', '#6e4a2c', '#5b3d28', '#a8a49d']);
 export const isWood = (color?: string) => !!color && WOODS.has(color);
 const VENEER: Record<string, 'veneer_oak' | 'veneer_oak_grey' | 'veneer_walnut' | 'veneer_teak'> = {
-  '#b78a5c': 'veneer_oak', '#b8895a': 'veneer_oak', '#9c6b43': 'veneer_teak', '#8a5a36': 'veneer_walnut', '#6b4830': 'veneer_walnut', '#5c3a24': 'veneer_walnut', '#6e4a2c': 'veneer_walnut', '#5b3d28': 'veneer_walnut', '#a8a49d': 'veneer_oak_grey',
+  '#b78a5c': 'veneer_oak', '#b8895a': 'veneer_oak', '#9c6b43': 'veneer_teak', '#8a5a36': 'veneer_walnut', '#6b4830': 'veneer_walnut', '#5c3a24': 'veneer_walnut', '#6e4a2c': 'veneer_walnut', '#5b3d28': 'veneer_walnut', '#a8a49d': 'veneer_oak_grey', '#99694a': 'veneer_walnut',
 };
 const DARKER = new Set(['#5c3a24', '#5b3d28', '#6b4830']);
+/** светлият орех е същата снимка, но по-светла и по-червеникава */
+const LIGHTER: Record<string, THREE.Color> = { '#99694a': new THREE.Color().setRGB(1.3, 1.27, 1.28) };
 const veneerMats = new Map<string, THREE.Material>();
 /** w×h: размер на най-голямата страна в метри; along = накъде върви шарката. Снимките са с вертикална шарка (без teak). */
 export function veneerMaterial(color: string, w: number, h: number, along: 'x' | 'y') {
@@ -165,7 +167,7 @@ export function veneerMaterial(color: string, w: number, h: number, along: 'x' |
     if (turn) { x.rotation = Math.PI / 2; x.repeat.set(r[1], r[0]); } else x.repeat.set(r[0], r[1]);
     x.offset.set((veneerMats.size * 0.37) % 1, (veneerMats.size * 0.61) % 1); // съседните врати не са копия
   }
-  m = new THREE.MeshPhysicalMaterial({ map, normalMap, roughnessMap, color: DARKER.has(color) ? '#b9a79b' : '#ffffff', normalScale: new THREE.Vector2(0.6, 0.6), roughness: def.roughness, clearcoat: 0.08, clearcoatRoughness: 0.45 });
+  m = new THREE.MeshPhysicalMaterial({ map, normalMap, roughnessMap, color: LIGHTER[color] ?? (DARKER.has(color) ? '#b9a79b' : '#ffffff'), normalScale: new THREE.Vector2(0.6, 0.6), roughness: def.roughness, clearcoat: 0.08, clearcoatRoughness: 0.45 });
   veneerMats.set(key, m);
   return m;
 }

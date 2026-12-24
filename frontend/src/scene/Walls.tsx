@@ -128,6 +128,15 @@ export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cu
       // колони в краищата, за да няма дупки в ъглите
       for (const [px, pz] of [[ax, az], [bx, bz]]) {
         out.push({ key: `${w.id}-post-${px}-${pz}`, position: [px, base + H / 2, pz], size: [t, H, t], rotY: 0, material: mat, shadow: true, wall: w.id });
+        // челото на колоната, което остава да се вижда в стая, е с нейната боя (по половини: от двете страни на ъгъла може да са различни стаи)
+        for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const half of [-1, 1]) {
+          const cx = px + (half * nz * t) / 4, cz = pz + (half * nx * t) / 4, r = level.rooms.find((q) => pointInPolygon([(cx + nx * (t / 2 + 0.03)) * 100, (cz + nz * (t / 2 + 0.03)) * 100], q.polygon));
+          if (!r) continue;
+          const coat = coatOf(r, w.id), th = coat.material ? 0.0095 : 0.0035, face = (k: string, h: number, y: number, d: number, m: THREE.Material) =>
+            out.push({ key: `${w.id}-${k}-${px}-${pz}-${nx}-${nz}-${half}`, position: [cx + nx * (t / 2 + d / 2), base + y, cz + nz * (t / 2 + d / 2)], size: nx ? [d, h, t / 2] : [t / 2, h, d], rotY: 0, material: m, shadow: false, wall: w.id, room: r.id });
+          face('cap', H, H / 2, th, coat.material ? getMaterial(coat.material) : paintMaterial(coat.color ?? PAINTS[0][0]));
+          if (!coat.material) face('cap-sk', 0.08, 0.04, 0.0135, skirtingMaterial(r.skirting_color));
+        }
       }
     }
     return out;

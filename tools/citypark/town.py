@@ -5,7 +5,7 @@ from shapely import wkb, constrained_delaunay_triangles
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union, transform
 from shapely.strtree import STRtree
-from lib import BASE, GEO, KX, KY, Mesh, Nodes, en, height, image, instance, lin, pbr, simple
+from lib import BASE, GEO, HOME, KX, KY, Mesh, Nodes, en, height, image, instance, lin, pbr, simple
 
 load = lambda n: pickle.load(open(f"{GEO}/{n}.pkl", "rb"))
 geom = lambda r: transform(lambda x, y, z=None: en(np.asarray(x), np.asarray(y)), wkb.loads(r["geometry"]))
@@ -72,7 +72,7 @@ def facade_mat(kind, f):
 def houses(skip_ids_near, lodR=6500):
     """Сградите: височина от данните или по площ; малките къщи получават четирискатен керемиден покрив."""
     F = facades(); mats = {k: facade_mat(k, F) for k in ("panel", "plaster", "modern", "hall")}; mats["roof"] = simple("froof", "#77736c", .95, vary=.25, scale=4, bump=.3); n = Nodes("tiles"); c = n.n("ShaderNodeAttribute", attribute_name="col").outputs[0]; w = n.n("ShaderNodeTexWave", {0: n.n("ShaderNodeTexCoord").outputs["UV"], "Scale": 1.1, "Distortion": .6}).outputs[1]
-    mats["tiles"] = n.done(n.pbsdf(color=n.n("ShaderNodeVectorMath", {0: c, "Scale": n.n("ShaderNodeMapRange", {"Value": w, "To Min": .72, "To Max": 1.1}).outputs[0]}, operation="SCALE").outputs[0], rough=.8, normal=n.n("ShaderNodeBump", {"Height": w, "Strength": .5, "Distance": .05}).outputs[0])); ms = {k: Mesh() for k in mats}; rng = random.Random(3)
+    mats["tiles"] = n.done(n.pbsdf(color=n.n("ShaderNodeVectorMath", {0: c, "Scale": n.n("ShaderNodeMapRange", {"Value": w, "To Min": .72, "To Max": 1.1}).outputs[0]}, operation="SCALE").outputs[0], rough=.8, normal=n.n("ShaderNodeBump", {"Height": w, "Strength": .5, "Distance": .05}).outputs[0])); mats["trim"] = simple("ftrim", "#46494d", .5); mats["shop"] = simple("fshop", "#20262b", .08, coat=1.); ms = {k: Mesh() for k in mats}; rng = random.Random(3)
     tint = [(1, 1, 1), (1, .96, .88), (.98, .9, .78), (.92, .94, .97), (1, .9, .82), (.86, .9, .84), (.95, .86, .72), (.8, .82, .86)]; red = ["#9c4a32", "#a85a3c", "#8a4230", "#b0664a", "#7d5344"]; keep = []
     for r in load("building"):
         for p in polys(geom(r)):
@@ -80,14 +80,18 @@ def houses(skip_ids_near, lodR=6500):
             if a < 14 or d > lodR or (d < 130 and a < 45) or (r["num_floors"] == 12 and d < 170): continue
             keep.append(p) if d < 1500 else None; q = p.minimum_rotated_rectangle; e = np.array(q.exterior.coords) if q.geom_type == "Polygon" else None
             if e is None: continue
-            s1, s2 = math.hypot(*(e[1] - e[0])), math.hypot(*(e[2] - e[1])); lo, hi = min(s1, s2), max(s1, s2); cl = r["class"] or ""; ind = c.y < -c.x * .25 - 95 and c.y > -1100 and c.x < 1500 or cl in ("industrial", "warehouse", "commercial", "retail", "supermarket")
+            s1, s2 = math.hypot(*(e[1] - e[0])), math.hypot(*(e[2] - e[1])); lo, hi = min(s1, s2), max(s1, s2); cl = r["class"] or ""; ind = c.y < -c.x * .25 - 95 and c.y > -1100 and c.x < 1500 or cl in ("industrial", "warehouse", "commercial", "retail", "supermarket") or d < 420 and a > 250 and not cl
             fl = r["num_floors"] or (r["height"] or 0) / 3 or (0 if ind else 8 if lo > 9 and hi > 34 and a > 420 else rng.choice((5, 6, 7)) if a > 330 else rng.choice((3, 4)) if a > 190 else rng.choice((2, 2, 3)) if a > 60 else 1)
-            hh = fl * 2.9 + .5 if fl else rng.choice((6, 7.5, 9, 11)) if a > 300 else 4.2; g = float(height(c.x, c.y)); z0, z1 = g - 3, g + hh; k = "hall" if ind and not r["num_floors"] else "panel" if fl >= 6 else "plaster" if fl < 5 else rng.choice(("plaster", "modern")); t = rng.choice(tint); v = rng.uniform(.8, 1.05); t = tuple(x * v for x in t)
-            hip = fl and fl <= 4 and a / q.area > .72 and lo > 4 and a < 420; P = np.array((q if hip else p).exterior.coords)[:-1, :2]
+            hh = fl * 2.9 + .5 if fl else rng.choice((6, 7.5) if d < 420 else (6, 7.5, 9, 11)) if a > 300 else 4.2; g = float(height(c.x, c.y)); z0, z1 = g - 3, g + hh; k = "hall" if ind and not r["num_floors"] else "panel" if fl >= 6 else "plaster" if fl < 5 else rng.choice(("plaster", "modern")); t = rng.choice(tint); v = rng.uniform(.8, 1.05); t = tuple(x * v for x in t)
+            own = math.hypot(c.x - HOME[0], c.y - HOME[1]) < 160 and not cl; hip = fl and fl <= 4 and not own and a / q.area > .72 and lo > 4 and a < 420; P = np.array((q if hip else p).exterior.coords)[:-1, :2]
             if Polygon(P).exterior.is_ccw is False: P = P[::-1]
             u = rng.randint(0, 7) * 3.
             for i in range(len(P)):
                 A, B = P[i], P[(i + 1) % len(P)]; L = math.hypot(*(B - A)); K = max(1, round(L / 3)) * 3 if L > 2 else L; ms[k].quad((*A, z0), (*B, z0), (*B, z1), (*A, z1), ((u, -3.), (u + K, -3.), (u + K, hh), (u, hh)), t); u += K
+            if "HomeMax" in ((r["names"] or {}).get("primary") or ""):                    # магазинът отсреща: тъмен борд, витрини и рампи
+                for i in range(len(P)):
+                    A, B = P[i], P[(i + 1) % len(P)]; L = math.hypot(*(B - A)); ax = (B - A) / (L or 1); o = (ax[1], -ax[0]); ms["trim"].box(A, ax, o, -.12, L + .12, -.05, .12, z1 - .95, z1 + .25)
+                    for x in np.arange(5, L - 9, 13.5) if L > 20 else (): ms["shop"].box(A, ax, o, x, x + 7.6, -.05, .06, g + .1, g + 3.4); ms["trim"].box(A, ax, o, x - .3, x + 7.9, .0, 1.3, g + 3.45, g + 3.65)
             if hip:
                 i = 0 if s1 > s2 else 1; E = [np.array(P[(i + j) % 4]) for j in range(4)]; C = sum(E) / 4; E = [C + (x - C) * (1 + 1.0 / lo) for x in E]
                 if math.hypot(*(E[1] - E[0])) < math.hypot(*(E[2] - E[1])): E = E[1:] + E[:1]

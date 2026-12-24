@@ -9,6 +9,9 @@
 | `convert_any.py` | `.glb`/`.fbx` → `.glb`, свързва текстурите и по желание мащабира до реален размер |
 | `bounds.mjs` | реален размер на `.glb` в cm (за полето `size` в каталога) |
 | `prep.mjs` | маха вградени светлини и камери |
+| `make_soft.py` | меки мебели, завеси и дрехи: `python make_soft.py ../../frontend/public/catalog/textures out/ own_jacket` |
+| `make_ware.py`, `make_bath.py` | съдове, уреди и баня: `python make_bath.py out/ own_wc_wall` |
+| `make_stone.py`, `make_decor.py` | изчислени текстури (мрамор, плочки, тапет, килими, паркет): `python make_decor.py ../../frontend/public/catalog/textures tiles_leaves` |
 
 Пример:
 ```bash

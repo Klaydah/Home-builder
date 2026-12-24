@@ -6,6 +6,9 @@ import { getMaterial, getMaterialDef, isWood, neutralTint, veneerMaterial } from
 import { extraBuilders } from './builders-extra';
 import { openableBuilders } from './openables';
 import { modernBuilders } from './modern';
+import { stoneBuilders } from './stone';
+import { flatBuilders } from './flat';
+import { wetroomBuilders } from './wetroom';
 
 /**
  * Процедурни модели за каталога.
@@ -193,6 +196,9 @@ export const builders: Record<string, Builder> = {
   ...extraBuilders,
   ...openableBuilders,
   ...modernBuilders,
+  ...stoneBuilders,
+  ...flatBuilders,
+  ...wetroomBuilders,
 };
 
 /** Резервен модел, когато builder-ът липсва: полупрозрачна кутия, за да се вижда, че нещо не е наред. */

@@ -6,7 +6,7 @@ from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 import town
 from lightcar import light_car
-from lib import FLOOR, Mesh, O, REPO, U, V, height, lin, world
+from lib import FLOOR, GROUND, HOME, Mesh, O, REPO, U, V, height, lin, world
 from towers import normals, ring
 
 T0 = time.time(); log = lambda *a: print(f"{time.time() - T0:.0f}s", *a, flush=True)
@@ -65,14 +65,15 @@ def tower(poly, seed, floors=12, home=None):
         if R.random() < .7: solid.box(c + ax * ln * k + o * R.uniform(-3, 3), ax, o, -.5, .5, -.2, .2, z + .3, z + 1.2, C["steel"])
 
 
-T = [q for b in town.load("building") if b["num_floors"] == 12 for q in town.polys(town.geom(b)) if math.hypot(q.centroid.x, q.centroid.y) < 170]; mine = min(T, key=lambda q: math.hypot(q.centroid.x - 4.9, q.centroid.y - 7.8))
+T = [q for b in town.load("building") if b["num_floors"] == 12 for q in town.polys(town.geom(b)) if math.hypot(q.centroid.x, q.centroid.y) < 170]; mine = min(T, key=lambda q: math.hypot(q.centroid.x - HOME[0], q.centroid.y - HOME[1]))
 plan = json.load(open(REPO + "/plans/city-park/plan.json"))["levels"][0]; cm = lambda p: world(p[0] / 100, p[1] / 100); flat = unary_union([Polygon([cm(p) for p in r["polygon"]]).buffer(.14) for r in plan["rooms"]]).buffer(.3).buffer(-.3); flat = max(town.polys(flat), key=lambda p: p.area)
 order = sorted(range(len(T)), key=lambda i: T[i] is not mine); OWN_N = None
 for i in order:
     q = T[i]
     if q is not mine:
         OWN_N = OWN_N or [solid.n, glass.n]; tower(list(q.exterior.coords), 3 + i); continue
-    s = Polygon([(x - 3.4 * U[0], y - 3.4 * U[1]) for x, y, *_ in q.exterior.coords]).buffer(0); cutx = Polygon([world(-60, 60), world(10.72, 60), world(10.72, -60), world(-60, -60)]); s = unary_union([s.intersection(cutx), flat.buffer(.15)]).buffer(1.2).buffer(-1.2); s = max(town.polys(s), key=lambda p: p.area); front = Polygon([world(-.1, 30), world(12, 30), world(12, 6.99 + .15), world(-.1, 6.99 + .15)]); s = max(town.polys(s.difference(front).union(flat.buffer(.15)).buffer(0)), key=lambda p: p.area); tower(list(s.simplify(.05).segmentize(1.).exterior.coords), 3 + i, home=flat); OWN = s
+    # апартаментът е до ръба: пред прозорците му и встрани от крайната стена няма нищо от сградата
+    side = Polygon([world(*p) for p in ((10.98, 60), (60, 60), (60, -.4), (10.98, -.4))]); s = unary_union([q.difference(side), flat.buffer(.15)]).buffer(1.2).buffer(-1.2); s = max(town.polys(s), key=lambda p: p.area); front = Polygon([world(*p) for p in ((-.1, 30), (12, 30), (12, 7.14), (-.1, 7.14))]); s = max(town.polys(s.difference(front).union(flat.buffer(.15)).buffer(0)), key=lambda p: p.area); tower(list(s.simplify(.05).segmentize(1.).exterior.coords), 3 + i, home=flat); OWN = s
 log("towers", len(solid.f), len(glass.f))
 # --- съседните ниски сгради до 230 m: цветът на стената и прозорци по 3 m
 rng = random.Random(9)
@@ -150,7 +151,7 @@ if ONLY != "ground": np.savez(OUT + "/outside.npz", kind=kind, solid=toapp(P), i
 if ONLY == "bake": sys.exit()
 # --- земята отгоре и дърветата като картинки
 R.film_transparent = True; Y.use_denoising = True; Y.denoiser = "OPENIMAGEDENOISE"; S.view_settings.view_transform = "Raw"; R.image_settings.media_type = "MULTI_LAYER_IMAGE"; R.image_settings.file_format = "OPEN_EXR_MULTILAYER"; R.image_settings.color_depth = "32"; so.visible_camera = go.visible_camera = False; bpy.context.view_layer.use_pass_z = True
-cam = bpy.data.cameras.new("top"); co = bpy.data.objects.new("top", cam); S.collection.objects.link(co); S.camera = co; cam.type = "ORTHO"; cam.clip_end = 900; ax, az = world(4., 20.); co.location = (ax, az, 300); co.rotation_euler = (0, 0, math.atan2(U[1], U[0])); cam.ortho_scale = 300; bpy.data.collections["cards"].hide_render = False
+cam = bpy.data.cameras.new("top"); co = bpy.data.objects.new("top", cam); S.collection.objects.link(co); S.camera = co; cam.type = "ORTHO"; cam.clip_end = 900; ax, az = GROUND; co.location = (ax, az, 300); co.rotation_euler = (0, 0, math.atan2(U[1], U[0])); cam.ortho_scale = 300; bpy.data.collections["cards"].hide_render = False
 for L in LIGHTS: render_light.set_light(L); Y.samples = 10; R.resolution_x = R.resolution_y = int(os.environ.get("GROUND", 3072)); R.resolution_percentage = 100; R.filepath = f"{OUT}/ground_{L}.exr"; bpy.ops.render.render(write_still=True); log("ground", L)
 if ONLY == "ground": sys.exit()
 render_light.set_light("day"); q = bpy.data.scenes.new("sprites"); q.world = S.world; q.render.engine = "CYCLES"; q.cycles.device = "CPU"; q.cycles.samples = 32; q.cycles.use_denoising = True; q.cycles.denoiser = "OPENIMAGEDENOISE"; q.render.film_transparent = True; q.render.resolution_x = q.render.resolution_y = 512; q.view_settings.view_transform = "Raw"; f = q.render.image_settings; f.media_type = "MULTI_LAYER_IMAGE"; f.file_format = "OPEN_EXR_MULTILAYER"; f.color_depth = "32"

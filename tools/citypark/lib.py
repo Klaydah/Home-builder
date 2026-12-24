@@ -1,7 +1,7 @@
 """Общи части за сцената на City Park: координати, мрежи, материали. Пуска се в Python с bpy (виж README.md)."""
 import math, os
 import bpy, numpy as np
-from place import FLOOR, GEO, LAT, LON, O, U, V
+from place import FLOOR, GEO, GROUND, HOME, LAT, LON, O, U, V
 
 REPO = os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + "/../..")
 MODELS, TEX = REPO + "/frontend/public/catalog/models", REPO + "/frontend/public/catalog/textures"
