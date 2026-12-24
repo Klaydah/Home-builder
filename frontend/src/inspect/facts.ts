@@ -132,11 +132,12 @@ export function itemFacts(plan: Plan, item: Item): Facts | null {
   }
 
   // застъпване: проба по ръба и вътрешността
+  const own = partsOf(item).map(rectOf).filter((x): x is Rect => !!x);
   if (!loose(fam) && fam !== 'plant')
     for (const o of others) {
       if (loose(o.family) || o.family === 'plant' || o.family === 'floor_lamp' || (fam === 'cabinet_frame' && o.family === 'fridge') || (fam === 'fridge' && o.family === 'cabinet_frame')) continue; // рамката е около хладилника
       let deep = 0;
-      for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) if (hits(o, world(r, (i / 12 - 0.5) * (r.w - 6), (j / 12 - 0.5) * (r.d - 6)), 3)) deep++;
+      for (const x of own) for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) if (hits(o, world(x, (i / 12 - 0.5) * (x.w - 6), (j / 12 - 0.5) * (x.d - 6)), 3)) deep++;
       if (deep) issues.push({ state: 'bad', text: `Застъпва се с „${o.name}“` });
     }
   for (const w of l.walls) for (const o of w.openings ?? []) {

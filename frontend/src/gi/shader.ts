@@ -86,6 +86,8 @@ export function installGi() {
 		irradiance = directLight.color * ( 0.3 + 0.22 * abs( dot( geometryNormal, directLight.direction ) ) );
 	#endif
 	${lit}`) + FN;
+  // една счупена точка (слънце право в огледало) иначе заразява снимката за отраженията и почернява цялата стая
+  c.opaque_fragment = 'outgoingLight = any( isnan( outgoingLight ) ) ? vec3( 0.0 ) : min( outgoingLight, vec3( 250.0 ) );\n' + c.opaque_fragment;
   // AgX по подразбиране е блед; този завършек дава контраста на истинска снимка
   const agx = 'color = agxDefaultContrastApprox( color );';
   if (c.tonemapping_pars_fragment.includes(agx))

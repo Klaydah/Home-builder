@@ -303,7 +303,7 @@ const cable = (x: number, z: number, a: number, b: number) => <mesh position={[x
 const pendant_globe: Builder = ({ w, h, c, open = false }) => {
   const R = w / 2, g = useMemo(() => new THREE.SphereGeometry(R, 56, 40, 0, Math.PI * 2, 0.16, Math.PI - 0.16), [R]);
   // стъклото е по-тъмно горе
-  useMemo(() => { const p = g.attributes.position, k = new Float32Array(p.count * 4), top = new THREE.Color(c.glass ?? '#4a3a30'); for (let i = 0; i < p.count; i++) { const t = p.getY(i) / R / 2 + 0.5; k.set([top.r, top.g, top.b, 0.3 + 0.58 * t ** 1.4], i * 4); } g.setAttribute('color', new THREE.BufferAttribute(k, 4)); }, [g, R, c.glass]);
+  useMemo(() => { const p = g.attributes.position, k = new Float32Array(p.count * 4), top = new THREE.Color(c.glass ?? '#4a3a30'); for (let i = 0; i < p.count; i++) { const t = Math.max(0, p.getY(i) / R / 2 + 0.5); k.set([top.r, top.g, top.b, 0.3 + 0.58 * t ** 1.4], i * 4); } g.setAttribute('color', new THREE.BufferAttribute(k, 4)); }, [g, R, c.glass]);
   return (
     <group>
       <mesh position-y={h - 0.0125} castShadow><cylinderGeometry args={[0.05, 0.05, 0.025, 48]} /><meshStandardMaterial color={BLACK} roughness={0.5} /></mesh>
