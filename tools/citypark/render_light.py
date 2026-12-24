@@ -1,6 +1,7 @@
 """Небе, слънце и лампи за четирите светлини; общо за панорамите и за изпичането."""
 import math
 import bpy
+from lib import height
 
 HOURS = dict(day=11.0, noon=15.5, gold=18.75, night=21.5)
 
@@ -20,4 +21,4 @@ def set_light(light):
         k = t.nodes.new("ShaderNodeTexSky"); k.sky_type = "MULTIPLE_SCATTERING"; k.sun_elevation = max(math.asin(s[2]), .02); k.sun_rotation = math.atan2(s[0], s[1]); k.altitude = 60; k.sun_size = math.radians(.8); k.sun_intensity = .8; t.links.new(k.outputs[0], bg.inputs[0]); bg.inputs[1].default_value = 1.; return
     bg.inputs[0].default_value = (.16, .24, .5, 1); bg.inputs[1].default_value = .035; L = list(S["lamps"])
     for i in range(0, len(L), 3):
-        l = bpy.data.lights.new("lamp", "SPOT"); l.energy = 260; l.color = (1, .82, .6); l.spot_size = 2.4; l.spot_blend = .8; l.shadow_soft_size = .12; o = bpy.data.objects.new("lamp_", l); o.location = L[i:i + 3]; S.collection.objects.link(o)
+        l = bpy.data.lights.new("lamp", "SPOT"); l.energy = 260 * max(1., (L[i + 2] - float(height(L[i], L[i + 1]))) / 3.75) ** 2; l.color = (1, .82, .6); l.spot_size = 2.4; l.spot_blend = .8; l.shadow_soft_size = .12; o = bpy.data.objects.new("lamp_", l); o.location = L[i:i + 3]; S.collection.objects.link(o)

@@ -4,7 +4,7 @@ import bpy, numpy as np
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.prepared import prep
-import flora, town, towers
+import blocks, flora, town, towers
 from lib import BASE, EYE, GEO, HOME, Mesh, Nodes, height, instance, library, lin, load_model, pbr, simple, world
 
 T0 = time.time(); log = lambda *a: print(f"{time.time() - T0:.0f}s", *a, flush=True)
@@ -43,7 +43,8 @@ log("models")
 # --- комплексът
 B = [b for b in town.load("building") if b["num_floors"] == 12]; T = [q for b in B for q in town.polys(town.geom(b)) if math.hypot(q.centroid.x, q.centroid.y) < 170]
 mine = min(T, key=lambda q: math.hypot(q.centroid.x - HOME[0], q.centroid.y - HOME[1]))
-for i, q in enumerate(T): towers.tower(f"tower{i}", list(q.exterior.coords), 3 + i, own if q is mine else neigh, props=P)
+for i, q in enumerate(T): (lambda c: towers.block(f"tower{i}", q, 3 + i, c, P) if blocks.spec(q) else towers.tower(f"tower{i}", list(q.exterior.coords), 3 + i, c, props=P))(own if q is mine else neigh)
+T = [blocks.footprint(q) for q in T]
 log("towers", len(T))
 town.terrain(); town.houses(None); log("houses")
 near, far, axes, foot, park = town.roads()
@@ -145,6 +146,16 @@ for g, c, d in axes:
         a, b = np.array(g.interpolate(t).coords[0]), np.array(g.interpolate(min(t + 1, g.length)).coords[0]); u = b - a; u = u / (math.hypot(*u) or 1); o = np.array([u[1], -u[0]]); q = a + o * (town.WIDTH[c] / 2 + .9)
         if hard.contains(Point(*q)) or others.contains(Point(*q)) or blocks.buffer(3).contains(Point(*q)): continue
         instance(mast, (*q, float(height(*q)) + .05), math.atan2(-o[1], -o[0]) - math.pi / 2, 1, misc); LAMPS.append((*(q - o * 1.9), float(height(*q)) + 8.9))
+done = []                                                                        # паркингът: двойни лампи на 5,5 m между редовете с коли
+for g in park:
+    for t in np.arange(3, g.length, 13):
+        a, b = np.array(g.interpolate(t).coords[0]), np.array(g.interpolate(min(t + 1, g.length)).coords[0]); u = b - a; u = u / (math.hypot(*u) or 1); o = np.array([u[1], -u[0]])
+        for s in (-1, 1):
+            q = a + o * s * 7.95; p = Point(*q)
+            if math.hypot(*q) > 260 or math.hypot(q[0] - EX, q[1] - EY) < 15 or min([p.distance(x) for x in park]) < 7.6 or any(p.distance(x) < 7 for x in done) or blocks.buffer(3).contains(p) or others.contains(p) or near.contains(p) and min(x[0].distance(p) for x in axes if x[1] != "service") < 6: continue
+            done.append(p)
+            for k in (-1, 1): instance(mast, (*q, float(height(*q)) + .05), math.atan2(o[1] * k, o[0] * k) - math.pi / 2, (.7, .7, .62), misc); LAMPS.append((*(q + o * k * 1.33), float(height(*q)) + 5.5))
+log("car park lamps", len(done))
 PY = [(-92, 883), (-256, 662), (-277, 475), (-264, 230), (-338, -57), (-267, -458), (-542, -533), (-880, -628), (-1160, -706)]; pyl, wire = Mesh(), Mesh(); ARMS = ((16.5, 3.4), (20.5, 4.4), (24.5, 3.2)); HP = 30.
 def frame(i):
     a, b = np.array(PY[max(i - 1, 0)], float), np.array(PY[min(i + 1, len(PY) - 1)], float); u = (b - a) / math.hypot(*(b - a)); return np.array([*PY[i], float(height(*PY[i]))]), np.array([u[0], u[1], 0]), np.array([u[1], -u[0], 0])

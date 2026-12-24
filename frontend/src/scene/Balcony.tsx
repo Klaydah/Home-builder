@@ -18,9 +18,9 @@ function along(line: Pt[], t: number, y0: number, y1: number) {
 /** Плочата и стъкленият парапет на балконите. */
 export function Balconies({ level }: { level: Level }) {
   const list = useMemo(() => level.rooms.filter(isBalcony).map((r) => {
-    const lines = railsOf(level, r), h = M(RAIL_H);
+    const lines = railsOf(level, r), h = M(RAIL_H), solid = Math.min(M(r.parapet_solid ?? 8), h - 0.1);
     const slab = new THREE.ExtrudeGeometry(new THREE.Shape(r.polygon.map(([x, y]) => new THREE.Vector2(M(x), -M(y)))), { depth: 0.18, bevelEnabled: false }).rotateX(-Math.PI / 2).translate(0, -0.185, 0);
-    return { id: r.id, slab, curb: lines.map((l) => along(l, 0.1, -0.18, 0.08)), glass: lines.map((l) => along(l, 0.016, 0.1, h - 0.04)), top: lines.map((l) => along(l, 0.05, h - 0.04, h)) };
+    return { id: r.id, slab, curb: lines.map((l) => along(l, r.parapet_solid ? 0.15 : 0.1, -0.18, solid)), glass: lines.map((l) => along(l, 0.016, solid + 0.02, h - 0.04)), top: lines.map((l) => along(l, 0.05, h - 0.04, h)) };
   }), [level]);
   return (
     <group position-y={M(level.elevation ?? 0)} name="balconies">

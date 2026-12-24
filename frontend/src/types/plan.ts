@@ -72,6 +72,8 @@ export interface Room {
   /** боя на стените, #rrggbb */
   wall_color?: string;
   ceiling_color?: string;
+  /** само за балкон: плътната част на парапета, cm; нагоре е стъкло */
+  parapet_solid?: number;
   /** перваз; ако липсва, е бял */
   skirting_color?: string;
   /** само отделни стени: id на стена → покритие */

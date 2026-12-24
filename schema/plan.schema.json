@@ -323,6 +323,12 @@
         "label_at": {
           "$ref": "#/$defs/point"
         },
+        "parapet_solid": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Само за balcony: височина на плътната част на парапета в cm, нагоре е стъкло. По подразбиране 8"
+        },
         "wall_color": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$",

@@ -3,12 +3,12 @@ import math, os, sys, tempfile
 import bpy, numpy as np, OpenEXR
 from PIL import Image
 import render_light
-from lib import U, V
+from lib import U, V, device
 
 OUT, LIGHTS = sys.argv[1], sys.argv[2:]; W, H = 2048, 512; K = dict(day=.105, noon=.105, gold=.25, night=1.15)
 bpy.ops.wm.read_factory_settings(use_empty=True); S = bpy.context.scene; S["lamps"] = [0., 0., 0.]
 cam = bpy.data.cameras.new("c"); co = bpy.data.objects.new("c", cam); S.collection.objects.link(co); S.camera = co; cam.type = "PANO"; cam.panorama_type = "EQUIRECTANGULAR"; cam.latitude_min = 0; cam.latitude_max = math.pi / 2; co.rotation_euler = (math.pi / 2, 0, math.atan2(-V[1], -V[0]) - math.pi / 2)
-R = S.render; R.engine = "CYCLES"; S.cycles.device = "CPU"; S.cycles.samples = 16; R.resolution_x, R.resolution_y = W, H; S.view_settings.view_transform = "Raw"; R.image_settings.file_format = "OPEN_EXR"; R.image_settings.color_depth = "32"
+R = S.render; R.engine = "CYCLES"; device(S); S.cycles.samples = 16; R.resolution_x, R.resolution_y = W, H; S.view_settings.view_transform = "Raw"; R.image_settings.file_format = "OPEN_EXR"; R.image_settings.color_depth = "32"
 rng = np.random.default_rng(4)
 
 

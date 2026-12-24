@@ -30,6 +30,15 @@ def height(E, N):
     return h * (k * k * (3 - 2 * k))
 
 
+def device(S):
+    """DEVICE=OPTIX (или CUDA) смята на видеокартата; текстурите се ограничават до 2K, за да се побере сцената в 6 GB."""
+    d = os.environ.get("DEVICE", "CPU"); S.cycles.device = "CPU" if d == "CPU" else "GPU"
+    if d == "CPU": return
+    c = bpy.context.preferences.addons["cycles"].preferences; c.compute_device_type = d; c.get_devices()
+    for x in c.devices: x.use = x.type == d
+    S.render.use_simplify = True; S.cycles.texture_limit_render = "2048"; print("device", d, [x.name for x in c.devices if x.use], flush=True)
+
+
 class Mesh:
     """Събира върхове и лица и прави един обект за материал."""
     def __init__(s): s.v, s.f, s.uv, s.c, s.n = [], [], [], [], 0

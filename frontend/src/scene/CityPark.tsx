@@ -128,6 +128,14 @@ function Tint({ mats, light }: { mats: THREE.ShaderMaterial[]; light: Light }) {
   return null;
 }
 
+const AROUND = `
+  uniform sampler2D sky; uniform sampler2D bg; uniform sampler2D near;
+  vec3 lin(vec3 e) { e = min(e, 0.985); e *= e; return e / (1.0 - e); }
+  vec3 around(vec3 d) { // в стъклото и лака се оглежда истинската гледка: небето, градът и съседните сгради
+    float u = fract(0.5 + atan(d.x, -d.z) * 0.15915494), a = asin(clamp(d.y, -1.0, 1.0)) * 57.29578, v = (max(a, -14.0) + 90.0) / ${(90 + UP).toFixed(1)}; vec3 s = lin(textureLod(sky, vec2(u, clamp(a / 90.0, 0.002, 0.998)), 0.0).rgb);
+    if (v < 0.998) { vec4 b = textureLod(bg, vec2(u, v), 1.0), n = textureLod(near, vec2(u, v), 1.0); s = mix(mix(s, lin(b.rgb), b.a), lin(n.rgb), n.a); }
+    return mix(vec3(dot(s, vec3(0.3, 0.6, 0.1))), s, 0.55); }`;
+
 const GLB = `${DIR}citypark.glb`;
 const NOISE = `
   float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
@@ -152,17 +160,14 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
           else if (kind == 2.0) e *= (1.0 - 0.45 * max(gap(w.x, 0.6, 0.004), gap(w.z, 0.6, 0.004)));
           else if (kind == 3.0) e *= mix(0.95, 0.3 + 1.5 * noise(w * 34.0) * (0.5 + noise(w * 11.0)), clamp(1.6 - px * 14.0, 0.0, 1.0));
           else if (kind == 4.0) e *= 0.88 + 0.24 * noise(w * 9.0);
+          else if (kind == 5.0) { vec3 n = normalize(cross(dFdx(w), dFdy(w))); float s = dot(w.xz, normalize(vec2(-n.z, n.x) + 1e-5)); e *= (1.0 - 0.75 * gap(s, 0.62, 0.006)) * mix(1.0, 0.94 + 0.12 * hash(vec3(floor(s / 0.62 + 0.5), floor(w.y / 3.0), 2.0)), clamp(1.4 - px * 6.0, 0.0, 1.0)); }
           gl_FragColor = vec4(e, 1.0);${END}}`,
     });
     const glass = (rail: boolean) => new THREE.ShaderMaterial({
       ...(rail ? { ...blended } : {}), uniforms: { top: { value: 0 }, sky: { value: null }, bg: { value: null }, near: { value: null } }, side: THREE.DoubleSide,
       vertexShader: `attribute vec4 _tone; varying vec3 c; ${WORLD.replace('void main() {', 'void main() { c = _tone.rgb;')}`,
-      fragmentShader: `varying vec3 c; uniform sampler2D sky; uniform sampler2D bg; uniform sampler2D near; ${cut}
-        vec3 lin(vec3 e) { e = min(e, 0.985); e *= e; return e / (1.0 - e); }
-        vec3 around(vec3 d) { // в стъклото се оглежда истинската гледка: небето, градът и съседните сгради
-          float u = fract(0.5 + atan(d.x, -d.z) * 0.15915494), a = asin(clamp(d.y, -1.0, 1.0)) * 57.29578, v = (max(a, -14.0) + 90.0) / ${(90 + UP).toFixed(1)}; vec3 s = lin(textureLod(sky, vec2(u, clamp(a / 90.0, 0.002, 0.998)), 0.0).rgb);
-          if (v < 0.998) { vec4 b = textureLod(bg, vec2(u, v), 1.0), n = textureLod(near, vec2(u, v), 1.0); s = mix(mix(s, lin(b.rgb), b.a), lin(n.rgb), n.a); }
-          return mix(vec3(dot(s, vec3(0.3, 0.6, 0.1))), s, 0.55); }
+      fragmentShader: `varying vec3 c; ${cut}
+        ${AROUND}
         void main() {
           hide(); vec3 v = normalize(w - cameraPosition), m = normalize(cross(dFdx(w), dFdy(w))); if (dot(v, m) > 0.0) m = -m;
           float f = 0.11 + 0.89 * pow(1.0 - abs(dot(v, m)), 5.0); vec3 s = around(reflect(v, m));
@@ -184,14 +189,25 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
           p += (r * position.x + u * position.y) * 10.0 * at.w; float n = ${outside.n.toFixed(1)}; q = (vec2(mod(kind, n), n - 1.0 - floor(kind / n)) + vec2(position.x + 0.5, position.y) * 0.996 + 0.002) / n; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
       fragmentShader: `uniform sampler2D map; uniform vec3 tint; varying vec2 q; varying float k; void main() { vec4 t = texture2D(map, q); float a = clamp((t.a - 0.5) / max(fwidth(t.a), 0.001) + 0.5, 0.0, 1.0); if (a < 0.02) discard; vec3 e = min(t.rgb, 0.992); e *= e; gl_FragColor = vec4(e / (1.0 - e) * tint, a);${END}}`,
     });
-    return { own: solid(), solid: solid(), own_win: glass(false), own_rail: glass(true), win: glass(false), rail: glass(true), flat, leaf };
+    // колите: светлината около всяка е измерена от пет страни, лакът и стъклата отразяват гледката
+    const car = new THREE.ShaderMaterial({
+      uniforms: { sky: { value: null }, bg: { value: null }, near: { value: null } },
+      vertexShader: `attribute vec4 _tone; attribute vec3 paint; attribute vec3 l0; attribute vec3 l1; attribute vec3 l2; attribute vec3 l3; attribute vec3 l4; varying vec4 c; varying vec3 e; varying vec3 n; varying vec3 w;
+        vec3 un(vec3 x) { x = min(x, 0.992); x *= x; return x / (1.0 - x); }
+        void main() { vec3 q = normal * normal; e = q.x * un(normal.x > 0.0 ? l0 : l1) + q.z * un(normal.z < 0.0 ? l2 : l3) + q.y * (normal.y > 0.0 ? un(l4) : un(l4) * 0.12);
+          c = vec4(_tone.a > 0.2 && _tone.a < 0.5 ? paint : _tone.rgb * _tone.rgb, _tone.a); vec4 p = modelMatrix * instanceMatrix * vec4(position, 1.0); w = p.xyz; n = mat3(modelMatrix) * mat3(instanceMatrix) * normal; gl_Position = projectionMatrix * viewMatrix * p; }`,
+      fragmentShader: `varying vec4 c; varying vec3 e; varying vec3 n; varying vec3 w; ${AROUND}
+        void main() { vec3 v = normalize(w - cameraPosition), m = normalize(n); if (dot(v, m) > 0.0) m = -m; float k = floor(c.a * 3.0 + 0.5), f = pow(1.0 - abs(dot(v, m)), 5.0);
+          f = k == 0.0 ? 0.0 : k == 1.0 ? 0.05 + 0.75 * f : k == 2.0 ? 0.55 + 0.4 * f : 0.09 + 0.85 * f; gl_FragColor = vec4(mix(c.rgb * e, around(reflect(v, m)), f), 1.0);${END}}`,
+    });
+    return { car, own: solid(), solid: solid(), own_win: glass(false), own_rail: glass(true), win: glass(false), rail: glass(true), flat, leaf };
   }, [key]);
   useEffect(() => {
     let live = true;
     const done = () => live && setReady((n) => n + 1);
     mats.flat.uniforms.map.value = layer(`citypark_${key}_ground`, done);
     mats.leaf.uniforms.map.value = layer('citypark_sprites', done);
-    for (const m of [mats.own_win, mats.own_rail, mats.win, mats.rail]) for (const k of ['sky', 'bg', 'near'] as const) m.uniforms[k].value = layer(`citypark_${key}_${k}`, done);
+    for (const m of [mats.own_win, mats.own_rail, mats.win, mats.rail, mats.car]) for (const k of ['sky', 'bg', 'near'] as const) m.uniforms[k].value = layer(`citypark_${key}_${k}`, done);
     return () => { live = false; Object.values(mats).forEach((m) => m.dispose()); };
   }, [key, mats, gl]);
   for (const m of [mats.own, mats.own_win, mats.own_rail]) m.uniforms.top.value = cutaway ? 1 : 0;
@@ -205,6 +221,23 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
     }
     return out;
   }, [nodes]);
+  /** Близките коли са с пълен детайл, далечните и тези на телефон с около една трета. */
+  const cars = useMemo(() => {
+    const list = outside.cars as number[][], lit = (outside.carlight as Record<string, number[][]>)[key], near = (c: number[]) => !SMALL && Math.hypot(c[0] - EYE.x, c[1] - EYE.z) < 75;
+    return (['car', 'car_lo'] as const).flatMap((n) => {
+      const o = nodes[n] as THREE.Mesh | undefined, id = list.map((_, i) => i).filter((i) => near(list[i]) === (n === 'car'));
+      if (!o?.geometry || !id.length || !lit) return [];
+      o.updateMatrix();
+      const g = o.geometry.clone(), m = new THREE.InstancedMesh(g, mats.car, id.length), p = new THREE.Matrix4();
+      const put = (name: string, size: number, f: (i: number) => number[]) => g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(id.flatMap(f)), size));
+      put('paint', 3, (i) => list[i].slice(7, 10));
+      for (let k = 0; k < 5; k++) put(`l${k}`, 3, (i) => lit[i].slice(k * 3, k * 3 + 3).map((v) => v / 255));
+      id.forEach((i, k) => { const [x, z, y, a, sx, sy, sz] = list[i]; m.setMatrixAt(k, p.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a), new THREE.Vector3(sx, sz, sy)).multiply(o.matrix)); });
+      m.frustumCulled = false; m.raycast = () => {};
+      return [m];
+    });
+  }, [nodes, mats, key]);
+  useEffect(() => () => cars.forEach((m) => { m.geometry.dispose(); m.dispose(); }), [cars]);
   /** Подът на етажа: в „Макет“ сградата е отрязана на нивото на апартамента. */
   const plate = useMemo(() => new THREE.ShapeGeometry(new THREE.Shape((outside.own as P2[]).map(([x, z]) => new THREE.Vector2(x, -z)))), []);
   const trees = useMemo(() => {
@@ -221,6 +254,7 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
       <mesh material={mats.flat} position={[site.ground[0], 0, site.ground[1]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={-6} raycast={() => null}><planeGeometry args={[300, 300]} /></mesh>
       {parts.map((p) => <mesh key={p.name} geometry={p.g} matrix={p.m} matrixAutoUpdate={false} material={mats[p.name as 'own']} renderOrder={p.name.endsWith('rail') ? 1 : 0} raycast={() => null} />)}
       {cutaway && <mesh geometry={plate} position={[0, drop - 0.06, 0]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}><meshBasicMaterial color={key === 'night' ? '#16181c' : key === 'gold' ? '#a39a90' : '#b9babb'} side={THREE.DoubleSide} /></mesh>}
+      {cars.map((m, i) => <primitive key={i} object={m} />)}
       <mesh geometry={trees} material={mats.leaf} frustumCulled={false} raycast={() => null} />
     </group>
   );

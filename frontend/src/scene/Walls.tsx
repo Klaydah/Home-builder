@@ -7,6 +7,7 @@ import type { ThreeEvent } from '@react-three/fiber';
 import { paintMaterial, skirtingMaterial, wallMaterials } from './materials';
 import { getMaterial } from '../materials/library';
 import { PAINTS, coatOf } from '../lib/openings';
+import { isBalcony } from '../lib/balcony';
 
 /** Кутия с UV в метри. u0, v0: откъде започва по стената, за да не се чупят фугите над и до прозорците. */
 const cache = new Map<string, THREE.BufferGeometry>();
@@ -63,19 +64,24 @@ export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cu
       const paint = w.type === 'interior' ? side(1) ?? side(-1) : undefined;
       const mat = facade?.material ? getMaterial(facade.material) : facade?.color ? paintMaterial(facade.color, true) : paint ? paintMaterial(paint) : wallMaterials[w.type];
 
+      // цветът на фасадата стига до рамката на прозореца; навътре страниците на отвора са с боята на стаята
+      const inside = (at: number, k: number) => level.rooms.find((r) => !isBalcony(r) && pointInPolygon([(ax + (dx / L) * at - (dz / L) * k * (t / 2 + 0.08)) * 100, (az + (dz / L) * at + (dx / L) * k * (t / 2 + 0.08)) * 100], r.polygon));
       const add = (s: number, e: number, y0: number, y1: number, m: THREE.Material) => {
         if (e - s < 0.005 || y1 - y0 < 0.005) return;
-        const mid = (s + e) / 2;
-        out.push({
+        const mid = (s + e) / 2, a = facade && inside(mid, 1), b = facade && inside(mid, -1), room = a ?? b, k = a ? 1 : -1, skin = room && !(a && b) && t > 0.24 ? 0.14 : 0;
+        const slab = (d: number, off: number, x: THREE.Material) => out.push({
           key: `${w.id}-${out.length}`,
-          position: [ax + (dx / L) * mid, base + (y0 + y1) / 2, az + (dz / L) * mid],
-          size: [e - s, y1 - y0, t],
+          position: [ax + (dx / L) * mid - (dz / L) * off, base + (y0 + y1) / 2, az + (dz / L) * mid + (dx / L) * off],
+          size: [e - s, y1 - y0, d],
           rotY: -ang,
-          material: m,
+          material: x,
           shadow: true,
           uv: [s, y0],
           wall: w.id,
         });
+        if (!skin) { slab(t, 0, m); return; }
+        slab(skin, (-k * (t - skin)) / 2, m);
+        slab(t - skin, (k * skin) / 2, paintMaterial(coatOf(room!, w.id).color ?? PAINTS[0][0]));
       };
 
       // перваз само откъм стаите

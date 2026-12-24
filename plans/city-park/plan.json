@@ -6,7 +6,7 @@
  "source": {
   "type": "ai",
   "reader": "claude-chat",
-  "scale_reference": "645 cm (трапезария и кухня); проверено с 435, 515, 458, 290 и 203 cm, разлика под 1%",
+  "scale_reference": "645 cm (трапезария и кухня); проверено с 435, 515, 243, 458, 300, 290 и 203 cm, без разлика",
   "read_at": "2026-12-24"
  },
  "property": {
@@ -21,26 +21,26 @@
    "elevation": 0,
    "ceiling_height": 265,
    "facade": {
-    "color": "#cdcfd0"
+    "color": "#574434"
    },
    "walls": [
     {
      "id": "w1",
      "start": [
-      -182,
-      176
+      -184,
+      175.5
      ],
      "end": [
-      1076,
-      176
+      1080.5,
+      175.5
      ],
-     "thickness": 24,
+     "thickness": 25,
      "type": "exterior",
      "openings": [
       {
        "id": "d1",
        "type": "entrance",
-       "offset": 321,
+       "offset": 322,
        "width": 108,
        "height": 212,
        "hinge": "left",
@@ -51,21 +51,21 @@
     {
      "id": "w4",
      "start": [
-      1076,
-      176
+      1080.5,
+      175.5
      ],
      "end": [
-      1076,
-      444
+      1080.5,
+      448.5
      ],
-     "thickness": 26,
+     "thickness": 35,
      "type": "exterior",
      "openings": [
       {
        "id": "v3",
        "type": "window",
-       "offset": 34,
-       "width": 209,
+       "offset": 32.5,
+       "width": 210,
        "height": 186,
        "sill": 48,
        "mode": "turn",
@@ -78,20 +78,20 @@
     {
      "id": "w5",
      "start": [
-      1076,
-      444
+      1080.5,
+      448.5
      ],
      "end": [
-      827,
-      444
+      830.5,
+      448.5
      ],
-     "thickness": 26,
+     "thickness": 35,
      "type": "exterior",
      "openings": [
       {
        "id": "d5",
        "type": "balcony_door",
-       "offset": 14,
+       "offset": 17.5,
        "width": 85,
        "height": 234,
        "swing": "out",
@@ -103,20 +103,20 @@
     {
      "id": "w6",
      "start": [
-      827,
-      444
+      830.5,
+      448.5
      ],
      "end": [
-      827,
-      716
+      830.5,
+      720.5
      ],
-     "thickness": 26,
+     "thickness": 35,
      "type": "exterior",
      "openings": [
       {
        "id": "v4",
        "type": "balcony_door",
-       "offset": 70,
+       "offset": 64.5,
        "width": 100,
        "height": 234,
        "mode": "fixed",
@@ -126,8 +126,8 @@
       {
        "id": "d4",
        "type": "balcony_door",
-       "offset": 170,
-       "width": 88,
+       "offset": 164.5,
+       "width": 90,
        "height": 234,
        "mode": "fixed",
        "frame": "white",
@@ -138,21 +138,21 @@
     {
      "id": "w7",
      "start": [
-      827,
-      716
+      830.5,
+      720.5
      ],
      "end": [
       -104,
-      716
+      720.5
      ],
-     "thickness": 26,
+     "thickness": 35,
      "type": "exterior",
      "openings": [
       {
        "id": "v2",
        "type": "window",
-       "offset": 542,
-       "width": 251,
+       "offset": 548.5,
+       "width": 250,
        "height": 160,
        "sill": 74,
        "mode": "double",
@@ -164,13 +164,13 @@
      "id": "w8",
      "start": [
       -104,
-      716
+      720.5
      ],
      "end": [
       -104,
-      405
+      403.5
      ],
-     "thickness": 26,
+     "thickness": 25,
      "type": "exterior",
      "openings": []
     },
@@ -178,47 +178,47 @@
      "id": "w9",
      "start": [
       -104,
-      405
+      403.5
      ],
      "end": [
-      -182,
-      405
+      -184,
+      403.5
      ],
-     "thickness": 26,
+     "thickness": 25,
      "type": "exterior",
      "openings": []
     },
     {
      "id": "w10",
      "start": [
-      -182,
-      405
+      -184,
+      403.5
      ],
      "end": [
-      -182,
-      176
+      -184,
+      175.5
      ],
-     "thickness": 26,
+     "thickness": 25,
      "type": "exterior",
      "openings": []
     },
     {
      "id": "i1",
      "start": [
-      126.5,
-      176
+      124.5,
+      175.5
      ],
      "end": [
-      126.5,
+      124.5,
       397
      ],
-     "thickness": 11,
+     "thickness": 12,
      "type": "interior",
      "openings": [
       {
        "id": "d2",
        "type": "door",
-       "offset": 132,
+       "offset": 131.5,
        "width": 78,
        "height": 205,
        "hinge": "right",
@@ -235,7 +235,7 @@
       397
      ],
      "end": [
-      373,
+      372,
       397
      ],
      "thickness": 12,
@@ -244,7 +244,7 @@
       {
        "id": "d3",
        "type": "door",
-       "offset": 314,
+       "offset": 312,
        "width": 88,
        "height": 205,
        "hinge": "right",
@@ -256,12 +256,26 @@
     {
      "id": "i4",
      "start": [
-      373,
+      372,
       397
      ],
      "end": [
-      373,
-      716
+      372,
+      720.5
+     ],
+     "thickness": 12,
+     "type": "interior",
+     "openings": []
+    },
+    {
+     "id": "i5",
+     "start": [
+      412,
+      175.5
+     ],
+     "end": [
+      412,
+      248
      ],
      "thickness": 12,
      "type": "interior",
@@ -275,23 +289,23 @@
      "type": "hall",
      "polygon": [
       [
-       126.5,
-       176
+       124.5,
+       175.5
       ],
       [
-       403,
-       176
+       372,
+       175.5
       ],
       [
-       403,
+       372,
        397
       ],
       [
-       126.5,
+       124.5,
        397
       ]
      ],
-     "area_plan_m2": 5.5,
+     "area_plan_m2": 5.02,
      "floor_material": "herringbone_oak",
      "wall_color": "#cdc7bc",
      "ceiling_color": "#efeeea",
@@ -307,15 +321,15 @@
      "type": "bathroom",
      "polygon": [
       [
-       -182,
-       176
+       -184,
+       175.5
       ],
       [
-       126.5,
-       176
+       124.5,
+       175.5
       ],
       [
-       126.5,
+       124.5,
        397
       ],
       [
@@ -324,14 +338,14 @@
       ],
       [
        -104,
-       405
+       403.5
       ],
       [
-       -182,
-       405
+       -184,
+       403.5
       ]
      ],
-     "area_plan_m2": 5.9,
+     "area_plan_m2": 5.89,
      "floor_material": "tiles_dark_stone",
      "wall_color": "#b6afa7",
      "ceiling_color": "#efeeea",
@@ -352,19 +366,19 @@
        397
       ],
       [
-       373,
+       372,
        397
       ],
       [
-       373,
-       716
+       372,
+       720.5
       ],
       [
        -104,
-       716
+       720.5
       ]
      ],
-     "area_plan_m2": 13.7,
+     "area_plan_m2": 13.73,
      "floor_material": "herringbone_oak",
      "wall_color": "#b6afa7",
      "ceiling_color": "#efeeea",
@@ -391,39 +405,31 @@
      "type": "living",
      "polygon": [
       [
-       403,
-       176
+       372,
+       175.5
       ],
       [
-       1076,
-       176
+       1080.5,
+       175.5
       ],
       [
-       1076,
-       444
+       1080.5,
+       448.5
       ],
       [
-       827,
-       444
+       830.5,
+       448.5
       ],
       [
-       827,
-       716
+       830.5,
+       720.5
       ],
       [
-       373,
-       716
-      ],
-      [
-       373,
-       397
-      ],
-      [
-       403,
-       397
+       372,
+       720.5
       ]
      ],
-     "area_plan_m2": 27.9,
+     "area_plan_m2": 28.48,
      "floor_material": "herringbone_oak",
      "wall_color": "#b6afa7",
      "ceiling_color": "#efeeea",
@@ -444,85 +450,102 @@
      "type": "balcony",
      "polygon": [
       [
-       827,
-       444
+       830.5,
+       448.5
       ],
       [
-       1076,
-       444
+       1090.5,
+       448.5
       ],
       [
-       1090.0,
-       457.0
+       1090.5,
+       488.0
       ],
       [
-       1088.4,
-       485.0
+       1089.6,
+       509.1
       ],
       [
-       1083.7,
-       512.6
+       1086.8,
+       530.1
       ],
       [
-       1076.0,
-       539.6
+       1082.2,
+       550.8
       ],
       [
-       1065.2,
-       565.5
+       1075.9,
+       570.9
       ],
       [
-       1051.7,
-       590.0
+       1067.8,
+       590.5
       ],
       [
-       1035.5,
-       612.9
+       1058.0,
+       609.2
       ],
       [
-       1016.8,
-       633.8
+       1046.6,
+       627.1
       ],
       [
-       995.9,
-       652.5
+       1033.8,
+       643.9
       ],
       [
-       973.0,
-       668.7
+       1019.5,
+       659.5
       ],
       [
-       948.5,
-       682.2
+       1003.9,
+       673.8
       ],
       [
-       922.6,
-       693.0
+       987.1,
+       686.6
       ],
       [
-       895.6,
-       700.7
+       969.2,
+       698.0
       ],
       [
-       868.0,
-       705.4
+       950.5,
+       707.8
       ],
       [
-       840.0,
-       707.0
+       930.9,
+       715.9
       ],
       [
-       827,
-       716
+       910.8,
+       722.2
+      ],
+      [
+       890.1,
+       726.8
+      ],
+      [
+       869.1,
+       729.6
+      ],
+      [
+       848.0,
+       730.5
+      ],
+      [
+       830.5,
+       730.5
       ]
      ],
-     "area_plan_m2": 4.9,
+     "area_plan_m2": 4.86,
      "floor_material": "tiles_grey_xl",
      "label_at": [
       912,
       532
      ],
-     "wall_color": "#b6afa7"
+     "wall_color": "#574434",
+     "parapet_solid": 48
     }
    ],
    "items": [
@@ -530,7 +553,7 @@
      "id": "k_laundry",
      "catalog_id": "laundry_case",
      "position": [
-      436.0,
+      451.0,
       220
      ],
      "size": [
@@ -545,7 +568,7 @@
      "id": "k_wine",
      "catalog_id": "wine_cabinet",
      "position": [
-      485.0,
+      500.0,
       218
      ],
      "size": [
@@ -560,7 +583,7 @@
      "id": "k_dish",
      "catalog_id": "gola_dishwasher",
      "position": [
-      531.0,
+      546.0,
       218
      ],
      "size": [
@@ -578,7 +601,7 @@
      "id": "k_sink",
      "catalog_id": "gola_sink",
      "position": [
-      591.0,
+      606.0,
       218
      ],
      "size": [
@@ -596,7 +619,7 @@
      "id": "k3",
      "catalog_id": "gola_drawers",
      "position": [
-      651.0,
+      666.0,
       218
      ],
      "size": [
@@ -614,7 +637,7 @@
      "id": "k4",
      "catalog_id": "gola_drawers",
      "position": [
-      711.0,
+      726.0,
       218
      ],
      "size": [
@@ -632,7 +655,7 @@
      "id": "k5",
      "catalog_id": "gola_doors",
      "position": [
-      771.0,
+      786.0,
       218
      ],
      "size": [
@@ -650,7 +673,7 @@
      "id": "k4_hob",
      "catalog_id": "cooktop",
      "position": [
-      711.0,
+      726.0,
       219
      ],
      "size": [
@@ -665,7 +688,7 @@
      "id": "k1_up",
      "catalog_id": "gola_upper",
      "position": [
-      531.0,
+      546.0,
       206
      ],
      "size": [
@@ -681,7 +704,7 @@
      "id": "k2_up",
      "catalog_id": "gola_upper",
      "position": [
-      591.0,
+      606.0,
       206
      ],
      "size": [
@@ -697,7 +720,7 @@
      "id": "k3_up",
      "catalog_id": "gola_upper",
      "position": [
-      651.0,
+      666.0,
       206
      ],
      "size": [
@@ -713,7 +736,7 @@
      "id": "k4_up",
      "catalog_id": "gola_upper",
      "position": [
-      711.0,
+      726.0,
       206
      ],
      "size": [
@@ -729,7 +752,7 @@
      "id": "k5_up",
      "catalog_id": "gola_upper",
      "position": [
-      771.0,
+      786.0,
       206
      ],
      "size": [
@@ -745,7 +768,7 @@
      "id": "k_hood",
      "catalog_id": "hood_slim",
      "position": [
-      711.0,
+      726.0,
       206
      ],
      "size": [
@@ -762,7 +785,7 @@
      "id": "k_splash",
      "catalog_id": "backsplash",
      "position": [
-      651,
+      666,
       189
      ],
      "size": [
@@ -780,7 +803,7 @@
      "id": "k_led",
      "catalog_id": "led_strip",
      "position": [
-      651,
+      666,
       210
      ],
      "size": [
@@ -797,7 +820,7 @@
      "id": "k_frame",
      "catalog_id": "fridge_frame",
      "position": [
-      836.0,
+      851.0,
       219
      ],
      "size": [
@@ -812,7 +835,7 @@
      "id": "k_fridge",
      "catalog_id": "fridge",
      "position": [
-      836.0,
+      851.0,
       221
      ],
      "size": [
@@ -827,7 +850,7 @@
      "id": "k_rack",
      "catalog_id": "dish_rack",
      "position": [
-      535.0,
+      550.0,
       221
      ],
      "elevation": 90,
@@ -837,7 +860,7 @@
      "id": "k_soap",
      "catalog_id": "soap_set",
      "position": [
-      574.0,
+      589.0,
       197
      ],
      "elevation": 90,
@@ -847,7 +870,7 @@
      "id": "k_kettle",
      "catalog_id": "kettle_steel",
      "position": [
-      637.0,
+      652.0,
       214
      ],
      "rotation": 20,
@@ -859,7 +882,7 @@
      "id": "k_paper",
      "catalog_id": "paper_roll",
      "position": [
-      664.0,
+      679.0,
       210
      ],
      "elevation": 90,
@@ -869,7 +892,7 @@
      "id": "k_coffee",
      "catalog_id": "own_espresso",
      "position": [
-      775.0,
+      790.0,
       215
      ],
      "elevation": 90,
@@ -880,7 +903,7 @@
      "id": "k_so1",
      "catalog_id": "socket",
      "position": [
-      539.0,
+      554.0,
       190
      ],
      "size": [
@@ -895,7 +918,7 @@
      "id": "k_so2",
      "catalog_id": "socket",
      "position": [
-      653.0,
+      668.0,
       190
      ],
      "size": [
@@ -910,7 +933,7 @@
      "id": "k_so3",
      "catalog_id": "socket",
      "position": [
-      789.0,
+      804.0,
       190
      ],
      "size": [
@@ -1121,7 +1144,7 @@
      "id": "s_wall",
      "catalog_id": "tv_wall",
      "position": [
-      400.5,
+      399.5,
       546.5
      ],
      "rotation": 90,
@@ -1137,7 +1160,7 @@
      "id": "s_tv",
      "catalog_id": "tv",
      "position": [
-      388.5,
+      387.5,
       523.5
      ],
      "rotation": 90,
@@ -1154,7 +1177,7 @@
      "id": "l_sofa",
      "catalog_id": "own_sofa_corner_l",
      "position": [
-      683,
+      682,
       613.5
      ],
      "rotation": 180,
@@ -1228,7 +1251,7 @@
      "id": "l_ac",
      "catalog_id": "ac_split",
      "position": [
-      803.5,
+      802.5,
       472.5
      ],
      "rotation": 270,
@@ -1256,7 +1279,7 @@
      "id": "l_sheer",
      "catalog_id": "sheer",
      "position": [
-      802,
+      801,
       608
      ],
      "rotation": 270,
@@ -1272,7 +1295,7 @@
      "id": "l_cur1",
      "catalog_id": "own_drapes_side",
      "position": [
-      795,
+      794,
       542
      ],
      "rotation": 270,
@@ -1283,7 +1306,7 @@
      "id": "l_cur2",
      "catalog_id": "own_drapes_side",
      "position": [
-      795,
+      794,
       675
      ],
      "rotation": 270,
@@ -1310,7 +1333,7 @@
      "id": "b_bed",
      "catalog_id": "own_bed_velvet",
      "position": [
-      19.5,
+      19.0,
       553
      ],
      "rotation": 90,
@@ -1321,7 +1344,7 @@
      "id": "b_bench",
      "catalog_id": "own_bench_velvet",
      "position": [
-      150.5,
+      150.0,
       553
      ],
      "rotation": 90,
@@ -1332,7 +1355,7 @@
      "id": "b_l1",
      "catalog_id": "pendant_globe",
      "position": [
-      -67,
+      -67.5,
       444
      ],
      "size": [
@@ -1349,7 +1372,7 @@
      "id": "b_sw1",
      "catalog_id": "socket",
      "position": [
-      -90.4,
+      -90.9,
       452
      ],
      "rotation": 90,
@@ -1366,7 +1389,7 @@
      "id": "b_so1",
      "catalog_id": "socket",
      "position": [
-      -90.4,
+      -90.9,
       452
      ],
      "rotation": 90,
@@ -1382,7 +1405,7 @@
      "id": "b_l2",
      "catalog_id": "pendant_globe",
      "position": [
-      -67,
+      -67.5,
       662
      ],
      "size": [
@@ -1399,7 +1422,7 @@
      "id": "b_sw2",
      "catalog_id": "socket",
      "position": [
-      -90.4,
+      -90.9,
       654
      ],
      "rotation": 90,
@@ -1416,7 +1439,7 @@
      "id": "b_so2",
      "catalog_id": "socket",
      "position": [
-      -90.4,
+      -90.9,
       654
      ],
      "rotation": 90,
@@ -1432,12 +1455,12 @@
      "id": "b_ward",
      "catalog_id": "wardrobe_mirror",
      "position": [
-      339,
+      338,
       553
      ],
      "rotation": 270,
      "size": [
-      299,
+      300,
       56,
       256
      ],
@@ -1458,7 +1481,7 @@
      "id": "b_rug",
      "catalog_id": "rug_art",
      "position": [
-      105,
+      104.5,
       553
      ],
      "size": [
@@ -1511,7 +1534,7 @@
      "id": "h_coat",
      "catalog_id": "coat_unit",
      "position": [
-      342.5,
+      345.5,
       218.5
      ],
      "size": [
@@ -1543,7 +1566,7 @@
      "id": "w_leaf",
      "catalog_id": "backsplash",
      "position": [
-      -167.8,
+      -170.3,
       235.5
      ],
      "rotation": 90,
@@ -1562,7 +1585,7 @@
      "id": "w_shower",
      "catalog_id": "shower_corner",
      "position": [
-      -122,
+      -124.5,
       235
      ],
      "rotation": 90,
@@ -1581,7 +1604,7 @@
      "id": "w_basin",
      "catalog_id": "vanity_vessel",
      "position": [
-      -145,
+      -147.5,
       324
      ],
      "rotation": 90,
@@ -1598,7 +1621,7 @@
      "id": "w_mirror",
      "catalog_id": "mirror_round",
      "position": [
-      -166.2,
+      -168.8,
       324
      ],
      "rotation": 90,
@@ -1616,7 +1639,7 @@
      "id": "w_wc",
      "catalog_id": "own_wc_wall",
      "position": [
-      -18,
+      -20.5,
       216
      ],
      "elevation": 7,
@@ -1626,7 +1649,7 @@
      "id": "w_paper",
      "catalog_id": "own_toilet_paper",
      "position": [
-      45,
+      42.5,
       213
      ],
      "rotation": 270,
@@ -1637,7 +1660,7 @@
      "id": "w_niche",
      "catalog_id": "niche_cabinet",
      "position": [
-      7,
+      4.5,
       200
      ],
      "size": [
@@ -1654,7 +1677,7 @@
      "id": "w_boil",
      "catalog_id": "boiler_cabinet",
      "position": [
-      85,
+      82.5,
       212
      ],
      "size": [
@@ -1672,7 +1695,7 @@
      "id": "w_spray",
      "catalog_id": "bidet_spray",
      "position": [
-      -53,
+      -55.5,
       193.5
      ],
      "elevation": 3,
@@ -1682,7 +1705,7 @@
      "id": "w_towel",
      "catalog_id": "own_towel_hook",
      "position": [
-      -60,
+      -62.5,
       196
      ],
      "elevation": 80,
@@ -1693,7 +1716,7 @@
      "id": "w_bin",
      "catalog_id": "own_trash_bin",
      "position": [
-      -61,
+      -63.5,
       205
      ],
      "scale": 0.6,
@@ -1704,7 +1727,7 @@
      "id": "w_mat1",
      "catalog_id": "bath_mat",
      "position": [
-      -88,
+      -90.5,
       331
      ],
      "rotation": 88,
@@ -1720,7 +1743,7 @@
      "id": "w_mat2",
      "catalog_id": "bath_mat",
      "position": [
-      -8,
+      -10.5,
       288
      ],
      "rotation": 3,
@@ -1736,8 +1759,8 @@
      "id": "w_rail",
      "catalog_id": "own_towel_rail",
      "position": [
-      -28,
-      382.4
+      -30.5,
+      383.4
      ],
      "rotation": 180,
      "elevation": 62,
@@ -1748,7 +1771,7 @@
      "id": "c_bath",
      "catalog_id": "ceiling_profile",
      "position": [
-      -24,
+      -26.0,
       289.5
      ],
      "size": [
@@ -1765,11 +1788,11 @@
      "id": "c_bed",
      "catalog_id": "ceiling_float",
      "position": [
-      110.0,
+      109.2,
       553
      ],
      "size": [
-      402,
+      401.5,
       300,
       6
      ],
@@ -1782,8 +1805,8 @@
      "id": "o_ac",
      "catalog_id": "aircon_real",
      "position": [
-      910,
-      478
+      904,
+      490
      ],
      "room": "loggia"
     },
@@ -1791,8 +1814,8 @@
      "id": "o_chair1",
      "catalog_id": "own_chair",
      "position": [
-      880,
-      587
+      894,
+      600
      ],
      "rotation": 60,
      "variant": "grey",
@@ -1802,8 +1825,8 @@
      "id": "o_chair2",
      "catalog_id": "own_chair",
      "position": [
-      920,
-      656
+      930,
+      664
      ],
      "rotation": 30,
      "variant": "grey",
@@ -1813,8 +1836,8 @@
      "id": "o_table",
      "catalog_id": "drum_table",
      "position": [
-      974,
-      610
+      986,
+      618
      ],
      "size": [
       42,
@@ -1828,8 +1851,8 @@
      "id": "o_plant",
      "catalog_id": "own_plant_white",
      "position": [
-      858,
-      662
+      870,
+      692
      ],
      "scale": 0.62,
      "room": "loggia"
@@ -1838,13 +1861,14 @@
   }
  ],
  "uncertainties": [
-  "Стените са по чертежа на апартамент 12: 645, 435, 515, 243, 458, 300, 290 и 203 cm. Липсващите мерки са премерени от картинката, грешка до 5 cm.",
+  "Стените, вратите и прозорците са от точния чертеж на апартамент 12 на сайта на строителя (етажен план на блок 3, вход А). Мерките са преди шпакловка и настилки.",
+  "На чертежа до стеничката между антрето и кухнята има шахта 30 × 50 cm. На снимките не се вижда, приета е зад шкафа на пералнята.",
   "Мебелите, цветовете и банята следват истинските снимки и думите на собственика, а не чертежа: мивката е срещу вратата, до вратата е шкафът с бойлера.",
   "Прозорците са широки, колкото на чертежа; височините и парапетите са премерени по снимките, не на място.",
-  "Остъкляването между дневната и лоджията е 188 cm; как е разделено на врата и стъкло, не се вижда.",
+  "Остъкляването между дневната и лоджията е 190 cm; как е разделено на врата и стъкло, не се вижда.",
   "Височина на тавана 265 cm, в банята 257 cm: прието.",
   "Вратата към терасата се отваря навън (потвърдено от собственика); от коя страна са пантите, не се вижда на снимките, приети са откъм прозореца.",
   "Диванът е с дългата страна до плътната стена, късата е при прозорците и закрива неизползваната врата към терасата. Размерът му е приет: 260 × 176 cm.",
-  "Сградата е избрана по гледката в снимките: южната, северозападният ъгъл, прозорецът на трапезарията към залеза."
+  "Мястото е потвърдено от етажния план: блок 3, вход А, северозападният ъгъл."
  ]
 }
