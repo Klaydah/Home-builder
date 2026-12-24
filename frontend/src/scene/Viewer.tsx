@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Html, OrbitControls, PerformanceMonitor } from '@react-three/drei';
-import { EffectComposer, N8AO, ToneMapping } from '@react-three/postprocessing';
+import { BrightnessContrast, EffectComposer, HueSaturation, N8AO, ToneMapping } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
 import * as THREE from 'three';
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
@@ -216,8 +216,11 @@ export function Viewer({ plan, view, layers, sunHour, quality, selection, spawn,
       {quality === 'fast' && <PerformanceMonitor onDecline={() => setSlow(true)} />}
       {quality === 'high' && (
         <EffectComposer multisampling={4}>
-          <N8AO aoRadius={0.4} intensity={2.2} distanceFalloff={0.2} halfRes />
+          <N8AO aoRadius={0.5} intensity={2.8} distanceFalloff={0.25} halfRes />
           <ToneMapping mode={ToneMappingMode.AGX} />
+          {/* AgX е мек като суров кадър; това е „проявяването“ */}
+          <BrightnessContrast brightness={-0.02} contrast={0.13} />
+          <HueSaturation saturation={0.1} />
         </EffectComposer>
       )}
       {ego ? <Walker plan={plan} fly={view === 'fly'} outdoor={!apartment} spawn={spawn} onCenterClick={onCenterClick} /> : <CameraRig view={view} center={center} size={size} block={world === 'citypark'} />}

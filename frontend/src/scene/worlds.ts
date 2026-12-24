@@ -35,11 +35,11 @@ function varna(hour: number) {
 export function sunAt(hour: number, world?: WorldName) {
   const f = (hour - 6) / 14, az = Math.PI * f, real = world === 'citypark' ? varna(hour) : null, el = real ? Math.asin(real.y) : Math.max(0.06, Math.sin(Math.PI * f) * 1.1), s = Math.sin(el);
   const dir = real ?? new THREE.Vector3(-Math.cos(az) * Math.cos(el), s, 0.47 * Math.cos(el) + 0.2).normalize();
-  const color = new THREE.Color('#ff9a50').lerp(new THREE.Color('#fff1de'), Math.min(1, s * 1.4));
+  const color = new THREE.Color(real ? '#ffb680' : '#ff9a50').lerp(new THREE.Color('#fff1de'), Math.min(1, s * (real ? 2 : 1.4)));
   /** power: сила на слънцето (W/m² в условни единици); day: колко е светло небето */
   const night = Math.min(1, Math.max(0, (hour - 19.4) / 1.2)); // слънцето залязва, луната е слаба и висока
   if (night) { dir.y += night * 0.7; dir.normalize(); color.lerp(MOON, night); }
-  return { dir, s, color, night, power: 4.6 * Math.min(1, s * 1.6) * (1 - night) + 0.16 * night, day: (0.12 + 0.88 * Math.min(1, s * 1.5)) * (1 - night) + 0.032 * night };
+  return { dir, s, color, night, power: 4.6 * Math.min(1, s * 1.6) * (1 - night) + (real ? 0.04 : 0.16) * night, day: (0.12 + 0.88 * Math.min(1, s * 1.5)) * (1 - night) + (real ? 0.012 : 0.032) * night };
 }
 /** Завъртане на снимката, така че слънцето в нея да е там, откъдето идват сенките в 15:00. */
 export const shiftOf = (w: WorldName) => {

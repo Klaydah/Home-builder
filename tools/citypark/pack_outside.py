@@ -3,7 +3,7 @@ import json, os, sys
 import numpy as np, OpenEXR
 from PIL import Image
 
-SRC, OUT, DATA = sys.argv[1:4]; d = np.load(SRC + "/outside.npz"); j = json.load(open(SRC + "/outside.json")); LOOK = dict(noon=.105, gold=.25, night=6.); os.makedirs(SRC + "/bin", exist_ok=True)
+SRC, OUT, DATA = sys.argv[1:4]; d = np.load(SRC + "/outside.npz"); j = json.load(open(SRC + "/outside.json")); LOOK = dict(noon=.105, gold=.25, night=3.6); os.makedirs(SRC + "/bin", exist_ok=True)
 enc = lambda L: np.sqrt(np.maximum(L, 0) / (1 + np.maximum(L, 0))); own_v, own_g = j["own"]
 rgba = lambda c: np.c_[(np.clip(enc(c), 0, 1) * 255 + .5).astype(np.uint8), d["kind"] * 50]                 # четвъртият канал е материалът
 def dump(name, P, I, **attr):

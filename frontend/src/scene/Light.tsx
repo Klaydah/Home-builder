@@ -35,7 +35,7 @@ function neutral(low: Float32Array, k: number) {
   return out;
 }
 
-const EXPOSURE = 2.75;
+const EXPOSURE = 2.45;
 let worker: Worker | null = null, job = 0;
 
 /**

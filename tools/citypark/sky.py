@@ -25,7 +25,7 @@ warp = fbm(px * .9 + 9, py * .9, 3) * 2.4; cirrus = np.clip((fbm(px * 1.1 + warp
 for L in LIGHTS:
     render_light.set_light(L); f = tempfile.mktemp(suffix=".exr"); R.filepath = f; bpy.ops.render.render(write_still=True); ch = OpenEXR.File(f).channels(); c = (ch["RGB"] if "RGB" in ch else ch["RGBA"]).pixels[..., :3].astype(np.float32) * K[L]; os.remove(f)
     if L == "night":                                                                 # зарево от града ниско долу и звезди
-        c = c * (.55 + .45 * np.exp(-el * 2.2))[..., None] + np.array((.055, .036, .022)) * np.exp(-el * 7)[..., None]; st = rng.random((H, W)); c += (np.where(st > .99935, (st - .99935) / .00065, 0) ** 3 * .35 * np.clip((el - .15) * 3, 0, 1))[..., None] * np.array((.9, .95, 1.1)); cl = np.array((.012, .012, .016))
+        c = c * (.55 + .45 * np.exp(-el * 2.2))[..., None] + np.array((.028, .021, .017)) * np.exp(-el * 7)[..., None]; st = rng.random((H, W)); c += (np.where(st > .99935, (st - .99935) / .00065, 0) ** 3 * .35 * np.clip((el - .15) * 3, 0, 1))[..., None] * np.array((.9, .95, 1.1)); cl = np.array((.012, .012, .016))
     else:
         low = c[int(H * .86):int(H * .97)].mean((0, 1)); cl = low * 1.5 if L != "gold" else np.array((1.15, .8, .55)); print(L, "хоризонт", np.median(c[int(H * .96):], (0, 1)).round(3), "зенит", c[:20].mean((0, 1)).round(3))
     a = (cirrus * (.55 if L != "night" else .25))[..., None]; c = c * (1 - a) + cl * a; e = np.sqrt(c / (1 + c)) * 255 + rng.random((H, W, 1)); Image.fromarray(np.clip(e, 0, 255).astype(np.uint8)).save(f"{OUT}/citypark_{L}_sky.webp", quality=90, method=5)

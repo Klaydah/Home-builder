@@ -30,7 +30,7 @@ export function Backdrop({ world, hour, center, ground, height, radius }: { worl
             l = normalize(l);
             vec2 uv = vec2(fract(atan(l.z, l.x) * 0.15915494 + 0.5 - shift), asin(clamp(l.y, -1.0, 1.0)) * 0.31830989 + 0.5);
             if (own > 0.5) uv = vec2(fract(0.5 + atan(d.x, -d.z) * 0.15915494), clamp(asin(clamp(d.y, -1.0, 1.0)) * 0.63661977, 0.002, 0.998));
-            vec3 e = min(texture2D(map, uv).rgb, 0.985); e *= e;
+            vec3 e = clamp(texture2D(map, uv).rgb + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0, 0.0, 0.985); e *= e; // шумът скрива стъпките в тъмното небе
             gl_FragColor = vec4(e / (1.0 - e) * tint * k, 1.0);
             #include <tonemapping_fragment>
             #include <colorspace_fragment>

@@ -51,7 +51,7 @@ const blended = { transparent: false, depthWrite: false, blending: THREE.CustomB
 const WORLD = 'varying vec3 w; void main() { vec4 p = modelMatrix * vec4(position, 1.0); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }';
 const LOOK = `
   uniform sampler2D map; uniform vec3 eye; uniform vec3 tint;
-  vec3 light(vec3 e) { e = min(e, 0.992); e *= e; return e / (1.0 - e) * tint; }
+  vec3 light(vec3 e) { e = clamp(e + (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) - 0.5) / 255.0, 0.0, 0.992); e *= e; return e / (1.0 - e) * tint; }
   vec4 look(vec3 p) {
     vec3 d = normalize(p - eye); float u = 0.5 + atan(d.x, -d.z) * 0.15915494, v = (degrees(asin(clamp(d.y, -1.0, 1.0))) + 90.0) / ${(90 + UP).toFixed(1)};
     vec2 q = vec2(u, v), dx = dFdx(q), dy = dFdy(q);
@@ -123,7 +123,7 @@ function Tint({ mats, light }: { mats: THREE.ShaderMaterial[]; light: Light }) {
   const room = useCurrentRoom(), k = useRef(1);
   useFrame(({ gl }, dt) => {
     k.current += ((room ? Math.min(1, 3.4 / gl.toneMappingExposure) : 1) - k.current) * Math.min(1, dt * 3);
-    for (const m of mats) m.uniforms.tint.value.setScalar(k.current * (light === 'night' ? 1.5 : 1));
+    for (const m of mats) m.uniforms.tint.value.setScalar(k.current * (light === 'night' ? 2.3 : 1));
   });
   return null;
 }
@@ -166,7 +166,7 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
         void main() {
           hide(); vec3 v = normalize(w - cameraPosition), m = normalize(cross(dFdx(w), dFdy(w))); if (dot(v, m) > 0.0) m = -m;
           float f = 0.11 + 0.89 * pow(1.0 - abs(dot(v, m)), 5.0); vec3 s = around(reflect(v, m));
-          vec3 inside = (0.035 + c.r * 0.32) * ${key === 'night' ? 'vec3(0.02) + c.g * vec3(1.0, 0.74, 0.46) * (0.4 + 0.6 * c.r)' : key === 'gold' ? 'vec3(0.9, 0.72, 0.52)' : 'vec3(0.8, 0.84, 0.9)'};
+          vec3 inside = (0.035 + c.r * 0.32) * ${key === 'night' ? 'vec3(0.02) + c.g * vec3(0.62, 0.43, 0.25) * (0.35 + 0.65 * c.r) * (0.35 + fract(w.y / 3.0))' : key === 'gold' ? 'vec3(0.9, 0.72, 0.52)' : 'vec3(0.8, 0.84, 0.9)'};
           gl_FragColor = vec4(mix(inside, s, f), ${rail ? 'clamp(0.1 + f, 0.0, 0.85)' : '1.0'});${END}}`,
     });
     const flat = new THREE.ShaderMaterial({
