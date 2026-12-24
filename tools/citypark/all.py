@@ -20,8 +20,8 @@ def step(done, *cmd, env=None, cwd=HERE):
 py = sys.executable
 step(BLEND, py, "scene.py", BLEND)
 step(f"{R}/mask", py, "render.py", BLEND, f"{R}/mask.exr", "--layer", "mask", "--width", W)
-for L in LIGHTS:
-    for p in (5, 0, 4, 1): step(f"{R}/full_{L}_{p}", py, "render.py", BLEND, f"{R}/full_{L}_{p}.exr", "--light", L, "--width", W, "--spp", SPP, "--part", f"{p}/6")
+for L in LIGHTS:                                                                 # нощта е с 4 пъти повече проби: шумът личи по шева между парчетата
+    for p in (5, 0, 4, 1): step(f"{R}/full_{L}_{p}", py, "render.py", BLEND, f"{R}/full_{L}_{p}.exr", "--light", L, "--width", W, "--spp", SPP * (4 if L == "night" else 1), "--part", f"{p}/6")
     step(f"{R}/back_{L}", py, "render.py", BLEND, f"{R}/back_{L}.exr", "--light", L, "--layer", "back", "--width", W // 2, "--spp", SPP // 2)
     step(f"{R}/cards_{L}", py, "render.py", BLEND, f"{R}/cards_{L}.exr", "--light", L, "--layer", "cards", "--width", 512, "--spp", SPP // 2)
 step(f"{R}/pack", py, "pack.py", R, WORLDS, *LIGHTS); step(f"{R}/sky", py, "sky.py", WORLDS, *LIGHTS)
