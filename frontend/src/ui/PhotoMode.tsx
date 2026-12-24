@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Plan } from '../types/plan';
 import { startPhoto } from '../scene/photo';
-import { download } from '../scene/exportGlb';
+import { download } from '../lib/base';
+
+/** средната светлина, към която се стреми картината, и най-силната експозиция */
+const KEY = 0.2, MAX = 14;
 
 /** Екран „Фото“: картината се изчиства пред очите ти; може да се запази по всяко време. */
 export function PhotoMode({ plan, indoor, onClose }: { plan: Plan; indoor: boolean; onClose: () => void }) {
@@ -10,6 +13,7 @@ export function PhotoMode({ plan, indoor, onClose }: { plan: Plan; indoor: boole
   const [n, setN] = useState(0);
   const [err, setErr] = useState('');
   const [exp, setExp] = useState(indoor ? 1.6 : 0.9);
+  const own = useRef(false); // пипнал ли е човекът плъзгача
   const phone = matchMedia('(pointer: coarse)').matches;
   // ако видеопаметта не стигне, започва отначало с по-малки текстури
   const [size, setSize] = useState(phone || (import.meta.env.DEV && (window as { __photo?: number }).__photo) ? 512 : 1024);
@@ -42,7 +46,15 @@ export function PhotoMode({ plan, indoor, onClose }: { plan: Plan; indoor: boole
         if (dead || !run.current) return;
         const s = run.current.samples();
         if (s < goal) run.current.step();
-        if (s !== last) setN((last = s));
+        if (s !== last) {
+          setN((last = s));
+          // стая без прозорец: окото свиква с тъмното, фотоапаратът също
+          if (indoor && !own.current && (s === 2 || s === 8 || s === 24)) {
+            const e = Math.min(MAX, Math.max(1.6, KEY / Math.max(run.current.level(), 1e-3)));
+            run.current.exposure(e);
+            setExp(e);
+          }
+        }
         raf = requestAnimationFrame(loop);
       };
       loop();
@@ -64,7 +76,7 @@ export function PhotoMode({ plan, indoor, onClose }: { plan: Plan; indoor: boole
       <div className="photobar">
         <div className="progress"><b style={{ width: `${Math.min(100, (n / goal) * 100)}%` }} /></div>
         <span role="status">{err || (n === 0 ? 'Подготвям сцената…' : n >= goal ? 'Готово' : `Изчиствам картината: ${Math.round((n / goal) * 100)}%`)}</span>
-        <label>Светлина<input type="range" min={0.3} max={6} step={0.1} value={exp} onChange={(e) => { setExp(+e.target.value); run.current?.exposure(+e.target.value); }} /></label>
+        <label>Светлина<input type="range" min={0.3} max={MAX} step={0.1} value={exp} onChange={(e) => { own.current = true; setExp(+e.target.value); run.current?.exposure(+e.target.value); }} /></label>
         <button className="primary" disabled={n < 1} onClick={() => canvas.current?.toBlob((b) => b && download(b, `${plan.name}.png`))}>Запази</button>
         <button onClick={onClose}>Затвори</button>
       </div>

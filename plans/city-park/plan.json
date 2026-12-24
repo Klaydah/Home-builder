@@ -1,0 +1,1874 @@
+{
+ "schema_version": "1.0",
+ "id": "city-park",
+ "name": "City Park Юг, ап. 12",
+ "units": "cm",
+ "source": {
+  "type": "ai",
+  "reader": "claude-chat",
+  "scale_reference": "645 cm (трапезария и кухня); проверено с 435, 515, 243, 458, 300, 290 и 203 cm, без разлика",
+  "read_at": "2026-12-24"
+ },
+ "property": {
+  "type": "apartment",
+  "world": "citypark",
+  "floor": 3
+ },
+ "levels": [
+  {
+   "id": "L0",
+   "name": "Апартамент",
+   "elevation": 0,
+   "ceiling_height": 265,
+   "facade": {
+    "color": "#574434"
+   },
+   "walls": [
+    {
+     "id": "w1",
+     "start": [
+      -184,
+      175.5
+     ],
+     "end": [
+      1080.5,
+      175.5
+     ],
+     "thickness": 25,
+     "type": "exterior",
+     "openings": [
+      {
+       "id": "d1",
+       "type": "entrance",
+       "offset": 322,
+       "width": 108,
+       "height": 212,
+       "hinge": "left",
+       "finish": "walnut_light"
+      }
+     ]
+    },
+    {
+     "id": "w4",
+     "start": [
+      1080.5,
+      175.5
+     ],
+     "end": [
+      1080.5,
+      448.5
+     ],
+     "thickness": 35,
+     "type": "exterior",
+     "openings": [
+      {
+       "id": "v3",
+       "type": "window",
+       "offset": 32.5,
+       "width": 210,
+       "height": 186,
+       "sill": 48,
+       "mode": "turn",
+       "hinge": "left",
+       "panes": 3,
+       "frame": "white"
+      }
+     ]
+    },
+    {
+     "id": "w5",
+     "start": [
+      1080.5,
+      448.5
+     ],
+     "end": [
+      830.5,
+      448.5
+     ],
+     "thickness": 35,
+     "type": "exterior",
+     "openings": [
+      {
+       "id": "d5",
+       "type": "balcony_door",
+       "offset": 17.5,
+       "width": 85,
+       "height": 234,
+       "swing": "out",
+       "hinge": "right",
+       "frame": "white"
+      }
+     ]
+    },
+    {
+     "id": "w6",
+     "start": [
+      830.5,
+      448.5
+     ],
+     "end": [
+      830.5,
+      720.5
+     ],
+     "thickness": 35,
+     "type": "exterior",
+     "openings": [
+      {
+       "id": "v4",
+       "type": "balcony_door",
+       "offset": 64.5,
+       "width": 100,
+       "height": 234,
+       "mode": "fixed",
+       "frame": "white",
+       "estimated": true
+      },
+      {
+       "id": "d4",
+       "type": "balcony_door",
+       "offset": 164.5,
+       "width": 90,
+       "height": 234,
+       "mode": "fixed",
+       "frame": "white",
+       "estimated": true
+      }
+     ]
+    },
+    {
+     "id": "w7",
+     "start": [
+      830.5,
+      720.5
+     ],
+     "end": [
+      -104,
+      720.5
+     ],
+     "thickness": 35,
+     "type": "exterior",
+     "openings": [
+      {
+       "id": "v2",
+       "type": "window",
+       "offset": 548.5,
+       "width": 250,
+       "height": 160,
+       "sill": 74,
+       "mode": "double",
+       "frame": "white"
+      }
+     ]
+    },
+    {
+     "id": "w8",
+     "start": [
+      -104,
+      720.5
+     ],
+     "end": [
+      -104,
+      403.5
+     ],
+     "thickness": 25,
+     "type": "exterior",
+     "openings": []
+    },
+    {
+     "id": "w9",
+     "start": [
+      -104,
+      403.5
+     ],
+     "end": [
+      -184,
+      403.5
+     ],
+     "thickness": 25,
+     "type": "exterior",
+     "openings": []
+    },
+    {
+     "id": "w10",
+     "start": [
+      -184,
+      403.5
+     ],
+     "end": [
+      -184,
+      175.5
+     ],
+     "thickness": 25,
+     "type": "exterior",
+     "openings": []
+    },
+    {
+     "id": "i1",
+     "start": [
+      124.5,
+      175.5
+     ],
+     "end": [
+      124.5,
+      397
+     ],
+     "thickness": 12,
+     "type": "interior",
+     "openings": [
+      {
+       "id": "d2",
+       "type": "door",
+       "offset": 131.5,
+       "width": 78,
+       "height": 205,
+       "hinge": "right",
+       "finish": "white",
+       "style": "panes",
+       "frame": "black"
+      }
+     ]
+    },
+    {
+     "id": "i2",
+     "start": [
+      -104,
+      397
+     ],
+     "end": [
+      372,
+      397
+     ],
+     "thickness": 12,
+     "type": "interior",
+     "openings": [
+      {
+       "id": "d3",
+       "type": "door",
+       "offset": 312,
+       "width": 88,
+       "height": 205,
+       "hinge": "right",
+       "finish": "white",
+       "style": "panes"
+      }
+     ]
+    },
+    {
+     "id": "i4",
+     "start": [
+      372,
+      397
+     ],
+     "end": [
+      372,
+      720.5
+     ],
+     "thickness": 12,
+     "type": "interior",
+     "openings": []
+    },
+    {
+     "id": "i5",
+     "start": [
+      412,
+      175.5
+     ],
+     "end": [
+      412,
+      248
+     ],
+     "thickness": 12,
+     "type": "interior",
+     "openings": []
+    }
+   ],
+   "rooms": [
+    {
+     "id": "hall",
+     "name": "Антре",
+     "type": "hall",
+     "polygon": [
+      [
+       124.5,
+       175.5
+      ],
+      [
+       372,
+       175.5
+      ],
+      [
+       372,
+       397
+      ],
+      [
+       124.5,
+       397
+      ]
+     ],
+     "area_plan_m2": 5.02,
+     "floor_material": "herringbone_oak",
+     "wall_color": "#cdc7bc",
+     "ceiling_color": "#efeeea",
+     "skirting_color": "#eae7e0",
+     "label_at": [
+      212,
+      312
+     ]
+    },
+    {
+     "id": "bath",
+     "name": "Баня",
+     "type": "bathroom",
+     "polygon": [
+      [
+       -184,
+       175.5
+      ],
+      [
+       124.5,
+       175.5
+      ],
+      [
+       124.5,
+       397
+      ],
+      [
+       -104,
+       397
+      ],
+      [
+       -104,
+       403.5
+      ],
+      [
+       -184,
+       403.5
+      ]
+     ],
+     "area_plan_m2": 5.89,
+     "floor_material": "tiles_dark_stone",
+     "wall_color": "#b6afa7",
+     "ceiling_color": "#efeeea",
+     "skirting_color": "#eae7e0",
+     "label_at": [
+      -28,
+      312
+     ],
+     "wall_material": "tiles_calacatta"
+    },
+    {
+     "id": "bedroom",
+     "name": "Спалня",
+     "type": "bedroom",
+     "polygon": [
+      [
+       -104,
+       397
+      ],
+      [
+       372,
+       397
+      ],
+      [
+       372,
+       720.5
+      ],
+      [
+       -104,
+       720.5
+      ]
+     ],
+     "area_plan_m2": 13.73,
+     "floor_material": "herringbone_oak",
+     "wall_color": "#b6afa7",
+     "ceiling_color": "#efeeea",
+     "skirting_color": "#eae7e0",
+     "label_at": [
+      102,
+      552
+     ],
+     "walls": {
+      "w8": {
+       "material": "wallpaper_palm"
+      },
+      "w7": {
+       "color": "#9d7d4e"
+      },
+      "i2": {
+       "color": "#9d7d4e"
+      }
+     }
+    },
+    {
+     "id": "living",
+     "name": "Дневна с кухня",
+     "type": "living",
+     "polygon": [
+      [
+       372,
+       175.5
+      ],
+      [
+       1080.5,
+       175.5
+      ],
+      [
+       1080.5,
+       448.5
+      ],
+      [
+       830.5,
+       448.5
+      ],
+      [
+       830.5,
+       720.5
+      ],
+      [
+       372,
+       720.5
+      ]
+     ],
+     "area_plan_m2": 28.48,
+     "floor_material": "herringbone_oak",
+     "wall_color": "#b6afa7",
+     "ceiling_color": "#efeeea",
+     "skirting_color": "#eae7e0",
+     "label_at": [
+      572,
+      342
+     ],
+     "walls": {
+      "i4": {
+       "color": "#a0978b"
+      }
+     }
+    },
+    {
+     "id": "loggia",
+     "name": "Лоджия",
+     "type": "balcony",
+     "polygon": [
+      [
+       830.5,
+       448.5
+      ],
+      [
+       1090.5,
+       448.5
+      ],
+      [
+       1090.5,
+       488.0
+      ],
+      [
+       1089.6,
+       509.1
+      ],
+      [
+       1086.8,
+       530.1
+      ],
+      [
+       1082.2,
+       550.8
+      ],
+      [
+       1075.9,
+       570.9
+      ],
+      [
+       1067.8,
+       590.5
+      ],
+      [
+       1058.0,
+       609.2
+      ],
+      [
+       1046.6,
+       627.1
+      ],
+      [
+       1033.8,
+       643.9
+      ],
+      [
+       1019.5,
+       659.5
+      ],
+      [
+       1003.9,
+       673.8
+      ],
+      [
+       987.1,
+       686.6
+      ],
+      [
+       969.2,
+       698.0
+      ],
+      [
+       950.5,
+       707.8
+      ],
+      [
+       930.9,
+       715.9
+      ],
+      [
+       910.8,
+       722.2
+      ],
+      [
+       890.1,
+       726.8
+      ],
+      [
+       869.1,
+       729.6
+      ],
+      [
+       848.0,
+       730.5
+      ],
+      [
+       830.5,
+       730.5
+      ]
+     ],
+     "area_plan_m2": 4.86,
+     "floor_material": "tiles_grey_xl",
+     "label_at": [
+      912,
+      532
+     ],
+     "wall_color": "#574434",
+     "parapet_solid": 48
+    }
+   ],
+   "items": [
+    {
+     "id": "k_laundry",
+     "catalog_id": "laundry_case",
+     "position": [
+      451.0,
+      220
+     ],
+     "size": [
+      66,
+      64,
+      262
+     ],
+     "variant": "cashmere",
+     "room": "living"
+    },
+    {
+     "id": "k_wine",
+     "catalog_id": "wine_cabinet",
+     "position": [
+      500.0,
+      218
+     ],
+     "size": [
+      32,
+      60,
+      262
+     ],
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "k_dish",
+     "catalog_id": "gola_dishwasher",
+     "position": [
+      546.0,
+      218
+     ],
+     "size": [
+      60,
+      60,
+      90
+     ],
+     "variant": "cashmere",
+     "materials": {
+      "top": "quartz_plain"
+     },
+     "room": "living"
+    },
+    {
+     "id": "k_sink",
+     "catalog_id": "gola_sink",
+     "position": [
+      606.0,
+      218
+     ],
+     "size": [
+      60,
+      60,
+      90
+     ],
+     "variant": "cashmere",
+     "materials": {
+      "top": "quartz_plain"
+     },
+     "room": "living"
+    },
+    {
+     "id": "k3",
+     "catalog_id": "gola_drawers",
+     "position": [
+      666.0,
+      218
+     ],
+     "size": [
+      60,
+      60,
+      90
+     ],
+     "variant": "cashmere",
+     "materials": {
+      "top": "quartz_plain"
+     },
+     "room": "living"
+    },
+    {
+     "id": "k4",
+     "catalog_id": "gola_drawers",
+     "position": [
+      726.0,
+      218
+     ],
+     "size": [
+      60,
+      60,
+      90
+     ],
+     "variant": "cashmere",
+     "materials": {
+      "top": "quartz_plain"
+     },
+     "room": "living"
+    },
+    {
+     "id": "k5",
+     "catalog_id": "gola_doors",
+     "position": [
+      786.0,
+      218
+     ],
+     "size": [
+      60,
+      60,
+      90
+     ],
+     "variant": "cashmere",
+     "materials": {
+      "top": "quartz_plain"
+     },
+     "room": "living"
+    },
+    {
+     "id": "k4_hob",
+     "catalog_id": "cooktop",
+     "position": [
+      726.0,
+      219
+     ],
+     "size": [
+      57,
+      50,
+      1
+     ],
+     "elevation": 90,
+     "room": "living"
+    },
+    {
+     "id": "k1_up",
+     "catalog_id": "gola_upper",
+     "position": [
+      546.0,
+      206
+     ],
+     "size": [
+      60,
+      35,
+      117
+     ],
+     "elevation": 145,
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "k2_up",
+     "catalog_id": "gola_upper",
+     "position": [
+      606.0,
+      206
+     ],
+     "size": [
+      60,
+      35,
+      117
+     ],
+     "elevation": 145,
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "k3_up",
+     "catalog_id": "gola_upper",
+     "position": [
+      666.0,
+      206
+     ],
+     "size": [
+      60,
+      35,
+      117
+     ],
+     "elevation": 145,
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "k4_up",
+     "catalog_id": "gola_upper",
+     "position": [
+      726.0,
+      206
+     ],
+     "size": [
+      60,
+      35,
+      101
+     ],
+     "elevation": 161,
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "k5_up",
+     "catalog_id": "gola_upper",
+     "position": [
+      786.0,
+      206
+     ],
+     "size": [
+      60,
+      35,
+      117
+     ],
+     "elevation": 145,
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "k_hood",
+     "catalog_id": "hood_slim",
+     "position": [
+      726.0,
+      206
+     ],
+     "size": [
+      60,
+      35,
+      16
+     ],
+     "elevation": 145,
+     "variant": "taupe",
+     "on": true,
+     "room": "living"
+    },
+    {
+     "id": "k_splash",
+     "catalog_id": "backsplash",
+     "position": [
+      666,
+      189
+     ],
+     "size": [
+      300,
+      1.2,
+      55
+     ],
+     "elevation": 90,
+     "materials": {
+      "top": "quartz_plain"
+     },
+     "room": "living"
+    },
+    {
+     "id": "k_led",
+     "catalog_id": "led_strip",
+     "position": [
+      666,
+      210
+     ],
+     "size": [
+      298,
+      2,
+      52
+     ],
+     "elevation": 92,
+     "variant": "neutral",
+     "on": true,
+     "room": "living"
+    },
+    {
+     "id": "k_frame",
+     "catalog_id": "fridge_frame",
+     "position": [
+      851.0,
+      219
+     ],
+     "size": [
+      70,
+      62,
+      262
+     ],
+     "variant": "cashmere",
+     "room": "living"
+    },
+    {
+     "id": "k_fridge",
+     "catalog_id": "fridge",
+     "position": [
+      851.0,
+      221
+     ],
+     "size": [
+      64,
+      64,
+      185
+     ],
+     "variant": "black",
+     "room": "living"
+    },
+    {
+     "id": "k_rack",
+     "catalog_id": "dish_rack",
+     "position": [
+      550.0,
+      221
+     ],
+     "elevation": 90,
+     "room": "living"
+    },
+    {
+     "id": "k_soap",
+     "catalog_id": "soap_set",
+     "position": [
+      589.0,
+      197
+     ],
+     "elevation": 90,
+     "room": "living"
+    },
+    {
+     "id": "k_kettle",
+     "catalog_id": "kettle_steel",
+     "position": [
+      652.0,
+      214
+     ],
+     "rotation": 20,
+     "elevation": 90,
+     "variant": "steel",
+     "room": "living"
+    },
+    {
+     "id": "k_paper",
+     "catalog_id": "paper_roll",
+     "position": [
+      679.0,
+      210
+     ],
+     "elevation": 90,
+     "room": "living"
+    },
+    {
+     "id": "k_coffee",
+     "catalog_id": "own_espresso",
+     "position": [
+      790.0,
+      215
+     ],
+     "elevation": 90,
+     "variant": "black",
+     "room": "living"
+    },
+    {
+     "id": "k_so1",
+     "catalog_id": "socket",
+     "position": [
+      554.0,
+      190
+     ],
+     "size": [
+      18.5,
+      1,
+      8
+     ],
+     "elevation": 108,
+     "room": "living"
+    },
+    {
+     "id": "k_so2",
+     "catalog_id": "socket",
+     "position": [
+      668.0,
+      190
+     ],
+     "size": [
+      11,
+      1,
+      8
+     ],
+     "elevation": 108,
+     "room": "living"
+    },
+    {
+     "id": "k_so3",
+     "catalog_id": "socket",
+     "position": [
+      804.0,
+      190
+     ],
+     "size": [
+      18.5,
+      1,
+      8
+     ],
+     "elevation": 108,
+     "room": "living"
+    },
+    {
+     "id": "t_table",
+     "catalog_id": "cross_table",
+     "position": [
+      977,
+      280
+     ],
+     "size": [
+      112,
+      112,
+      76
+     ],
+     "variant": "black",
+     "room": "living"
+    },
+    {
+     "id": "t_ch1",
+     "catalog_id": "own_chair_shell",
+     "position": [
+      964,
+      230
+     ],
+     "rotation": 14,
+     "variant": "cream",
+     "scale": 0.95,
+     "room": "living"
+    },
+    {
+     "id": "t_mat1",
+     "catalog_id": "placemat",
+     "position": [
+      968,
+      244
+     ],
+     "elevation": 76,
+     "variant": "copper",
+     "room": "living"
+    },
+    {
+     "id": "t_ch2",
+     "catalog_id": "own_chair_shell",
+     "position": [
+      1035,
+      233
+     ],
+     "rotation": 309,
+     "variant": "cream",
+     "scale": 0.95,
+     "room": "living"
+    },
+    {
+     "id": "t_mat2",
+     "catalog_id": "placemat",
+     "position": [
+      1006,
+      257
+     ],
+     "elevation": 76,
+     "variant": "copper",
+     "room": "living"
+    },
+    {
+     "id": "t_ch3",
+     "catalog_id": "own_chair_shell",
+     "position": [
+      1028,
+      308
+     ],
+     "rotation": 241,
+     "variant": "cream",
+     "scale": 0.95,
+     "room": "living"
+    },
+    {
+     "id": "t_mat3",
+     "catalog_id": "placemat",
+     "position": [
+      1009,
+      298
+     ],
+     "elevation": 76,
+     "variant": "copper",
+     "room": "living"
+    },
+    {
+     "id": "t_ch4",
+     "catalog_id": "own_chair_shell",
+     "position": [
+      942,
+      318
+     ],
+     "rotation": 137,
+     "variant": "cream",
+     "scale": 0.95,
+     "room": "living"
+    },
+    {
+     "id": "t_mat4",
+     "catalog_id": "placemat",
+     "position": [
+      952,
+      307
+     ],
+     "elevation": 76,
+     "variant": "copper",
+     "room": "living"
+    },
+    {
+     "id": "t_lamp",
+     "catalog_id": "pendant_drops",
+     "position": [
+      977,
+      280
+     ],
+     "rotation": 90,
+     "size": [
+      62,
+      10,
+      115
+     ],
+     "elevation": 150,
+     "variant": "black",
+     "on": true,
+     "room": "living"
+    },
+    {
+     "id": "t_sheer",
+     "catalog_id": "sheer",
+     "position": [
+      1052,
+      309.5
+     ],
+     "rotation": 270,
+     "size": [
+      236,
+      9,
+      263
+     ],
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "t_cur1",
+     "catalog_id": "own_drapes_side",
+     "position": [
+      1045,
+      216
+     ],
+     "rotation": 270,
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "t_cur2",
+     "catalog_id": "own_drapes_side",
+     "position": [
+      1045,
+      403
+     ],
+     "rotation": 270,
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "t_so1",
+     "catalog_id": "socket",
+     "position": [
+      844,
+      430.4
+     ],
+     "rotation": 180,
+     "size": [
+      18.5,
+      1,
+      8
+     ],
+     "elevation": 28,
+     "room": "living"
+    },
+    {
+     "id": "t_sw1",
+     "catalog_id": "socket",
+     "position": [
+      844,
+      430.4
+     ],
+     "rotation": 180,
+     "size": [
+      11,
+      1,
+      8
+     ],
+     "elevation": 108,
+     "variant": "switch",
+     "room": "living"
+    },
+    {
+     "id": "s_wall",
+     "catalog_id": "tv_wall",
+     "position": [
+      399.5,
+      546.5
+     ],
+     "rotation": 90,
+     "size": [
+      312,
+      42,
+      264.6
+     ],
+     "variant": "cashmere",
+     "room": "living"
+    },
+    {
+     "id": "s_tv",
+     "catalog_id": "tv",
+     "position": [
+      387.5,
+      523.5
+     ],
+     "rotation": 90,
+     "size": [
+      123,
+      6,
+      71
+     ],
+     "elevation": 76,
+     "variant": "wall",
+     "room": "living"
+    },
+    {
+     "id": "l_sofa",
+     "catalog_id": "own_sofa_corner_l",
+     "position": [
+      682,
+      613.5
+     ],
+     "rotation": 180,
+     "variant": "stone",
+     "room": "living"
+    },
+    {
+     "id": "l_table",
+     "catalog_id": "nest_tables",
+     "position": [
+      604,
+      524
+     ],
+     "size": [
+      112,
+      85,
+      42
+     ],
+     "variant": "black",
+     "materials": {
+      "top": "marble_beige",
+      "small": "stone_grey"
+     },
+     "room": "living"
+    },
+    {
+     "id": "l_lamps",
+     "catalog_id": "pendant_cups",
+     "position": [
+      591,
+      524
+     ],
+     "size": [
+      50,
+      50,
+      88
+     ],
+     "elevation": 177,
+     "variant": "black",
+     "on": true,
+     "room": "living"
+    },
+    {
+     "id": "l_rug",
+     "catalog_id": "rug_art",
+     "position": [
+      608,
+      532
+     ],
+     "size": [
+      250,
+      180,
+      2
+     ],
+     "variant": "cream",
+     "room": "living"
+    },
+    {
+     "id": "l_books",
+     "catalog_id": "ph_potted_plant_04",
+     "position": [
+      591,
+      524
+     ],
+     "rotation": 30,
+     "elevation": 42,
+     "scale": 0.7,
+     "room": "living"
+    },
+    {
+     "id": "l_ac",
+     "catalog_id": "ac_split",
+     "position": [
+      802.5,
+      472.5
+     ],
+     "rotation": 270,
+     "elevation": 212,
+     "room": "living"
+    },
+    {
+     "id": "l_line",
+     "catalog_id": "led_line",
+     "position": [
+      637,
+      312
+     ],
+     "size": [
+      460,
+      3,
+      1.2
+     ],
+     "elevation": 263.8,
+     "variant": "neutral",
+     "on": true,
+     "room": "living"
+    },
+    {
+     "id": "l_sheer",
+     "catalog_id": "sheer",
+     "position": [
+      801,
+      608
+     ],
+     "rotation": 270,
+     "size": [
+      188,
+      9,
+      263
+     ],
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "l_cur1",
+     "catalog_id": "own_drapes_side",
+     "position": [
+      794,
+      542
+     ],
+     "rotation": 270,
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "l_cur2",
+     "catalog_id": "own_drapes_side",
+     "position": [
+      794,
+      675
+     ],
+     "rotation": 270,
+     "variant": "taupe",
+     "room": "living"
+    },
+    {
+     "id": "l_so1",
+     "catalog_id": "socket",
+     "position": [
+      460,
+      702.4
+     ],
+     "rotation": 180,
+     "size": [
+      18.5,
+      1,
+      8
+     ],
+     "elevation": 42,
+     "room": "living"
+    },
+    {
+     "id": "b_bed",
+     "catalog_id": "own_bed_velvet",
+     "position": [
+      19.0,
+      553
+     ],
+     "rotation": 90,
+     "variant": "taupe",
+     "room": "bedroom"
+    },
+    {
+     "id": "b_bench",
+     "catalog_id": "own_bench_velvet",
+     "position": [
+      150.0,
+      553
+     ],
+     "rotation": 90,
+     "variant": "taupe",
+     "room": "bedroom"
+    },
+    {
+     "id": "b_l1",
+     "catalog_id": "pendant_globe",
+     "position": [
+      -67.5,
+      444
+     ],
+     "size": [
+      20,
+      20,
+      131
+     ],
+     "elevation": 128,
+     "variant": "smoke",
+     "on": true,
+     "room": "bedroom"
+    },
+    {
+     "id": "b_sw1",
+     "catalog_id": "socket",
+     "position": [
+      -90.9,
+      452
+     ],
+     "rotation": 90,
+     "size": [
+      11,
+      1,
+      8
+     ],
+     "elevation": 92,
+     "variant": "switch",
+     "room": "bedroom"
+    },
+    {
+     "id": "b_so1",
+     "catalog_id": "socket",
+     "position": [
+      -90.9,
+      452
+     ],
+     "rotation": 90,
+     "size": [
+      18.5,
+      1,
+      8
+     ],
+     "elevation": 68,
+     "room": "bedroom"
+    },
+    {
+     "id": "b_l2",
+     "catalog_id": "pendant_globe",
+     "position": [
+      -67.5,
+      662
+     ],
+     "size": [
+      20,
+      20,
+      131
+     ],
+     "elevation": 128,
+     "variant": "smoke",
+     "on": true,
+     "room": "bedroom"
+    },
+    {
+     "id": "b_sw2",
+     "catalog_id": "socket",
+     "position": [
+      -90.9,
+      654
+     ],
+     "rotation": 90,
+     "size": [
+      11,
+      1,
+      8
+     ],
+     "elevation": 92,
+     "variant": "switch",
+     "room": "bedroom"
+    },
+    {
+     "id": "b_so2",
+     "catalog_id": "socket",
+     "position": [
+      -90.9,
+      654
+     ],
+     "rotation": 90,
+     "size": [
+      18.5,
+      1,
+      8
+     ],
+     "elevation": 68,
+     "room": "bedroom"
+    },
+    {
+     "id": "b_ward",
+     "catalog_id": "wardrobe_mirror",
+     "position": [
+      338,
+      553
+     ],
+     "rotation": 270,
+     "size": [
+      300,
+      56,
+      256
+     ],
+     "variant": "black",
+     "room": "bedroom"
+    },
+    {
+     "id": "b_ac",
+     "catalog_id": "ac_split",
+     "position": [
+      254,
+      413.5
+     ],
+     "elevation": 216,
+     "room": "bedroom"
+    },
+    {
+     "id": "b_rug",
+     "catalog_id": "rug_art",
+     "position": [
+      104.5,
+      553
+     ],
+     "size": [
+      205,
+      250,
+      2
+     ],
+     "variant": "ivory",
+     "room": "bedroom"
+    },
+    {
+     "id": "b_sheer",
+     "catalog_id": "sheer",
+     "position": [
+      159,
+      690
+     ],
+     "rotation": 180,
+     "size": [
+      300,
+      9,
+      257
+     ],
+     "variant": "taupe",
+     "room": "bedroom"
+    },
+    {
+     "id": "b_cur1",
+     "catalog_id": "own_drapes_side",
+     "position": [
+      18,
+      682
+     ],
+     "rotation": 180,
+     "variant": "smoke",
+     "room": "bedroom"
+    },
+    {
+     "id": "b_cur2",
+     "catalog_id": "own_drapes_side",
+     "position": [
+      281,
+      682
+     ],
+     "rotation": 180,
+     "variant": "smoke",
+     "room": "bedroom"
+    },
+    {
+     "id": "h_coat",
+     "catalog_id": "coat_unit",
+     "position": [
+      345.5,
+      218.5
+     ],
+     "size": [
+      121,
+      61,
+      262
+     ],
+     "variant": "cashmere",
+     "room": "hall"
+    },
+    {
+     "id": "h_line",
+     "catalog_id": "led_line",
+     "position": [
+      267,
+      312
+     ],
+     "size": [
+      220,
+      3,
+      1.2
+     ],
+     "elevation": 263.8,
+     "variant": "neutral",
+     "on": true,
+     "room": "hall"
+    },
+    {
+     "id": "w_leaf",
+     "catalog_id": "backsplash",
+     "position": [
+      -170.3,
+      235.5
+     ],
+     "rotation": 90,
+     "size": [
+      93,
+      1,
+      257
+     ],
+     "elevation": 0,
+     "materials": {
+      "top": "tiles_leaves"
+     },
+     "room": "bath"
+    },
+    {
+     "id": "w_shower",
+     "catalog_id": "shower_corner",
+     "position": [
+      -124.5,
+      235
+     ],
+     "rotation": 90,
+     "size": [
+      92,
+      90,
+      195
+     ],
+     "variant": "black",
+     "materials": {
+      "top": "tiles_dark_stone"
+     },
+     "room": "bath"
+    },
+    {
+     "id": "w_basin",
+     "catalog_id": "vanity_vessel",
+     "position": [
+      -147.5,
+      324
+     ],
+     "rotation": 90,
+     "size": [
+      80,
+      46,
+      67
+     ],
+     "elevation": 17,
+     "variant": "concrete",
+     "room": "bath"
+    },
+    {
+     "id": "w_mirror",
+     "catalog_id": "mirror_round",
+     "position": [
+      -168.8,
+      324
+     ],
+     "rotation": 90,
+     "size": [
+      80,
+      3.5,
+      80
+     ],
+     "elevation": 115,
+     "variant": "neutral",
+     "on": true,
+     "room": "bath"
+    },
+    {
+     "id": "w_wc",
+     "catalog_id": "own_wc_wall",
+     "position": [
+      -20.5,
+      216
+     ],
+     "elevation": 7,
+     "room": "bath"
+    },
+    {
+     "id": "w_paper",
+     "catalog_id": "own_toilet_paper",
+     "position": [
+      42.5,
+      213
+     ],
+     "rotation": 270,
+     "elevation": 66,
+     "room": "bath"
+    },
+    {
+     "id": "w_niche",
+     "catalog_id": "niche_cabinet",
+     "position": [
+      4.5,
+      200
+     ],
+     "size": [
+      88,
+      22,
+      139
+     ],
+     "elevation": 118,
+     "variant": "plum",
+     "on": false,
+     "room": "bath"
+    },
+    {
+     "id": "w_boil",
+     "catalog_id": "boiler_cabinet",
+     "position": [
+      82.5,
+      212
+     ],
+     "size": [
+      70,
+      46,
+      257
+     ],
+     "variant": "concrete",
+     "materials": {
+      "front": "front_concrete"
+     },
+     "room": "bath"
+    },
+    {
+     "id": "w_spray",
+     "catalog_id": "bidet_spray",
+     "position": [
+      -55.5,
+      193.5
+     ],
+     "elevation": 3,
+     "room": "bath"
+    },
+    {
+     "id": "w_towel",
+     "catalog_id": "own_towel_hook",
+     "position": [
+      -62.5,
+      196
+     ],
+     "elevation": 80,
+     "variant": "plum",
+     "room": "bath"
+    },
+    {
+     "id": "w_bin",
+     "catalog_id": "own_trash_bin",
+     "position": [
+      -63.5,
+      205
+     ],
+     "scale": 0.6,
+     "variant": "black",
+     "room": "bath"
+    },
+    {
+     "id": "w_mat1",
+     "catalog_id": "bath_mat",
+     "position": [
+      -90.5,
+      331
+     ],
+     "rotation": 88,
+     "size": [
+      86,
+      56,
+      2.6
+     ],
+     "variant": "beige",
+     "room": "bath"
+    },
+    {
+     "id": "w_mat2",
+     "catalog_id": "bath_mat",
+     "position": [
+      -10.5,
+      288
+     ],
+     "rotation": 3,
+     "size": [
+      88,
+      56,
+      2.6
+     ],
+     "variant": "beige",
+     "room": "bath"
+    },
+    {
+     "id": "w_rail",
+     "catalog_id": "own_towel_rail",
+     "position": [
+      -30.5,
+      383.4
+     ],
+     "rotation": 180,
+     "elevation": 62,
+     "variant": "grey",
+     "room": "bath"
+    },
+    {
+     "id": "c_bath",
+     "catalog_id": "ceiling_profile",
+     "position": [
+      -26.0,
+      289.5
+     ],
+     "size": [
+      287,
+      199,
+      8
+     ],
+     "elevation": 257,
+     "variant": "neutral",
+     "on": true,
+     "room": "bath"
+    },
+    {
+     "id": "c_bed",
+     "catalog_id": "ceiling_float",
+     "position": [
+      109.2,
+      553
+     ],
+     "size": [
+      401.5,
+      300,
+      6
+     ],
+     "elevation": 259,
+     "variant": "neutral",
+     "on": true,
+     "room": "bedroom"
+    },
+    {
+     "id": "o_ac",
+     "catalog_id": "aircon_real",
+     "position": [
+      904,
+      490
+     ],
+     "room": "loggia"
+    },
+    {
+     "id": "o_chair1",
+     "catalog_id": "own_chair",
+     "position": [
+      894,
+      600
+     ],
+     "rotation": 60,
+     "variant": "grey",
+     "room": "loggia"
+    },
+    {
+     "id": "o_chair2",
+     "catalog_id": "own_chair",
+     "position": [
+      930,
+      664
+     ],
+     "rotation": 30,
+     "variant": "grey",
+     "room": "loggia"
+    },
+    {
+     "id": "o_table",
+     "catalog_id": "drum_table",
+     "position": [
+      986,
+      618
+     ],
+     "size": [
+      42,
+      42,
+      46
+     ],
+     "variant": "light_grey",
+     "room": "loggia"
+    },
+    {
+     "id": "o_plant",
+     "catalog_id": "own_plant_white",
+     "position": [
+      870,
+      692
+     ],
+     "scale": 0.62,
+     "room": "loggia"
+    }
+   ]
+  }
+ ],
+ "uncertainties": [
+  "Стените, вратите и прозорците са от точния чертеж на апартамент 12 на сайта на строителя (етажен план на блок 3, вход А). Мерките са преди шпакловка и настилки.",
+  "На чертежа до стеничката между антрето и кухнята има шахта 30 × 50 cm. На снимките не се вижда, приета е зад шкафа на пералнята.",
+  "Мебелите, цветовете и банята следват истинските снимки и думите на собственика, а не чертежа: мивката е срещу вратата, до вратата е шкафът с бойлера.",
+  "Прозорците са широки, колкото на чертежа; височините и парапетите са премерени по снимките, не на място.",
+  "Остъкляването между дневната и лоджията е 190 cm; как е разделено на врата и стъкло, не се вижда.",
+  "Височина на тавана 265 cm, в банята 257 cm: прието.",
+  "Вратата към терасата се отваря навън (потвърдено от собственика); от коя страна са пантите, не се вижда на снимките, приети са откъм прозореца.",
+  "Диванът е с дългата страна до плътната стена, късата е при прозорците и закрива неизползваната врата към терасата. Размерът му е приет: 260 × 176 cm.",
+  "Мястото е потвърдено от етажния план: блок 3, вход А, северозападният ъгъл."
+ ]
+}

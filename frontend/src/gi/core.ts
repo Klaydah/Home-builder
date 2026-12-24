@@ -5,6 +5,8 @@
  *  2. От точка на всеки 25 cm се пускат лъчи: или излизат през прозорец и виждат небето, или удрят повърхност.
  *  3. Ударените повърхности светят с цвета си толкова, колкото светлина са получили. Повтаря се няколко отскока.
  *  4. Резултатът е 3D мрежа: за всяка точка светлината от шестте посоки. Материалите я четат в шейдъра.
+ *  5. Второ, ситно минаване (gather/finish): точка на всеки 10 cm вътре, лъчите стигат до истинската форма на
+ *     мебелите. Оттам идват меките сенки под масата, зад дивана и в ъглите. Смята се на резени, в няколко процеса.
  */
 export interface GiBox {
   c: [number, number, number]; // център, метри
@@ -14,7 +16,10 @@ export interface GiBox {
 }
 /** прозорец: център, половин оси по ширина и височина, нормала */
 export interface GiPortal { c: number[]; u: number[]; v: number[]; n: number[] }
-export interface GiLamp { p: [number, number, number]; I: [number, number, number] }
+/** down: свети надолу, колкото по-голямо, толкова по-тесен сноп (1 = разсеяно, 8 = луничка) */
+export interface GiLamp { p: [number, number, number]; I: [number, number, number]; down?: number }
+/** Мебелите по истинската им форма: номера на клетки и цвят за всяка. */
+export interface GiVox { cells: Uint32Array; mat: Uint16Array; alb: [number, number, number][] }
 export interface GiFloor { poly: [number, number][]; y0: number; y1: number; alb: [number, number, number] }
 export interface GiInput {
   min: [number, number, number];
@@ -30,6 +35,7 @@ export interface GiInput {
   sunE: [number, number, number];
   rays: number;
   bounces: number;
+  vox?: GiVox;
 }
 export interface GiResult {
   n: [number, number, number];
@@ -37,7 +43,7 @@ export interface GiResult {
   step: number;
   /** half float RGBA, шестте посоки (+x −x +y −y +z −z) една след друга по z */
   data: Uint16Array;
-  /** средна яркост по точки, за нагаждане на експозицията */
+  /** средна яркост откъм стените по точки, за нагаждане на експозицията */
   lum: Float32Array;
   outdoor: Float32Array;
   ms: number;
@@ -61,13 +67,17 @@ function within(px: number, pz: number, poly: [number, number][]) {
   return inside;
 }
 
-export function solve(inp: GiInput): GiResult {
-  const t0 = performance.now();
-  const { min, max } = inp;
-  const ext = [0, 1, 2].map((i) => max[i] - min[i]);
-  // ситна мрежа за лъчите: 5 cm, а за големи къщи по-едра, за да не надхвърли паметта
-  const cell = Math.max(0.05, Math.cbrt((ext[0] * ext[1] * ext[2]) / 9e6));
-  const [X, Y, Z] = ext.map((e) => Math.ceil(e / cell));
+/** ситна мрежа за лъчите: 5 cm, а за големи къщи по-едра, за да не надхвърли паметта */
+export function gridOf({ min, max }: Pick<GiInput, 'min' | 'max'>) {
+  const ext = [0, 1, 2].map((i) => max[i] - min[i]), cell = Math.max(0.05, Math.cbrt((ext[0] * ext[1] * ext[2]) / 9e6));
+  return { ext, cell, dim: ext.map((e) => Math.ceil(e / cell)) };
+}
+
+/** Каквото трябва на второто минаване, готово за пращане между процесите. */
+export interface GiState { inp: GiInput; grid: Uint16Array; alb: number[]; E: Float32Array; n: [number, number, number]; step: number; outdoor: Float32Array }
+
+function voxelise(inp: GiInput) {
+  const { min } = inp, { cell, dim: [X, Y, Z] } = gridOf(inp);
   const grid = new Uint16Array(X * Y * Z); // 0 = въздух, иначе номер на материал + 1
   const alb: number[] = [];
   const mat = (a: number[]) => { alb.push(...a); return alb.length / 3; };
@@ -95,6 +105,17 @@ export function solve(inp: GiInput): GiResult {
       }
   }
 
+  if (inp.vox) {
+    const id = inp.vox.alb.map(mat);
+    inp.vox.cells.forEach((c, i) => { if (!grid[c]) grid[c] = id[inp.vox!.mat[i]]; });
+  }
+  return { grid, alb };
+}
+
+/** Лъчи, небе и пряка светлина: общото за двете минавания. */
+function tracer(inp: GiInput, grid: Uint16Array) {
+  const { min } = inp, { cell, dim: [X, Y, Z] } = gridOf(inp), N = inp.rays;
+
   /** Върви от клетка на клетка. Връща клетка*6+лице или -1, ако лъчът е излязъл навън. */
   const cast = (ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): number => {
     let x = (ox - min[0]) / cell, y = (oy - min[1]) / cell, z = (oz - min[2]) / cell;
@@ -119,16 +140,8 @@ export function solve(inp: GiInput): GiResult {
     return (v * SW + u) * 3;
   };
 
-  // груба мрежа с резултата
-  const step = Math.max(0.25, Math.cbrt((ext[0] * ext[1] * ext[2]) / 60000));
-  const n = ext.map((e) => Math.max(2, Math.round(e / step) + 1)) as [number, number, number];
-  const V = n[0] * n[1] * n[2], N = inp.rays;
-  const E = new Float32Array(V * 18), base = new Float32Array(V * 18), valid = new Uint8Array(V), inRoom = new Uint8Array(V);
-  const hits = new Int32Array(V * N).fill(-1);
-  const surf = new Map<number, number>(), keys: number[] = [];
-
   const D = new Float32Array(N * 3), S = new Float32Array(N * 3);
-  const outdoor = new Float32Array(18), W = (4 * Math.PI) / N;
+  const W = (4 * Math.PI) / N;
   for (let i = 0; i < N; i++) {
     const y = 1 - (2 * i + 1) / N, r = Math.sqrt(1 - y * y), a = i * 2.399963229728653 + 0.31;
     D.set([Math.cos(a) * r + 1e-6, y + 1e-6, Math.sin(a) * r + 1e-6], i * 3);
@@ -141,7 +154,6 @@ export function solve(inp: GiInput): GiResult {
       T[k] += r * w; T[k + 1] += g * w; T[k + 2] += b * w;
     }
   };
-  for (let i = 0; i < N; i++) add(outdoor, 0, i, S[i * 3], S[i * 3 + 1], S[i * 3 + 2]);
 
   /** една насочена светлина към точка: d = единична посока, w = тежест */
   const addDir = (T: Float32Array, o: number, d: number[], r: number, g: number, b: number) => {
@@ -158,15 +170,8 @@ export function solve(inp: GiInput): GiResult {
     return Math.hypot(...e) > L - cell;
   };
   const PS = 5; // проби по страна на прозорец
-  const pos = (v: number, a: number) => min[a] + (a === 0 ? v % n[0] : a === 1 ? Math.floor(v / n[0]) % n[1] : Math.floor(v / (n[0] * n[1]))) * step;
-  for (let v = 0; v < V; v++) {
-    const p = [0, 1, 2].map((a) => Math.min(max[a] - cell * 0.5, Math.max(min[a] + cell * 0.5, pos(v, a))));
-    const [cx, cy, cz] = p.map((q, a) => Math.floor((q - min[a]) / cell));
-    if (grid[at(Math.min(cx, X - 1), Math.min(cy, Y - 1), Math.min(cz, Z - 1))]) continue;
-    valid[v] = 1;
-    // в стая: небето идва само през прозорците, затова се търси направо там
-    const indoor = p[1] < max[1] - 0.3 && p[1] > min[1] + 0.1 && inp.rooms.some((r) => within(p[0], p[2], r));
-    if (indoor) inRoom[v] = 1;
+  /** в стая: небето идва само през прозорците, затова се търси направо там */
+  const direct = (T: Float32Array, o: number, p: number[], indoor: boolean) => {
     if (indoor)
       for (const w of inp.portals) {
         const area = (4 * Math.hypot(...w.u) * 2 * Math.hypot(...w.v) * 0.5) / (PS * PS);
@@ -176,35 +181,44 @@ export function solve(inp: GiInput): GiResult {
           const u = d.map((k) => k / L1 + 1e-6), om = Math.min(1.2 / (PS * PS), (area * Math.abs(u[0] * w.n[0] + u[1] * w.n[1] + u[2] * w.n[2])) / Math.max(L2, 0.02));
           if (om < 1e-5 || cast(p[0], p[1], p[2], u[0], u[1], u[2]) >= 0) continue;
           const s = skyAt(u[0], u[1], u[2]);
-          addDir(base, v * 18, u, sky[s] * om * 0.9, sky[s + 1] * om * 0.9, sky[s + 2] * om * 0.9); // 0.9 = стъклото
+          addDir(T, o, u, sky[s] * om * 0.9, sky[s + 1] * om * 0.9, sky[s + 2] * om * 0.9); // 0.9 = стъклото
         }
       }
     for (const l of inp.lamps) {
       const d = l.p.map((q, a) => q - p[a]), L2 = Math.max(0.15, d[0] * d[0] + d[1] * d[1] + d[2] * d[2]), L1 = Math.hypot(...d) || 1;
-      if (L2 < 60 && sees(p, l.p)) addDir(base, v * 18, d.map((q) => q / L1), l.I[0] / L2, l.I[1] / L2, l.I[2] / L2);
+      if (L2 > 60 || (l.down && d[1] <= 0.02)) continue;
+      const k = (l.down ? Math.pow(d[1] / L1, l.down) : 1) / L2;
+      if (k * l.I[1] > 1e-3 && sees(p, l.p)) addDir(T, o, d.map((q) => q / L1), l.I[0] * k, l.I[1] * k, l.I[2] * k);
     }
-    for (let i = 0; i < N; i++) {
-      const h = cast(p[0], p[1], p[2], D[i * 3], D[i * 3 + 1], D[i * 3 + 2]);
-      if (h < 0) { if (!indoor) add(base, v * 18, i, S[i * 3], S[i * 3 + 1], S[i * 3 + 2]); }
-      else {
-        let k = surf.get(h);
-        if (k === undefined) { surf.set(h, (k = keys.length)); keys.push(h); }
-        hits[v * N + i] = k;
-      }
+  };
+  return { X, Y, cell, cast, sees, add, direct, D, S };
+}
+
+const NN = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+/** Мрежа от точки: къде са и кои са в стая. */
+function points(inp: GiInput, n: number[], step: number, cell: number) {
+  const { min, max } = inp;
+  const pos = (v: number, a: number) => min[a] + (a === 0 ? v % n[0] : a === 1 ? Math.floor(v / n[0]) % n[1] : Math.floor(v / (n[0] * n[1]))) * step;
+  const at = (v: number) => [0, 1, 2].map((a) => Math.min(max[a] - cell * 0.5, Math.max(min[a] + cell * 0.5, pos(v, a))));
+  const indoor = (p: number[]) => p[1] < max[1] - 0.3 && p[1] >= min[1] + 0.0999 && inp.rooms.some((r) => within(p[0], p[2], r));
+  return { pos, at, indoor };
+}
+/** трилинейно четене на мрежата: светлината към лице f в точка p */
+function reader(E: Float32Array, n: number[], step: number, min: number[]) {
+  return (px: number, py: number, pz: number, f: number, out: number[]) => {
+    const g = [px, py, pz].map((v, a) => Math.min(n[a] - 1.001, Math.max(0, (v - min[a]) / step))), i0 = g.map(Math.floor);
+    out[0] = out[1] = out[2] = 0;
+    for (let c = 0; c < 8; c++) {
+      const w = (c & 1 ? g[0] - i0[0] : 1 - g[0] + i0[0]) * (c & 2 ? g[1] - i0[1] : 1 - g[1] + i0[1]) * (c & 4 ? g[2] - i0[2] : 1 - g[2] + i0[2]);
+      const o = ((((i0[2] + (c >> 2)) * n[1] + i0[1] + ((c >> 1) & 1)) * n[0] + i0[0] + (c & 1)) * 6 + f) * 3;
+      out[0] += E[o] * w; out[1] += E[o + 1] * w; out[2] += E[o + 2] * w;
     }
-  }
+  };
+}
 
-  // осветените от слънцето петна
-  const K = keys.length, sun = new Float32Array(K), sp = new Float32Array(K * 3), L = new Float32Array(K * 3);
-  const s = inp.sunDir, NN = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
-  for (let k = 0; k < K; k++) {
-    const c = Math.floor(keys[k] / 6), f = keys[k] % 6, nn = NN[f];
-    const q = [c % X, Math.floor(c / X) % Y, Math.floor(c / (X * Y))].map((v, a) => min[a] + (v + 0.5 + nn[a] * 0.56) * cell);
-    const cos = nn[0] * s[0] + nn[1] * s[1] + nn[2] * s[2];
-    if (cos > 0 && s[1] > 0 && cast(q[0], q[1], q[2], s[0] + 1e-6, s[1] + 1e-6, s[2] + 1e-6) < 0) sun[k] = cos;
-    for (let a = 0; a < 3; a++) sp[k * 3 + a] = q[a] + nn[a] * 0.1;
-  }
-
+/** Запълва точките в стените и изглажда шума: общото след двете минавания. */
+function repair(n: number[], valid: Uint8Array, near: (v: number, a: number) => boolean) {
+  const V = valid.length;
   /**
    * Точките вътре в стени и мебели взимат светлината от страната, към която гледа съответната посока.
    * В ъглите се избира по-тъмният съсед: иначе слънцето отвън „тече“ по ръба на тавана.
@@ -244,9 +258,7 @@ export function solve(inp: GiInput): GiResult {
   for (let v = 0; v < V; v++) if (valid[v]) for (let a = 0; a < 3; a++) {
     const q = v + str[a];
     if ((a === 0 ? v % n[0] : a === 1 ? Math.floor(v / n[0]) % n[1] : Math.floor(v / (n[0] * n[1]))) === n[a] - 1 || !valid[q]) continue;
-    const p = [0, 1, 2].map((k) => Math.min(max[k] - cell * 0.5, Math.max(min[k] + cell * 0.5, pos(v, k))));
-    const r = p.slice(); r[a] = Math.min(max[a] - cell * 0.5, r[a] + step);
-    if (sees(p, r)) { links[v].push(q); links[q].push(v); }
+    if (near(v, a)) { links[v].push(q); links[q].push(v); }
   }
   const smooth = (T: Float32Array) => {
     const O = T.slice();
@@ -257,41 +269,155 @@ export function solve(inp: GiInput): GiResult {
       for (let k = 0; k < 18; k++) { let s = 0; for (const q of l) s += O[q * 18 + k]; T[v * 18 + k] = O[v * 18 + k] * 0.45 + s * w; }
     }
   };
-  smooth(base);
-
-  E.set(base);
-  fill(E);
-  for (let b = 0; b < inp.bounces; b++) {
-    for (let k = 0; k < K; k++) {
-      const m = (grid[Math.floor(keys[k] / 6)] - 1) * 3, f = keys[k] % 6;
-      // трилинейно четене на мрежата в точката
-      const g = [0, 1, 2].map((a) => Math.min(n[a] - 1.001, Math.max(0, (sp[k * 3 + a] - min[a]) / step)));
-      const i0 = g.map(Math.floor), fr = g.map((v, a) => v - i0[a]);
-      let r0 = 0, g0 = 0, b0 = 0;
-      for (let c = 0; c < 8; c++) {
-        const w = (c & 1 ? fr[0] : 1 - fr[0]) * (c & 2 ? fr[1] : 1 - fr[1]) * (c & 4 ? fr[2] : 1 - fr[2]);
-        const o = ((((i0[2] + (c >> 2)) * n[1] + i0[1] + ((c >> 1) & 1)) * n[0] + i0[0] + (c & 1)) * 6 + f) * 3;
-        r0 += E[o] * w; g0 += E[o + 1] * w; b0 += E[o + 2] * w;
-      }
-      const sk = sun[k];
-      L[k * 3] = (alb[m] / Math.PI) * (r0 + inp.sunE[0] * sk);
-      L[k * 3 + 1] = (alb[m + 1] / Math.PI) * (g0 + inp.sunE[1] * sk);
-      L[k * 3 + 2] = (alb[m + 2] / Math.PI) * (b0 + inp.sunE[2] * sk);
-    }
-    E.set(base);
-    for (let v = 0; v < V; v++) if (valid[v]) for (let i = 0; i < N; i++) { const k = hits[v * N + i]; if (k >= 0) add(E, v * 18, i, L[k * 3], L[k * 3 + 1], L[k * 3 + 2]); }
-    if (b === inp.bounces - 1) { smooth(E); smooth(E);
-      // „допълваща светлина“ вътре: снимачният трик, с който и стаята, и гледката през прозореца излизат добре
-      for (let v = 0; v < V; v++) if (inRoom[v]) for (let k = 0; k < 18; k++) E[v * 18 + k] *= 2.3; }
-    fill(E);
-  }
-
+  return { fill, smooth };
+}
+/** съседите v и v + 1 по оста a виждат ли се */
+const linker = (inp: GiInput, at: (v: number) => number[], sees: (p: number[], q: number[]) => boolean, step: number, cell: number) => (v: number, a: number) => {
+  const p = at(v), r = p.slice();
+  r[a] = Math.min(inp.max[a] - cell * 0.5, r[a] + step);
+  return sees(p, r);
+};
+/** „допълваща светлина“ вътре: снимачният трик, с който и стаята, и гледката през прозореца излизат добре */
+const FILL = 2.3;
+function encode(E: Float32Array, V: number) {
   const data = new Uint16Array(V * 6 * 4), lum = new Float32Array(V);
   for (let v = 0; v < V; v++)
     for (let f = 0; f < 6; f++) {
       const o = (v * 6 + f) * 3, q = (f * V + v) * 4;
       data[q] = half(E[o]); data[q + 1] = half(E[o + 1]); data[q + 2] = half(E[o + 2]); data[q + 3] = 15360;
-      lum[v] += (E[o] * 0.3 + E[o + 1] * 0.6 + E[o + 2] * 0.1) / 6;
+      if (f >> 1 !== 1) lum[v] += (E[o] * 0.3 + E[o + 1] * 0.6 + E[o + 2] * 0.1) / 4;
     }
-  return { n, origin: min, step, data, lum, outdoor, ms: performance.now() - t0 };
+  return { data, lum };
+}
+
+export function solve(inp: GiInput): { out: GiResult; state: GiState } {
+  const t0 = performance.now(), { min } = inp, { ext } = gridOf(inp), { grid, alb } = voxelise(inp);
+  const { X, Y, cell, cast, sees, add, direct, D, S } = tracer(inp, grid), N = inp.rays;
+  // груба мрежа с резултата
+  const step = Math.max(0.25, Math.cbrt((ext[0] * ext[1] * ext[2]) / 60000));
+  const n = ext.map((e) => Math.max(2, Math.round(e / step) + 1)) as [number, number, number], V = n[0] * n[1] * n[2];
+  const E = new Float32Array(V * 18), base = new Float32Array(V * 18), valid = new Uint8Array(V), inRoom = new Uint8Array(V), outdoor = new Float32Array(18);
+  const hits = new Int32Array(V * N).fill(-1), surf = new Map<number, number>(), keys: number[] = [], { at, indoor } = points(inp, n, step, cell);
+  for (let i = 0; i < N; i++) add(outdoor, 0, i, S[i * 3], S[i * 3 + 1], S[i * 3 + 2]);
+  for (let v = 0; v < V; v++) {
+    const p = at(v), [cx, cy, cz] = p.map((q, a) => Math.floor((q - min[a]) / cell));
+    if (grid[(cz * Y + cy) * X + cx]) continue;
+    valid[v] = 1;
+    const room = indoor(p);
+    if (room) inRoom[v] = 1;
+    direct(base, v * 18, p, room);
+    for (let i = 0; i < N; i++) {
+      const h = cast(p[0], p[1], p[2], D[i * 3], D[i * 3 + 1], D[i * 3 + 2]);
+      if (h < 0) { if (!room) add(base, v * 18, i, S[i * 3], S[i * 3 + 1], S[i * 3 + 2]); }
+      else {
+        let k = surf.get(h);
+        if (k === undefined) { surf.set(h, (k = keys.length)); keys.push(h); }
+        hits[v * N + i] = k;
+      }
+    }
+  }
+  const { fill, smooth } = repair(n, valid, linker(inp, at, sees, step, cell));
+  smooth(base);
+  E.set(base);
+  fill(E);
+  const K = keys.length, L = new Float32Array(K * 3), shine = radiance({ inp, grid, alb }, cast), read = reader(E, n, step, min);
+  for (let b = 0; b < inp.bounces; b++) {
+    for (let k = 0; k < K; k++) shine(keys[k], read, L, k * 3);
+    E.set(base);
+    for (let v = 0; v < V; v++) if (valid[v]) for (let i = 0; i < N; i++) { const k = hits[v * N + i]; if (k >= 0) add(E, v * 18, i, L[k * 3], L[k * 3 + 1], L[k * 3 + 2]); }
+    if (b === inp.bounces - 1) { smooth(E); smooth(E); }
+    fill(E);
+  }
+  const lit = E.slice();
+  for (let v = 0; v < V; v++) if (inRoom[v]) for (let k = 0; k < 18; k++) lit[v * 18 + k] *= FILL;
+  fill(lit);
+  return { out: { n, origin: min, step, ...encode(lit, V), outdoor, ms: performance.now() - t0 }, state: { inp: { ...inp, boxes: [], slabs: [], vox: undefined }, grid, alb, E, n, step, outdoor } };
+}
+
+/** Колко свети ударената повърхност: цветът ѝ по светлината, която получава, заедно със слънчевите петна. */
+function radiance({ inp, grid, alb }: Pick<GiState, 'inp' | 'grid' | 'alb'>, cast: (...v: number[]) => number) {
+  const { min, sunDir: s, sunE } = inp, { cell, dim: [X, Y] } = gridOf(inp), sun = new Map<number, number>(), e = [0, 0, 0];
+  return (key: number, read: ReturnType<typeof reader>, out: Float32Array, o: number) => {
+    const c = Math.floor(key / 6), f = key % 6, nn = NN[f], m = (grid[c] - 1) * 3;
+    const q = [c % X, Math.floor(c / X) % Y, Math.floor(c / (X * Y))].map((v, a) => min[a] + (v + 0.5 + nn[a] * 0.56) * cell);
+    let k = sun.get(key);
+    if (k === undefined) {
+      const cos = nn[0] * s[0] + nn[1] * s[1] + nn[2] * s[2];
+      sun.set(key, (k = cos > 0 && s[1] > 0 && cast(q[0], q[1], q[2], s[0] + 1e-6, s[1] + 1e-6, s[2] + 1e-6) < 0 ? cos : 0));
+    }
+    read(q[0] + nn[0] * 0.1, q[1] + nn[1] * 0.1, q[2] + nn[2] * 0.1, f, e);
+    for (let a = 0; a < 3; a++) out[o + a] = (alb[m + a] / Math.PI) * (e[a] + sunE[a] * k);
+  };
+}
+
+/** Ситната мрежа: 10 cm; за големи къщи по-едра, за да се побере в паметта на видеокартата. */
+export function fineGrid(inp: Pick<GiInput, 'min' | 'max'>) {
+  const { ext } = gridOf(inp), step = Math.max(0.1, Math.cbrt((ext[0] * ext[1] * ext[2]) / 420000));
+  return { step, n: ext.map((e) => Math.round(e / step) + 1) as [number, number, number] };
+}
+export interface GiSlice { z: number; E: Float32Array; kind: Uint8Array }
+/** Второто минаване за един хоризонтален резен (z): всяка точка в стаите събира светлината от истинските форми. */
+export function gatherer(st: GiState) {
+  const { inp, grid } = st, { X, Y, cell, cast, add, direct, D } = tracer(inp, grid), { min } = inp, { step, n } = fineGrid(inp), N = inp.rays;
+  const { at, indoor } = points(inp, n, step, cell), shine = radiance(st, cast), read = reader(st.E, st.n, st.step, min), P = n[0] * n[1], e = [0, 0, 0];
+  const slot = new Int32Array(grid.length); // клетка → място в cache
+  let used = 0, cache = new Float32Array(18 * 60000).fill(-1);
+  return (z: number): GiSlice => {
+    const E = new Float32Array(P * 18), kind = new Uint8Array(P); // 0 = в стена, 1 = проследена, 2 = навън, от грубата мрежа
+    for (let j = 0; j < P; j++) {
+      const p = at(z * P + j), [cx, cy, cz] = p.map((q, a) => Math.floor((q - min[a]) / cell)), o = j * 18;
+      if (grid[(cz * Y + cy) * X + cx]) continue;
+      if (!indoor(p)) {
+        kind[j] = 2;
+        for (let f = 0; f < 6; f++) { read(p[0], p[1], p[2], f, e); E.set(e, o + f * 3); }
+        continue;
+      }
+      kind[j] = 1;
+      direct(E, o, p, true);
+      for (let i = 0; i < N; i++) {
+        const h = cast(p[0], p[1], p[2], D[i * 3], D[i * 3 + 1], D[i * 3 + 2]);
+        if (h < 0) continue;
+        const c = Math.floor(h / 6);
+        if (!slot[c]) { slot[c] = ++used; if (used * 18 + 18 > cache.length) { const big = new Float32Array(cache.length * 2).fill(-1); big.set(cache); cache = big; } }
+        const q = slot[c] * 18 + (h - c * 6) * 3;
+        if (cache[q] < 0) shine(h, read, cache, q);
+        add(E, o, i, cache[q], cache[q + 1], cache[q + 2]);
+      }
+    }
+    return { z, E, kind };
+  };
+}
+/** Вътрешността на затворен гардероб не е стая: точките в нея се броят за стена, иначе тъмното „прозира“ през тънката преграда отзад. */
+function shutCavities(inp: GiInput, n: number[], valid: Uint8Array, at: (v: number) => number[], link: (v: number, a: number) => boolean) {
+  const str = [1, n[0], n[0] * n[1]], part = new Int32Array(valid.length), counts: Int32Array[] = [], most = new Int32Array(inp.rooms.length);
+  for (let start = 0; start < valid.length; start++) {
+    if (valid[start] !== 1 || part[start]) continue;
+    const inside = new Int32Array(inp.rooms.length), todo = [start], id = counts.push(inside);
+    part[start] = id;
+    while (todo.length) {
+      const v = todo.pop()!, p = at(v), r = inp.rooms.findIndex((q) => within(p[0], p[2], q));
+      if (r >= 0) inside[r]++;
+      for (let a = 0; a < 3; a++) for (const d of [-1, 1]) {
+        const k = a === 0 ? v % n[0] : a === 1 ? Math.floor(v / n[0]) % n[1] : Math.floor(v / str[2]), q = v + d * str[a];
+        if (k + d < 0 || k + d >= n[a] || valid[q] !== 1 || part[q] || !link(d > 0 ? v : q, a)) continue;
+        part[q] = id;
+        todo.push(q);
+      }
+    }
+    inside.forEach((c, r) => { most[r] = Math.max(most[r], c); });
+  }
+  const shut = counts.map((c) => c.every((k, r) => k < most[r] * 0.35));
+  for (let v = 0; v < valid.length; v++) if (part[v] && shut[part[v] - 1]) valid[v] = 0;
+}
+export function finish(st: GiState, slices: GiSlice[]): GiResult {
+  const t0 = performance.now(), { inp, grid } = st, { step, n } = fineGrid(inp), P = n[0] * n[1], V = P * n[2], { cell, sees } = tracer(inp, grid);
+  const E = new Float32Array(V * 18), valid = new Uint8Array(V);
+  for (const s of slices) { E.set(s.E, s.z * P * 18); valid.set(s.kind, s.z * P); }
+  const { at } = points(inp, n, step, cell), link = linker(inp, at, sees, step, cell), str = [1, n[0], P];
+  shutCavities(inp, n, valid, at, link);
+  const { fill, smooth } = repair(n, valid, (v, a) => valid[v] === valid[v + str[a]] && link(v, a));
+  smooth(E);
+  for (let v = 0; v < V; v++) if (valid[v] === 1) for (let k = 0; k < 18; k++) E[v * 18 + k] *= FILL;
+  fill(E);
+  return { n, origin: inp.min, step, ...encode(E, V), outdoor: st.outdoor, ms: performance.now() - t0 };
 }

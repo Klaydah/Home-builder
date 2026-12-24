@@ -29,6 +29,10 @@
     {
       "id": "face",
       "name": "Облицовка и фасада"
+    },
+    {
+      "id": "front",
+      "name": "Мебелни фронтове"
     }
   ],
   "aliases": {
@@ -167,6 +171,54 @@
         "rows": 2,
         "grout_w": 0.003,
         "speckle": 0.15
+      }
+    },
+    {
+      "id": "porcelain_light_grey",
+      "name": "Гранитогрес светлосив 60×60",
+      "kinds": [
+        "floor",
+        "wet",
+        "outdoor"
+      ],
+      "pattern": "tiles",
+      "tile_m": 1.2,
+      "roughness": 0.35,
+      "params": {
+        "colors": [
+          "#a5a8aa",
+          "#a1a4a6",
+          "#a9acae"
+        ],
+        "grout": "#7d8082",
+        "cols": 2,
+        "rows": 2,
+        "grout_w": 0.003,
+        "speckle": 0.15
+      }
+    },
+    {
+      "id": "porcelain_mid_grey",
+      "name": "Гранитогрес средно сив 60×60",
+      "kinds": [
+        "floor",
+        "wet",
+        "outdoor"
+      ],
+      "pattern": "tiles",
+      "tile_m": 1.2,
+      "roughness": 0.35,
+      "params": {
+        "colors": [
+          "#8b8f92",
+          "#878b8e",
+          "#8f9396"
+        ],
+        "grout": "#6d7174",
+        "cols": 2,
+        "rows": 2,
+        "grout_w": 0.003,
+        "speckle": 0.2
       }
     },
     {
@@ -560,6 +612,23 @@
       }
     },
     {
+      "id": "herringbone_grey",
+      "name": "Паркет рибена кост, сив",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 3.4,
+      "roughness": 3.67,
+      "avg": "#a8a6a2",
+      "maps": {
+        "color": "/catalog/textures/herringbone_grey/color.webp",
+        "normal": "/catalog/textures/herringbone/normal.webp",
+        "roughness": "/catalog/textures/herringbone/rough.webp"
+      }
+    },
+    {
       "id": "slate",
       "name": "Шисти антрацит",
       "kinds": [
@@ -608,6 +677,23 @@
       "avg": "#a9845b",
       "maps": {
         "color": "/catalog/textures/veneer_oak/color.webp",
+        "normal": "/catalog/textures/veneer_oak/normal.webp",
+        "roughness": "/catalog/textures/veneer_oak/rough.webp"
+      }
+    },
+    {
+      "id": "veneer_oak_grey",
+      "name": "Фурнир сив дъб",
+      "kinds": [
+        "veneer"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.83,
+      "roughness": 0.94,
+      "avg": "#a8a4a1",
+      "maps": {
+        "color": "/catalog/textures/veneer_oak_grey/color.webp",
         "normal": "/catalog/textures/veneer_oak/normal.webp",
         "roughness": "/catalog/textures/veneer_oak/rough.webp"
       }
@@ -1096,6 +1182,244 @@
         "color": "/catalog/textures/tiles_square/color.webp",
         "normal": "/catalog/textures/tiles_square/normal.webp",
         "roughness": "/catalog/textures/tiles_square/rough.webp"
+      }
+    },
+    {
+      "id": "tiles_grey_stone",
+      "name": "Гранитогрес сив камък 120×60",
+      "kinds": [
+        "floor",
+        "wet",
+        "outdoor"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.4,
+      "roughness": 1,
+      "avg": "#9d9e9e",
+      "maps": {
+        "color": "/catalog/textures/tiles_grey_stone/color.webp",
+        "normal": "/catalog/textures/tiles_grey_stone/normal.webp",
+        "roughness": "/catalog/textures/tiles_grey_stone/rough.webp"
+      }
+    },
+    {
+      "id": "marble_statuario",
+      "name": "Мрамор Статуарио",
+      "kinds": [
+        "counter",
+        "wet"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.8,
+      "roughness": 1,
+      "avg": "#e6e8e8",
+      "maps": {
+        "color": "/catalog/textures/marble_statuario/color.webp",
+        "normal": "/catalog/textures/marble_statuario/normal.webp",
+        "roughness": "/catalog/textures/marble_statuario/rough.webp"
+      }
+    },
+    {
+      "id": "stone_grey",
+      "name": "Сив камък с жилки",
+      "kinds": [
+        "counter",
+        "wet",
+        "floor"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.8,
+      "roughness": 1,
+      "avg": "#9fa1a2",
+      "maps": {
+        "color": "/catalog/textures/stone_grey/color.webp",
+        "normal": "/catalog/textures/stone_grey/normal.webp",
+        "roughness": "/catalog/textures/stone_grey/rough.webp"
+      }
+    },
+    {
+      "id": "rug_grey",
+      "name": "Килим сив, избледняла шарка",
+      "kinds": [],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.4,
+      "roughness": 1,
+      "avg": "#a1a1a0",
+      "maps": {
+        "color": "/catalog/textures/rug_grey/color.webp",
+        "normal": "/catalog/textures/rug_grey/normal.webp",
+        "roughness": "/catalog/textures/rug_grey/rough.webp"
+      }
+    },
+    {
+      "id": "wallpaper_palm",
+      "name": "Тапет с палмови листа, злато",
+      "kinds": [
+        "wall"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.6,
+      "roughness": 1,
+      "avg": "#7b684b",
+      "maps": {
+        "color": "/catalog/textures/wallpaper_palm/color.webp",
+        "normal": "/catalog/textures/wallpaper_palm/normal.webp",
+        "roughness": "/catalog/textures/wallpaper_palm/rough.webp"
+      }
+    },
+    {
+      "id": "herringbone_oak",
+      "name": "Едра рибена кост, светъл дъб",
+      "kinds": [
+        "floor"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.121,
+      "roughness": 1,
+      "avg": "#a48d75",
+      "maps": {
+        "color": "/catalog/textures/herringbone_oak/color.webp",
+        "normal": "/catalog/textures/herringbone_oak/normal.webp",
+        "roughness": "/catalog/textures/herringbone_oak/rough.webp"
+      }
+    },
+    {
+      "id": "marble_beige",
+      "name": "Мрамор, топъл беж",
+      "kinds": [
+        "counter"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.4,
+      "roughness": 1,
+      "avg": "#d1c7bc",
+      "maps": {
+        "color": "/catalog/textures/marble_beige/color.webp",
+        "normal": "/catalog/textures/marble_beige/normal.webp",
+        "roughness": "/catalog/textures/marble_beige/rough.webp"
+      }
+    },
+    {
+      "id": "rug_ivory",
+      "name": "Килим, слонова кост и злато",
+      "kinds": [],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.4,
+      "roughness": 1,
+      "avg": "#c2b4a1",
+      "maps": {
+        "color": "/catalog/textures/rug_ivory/color.webp",
+        "normal": "/catalog/textures/rug_ivory/normal.webp",
+        "roughness": "/catalog/textures/rug_ivory/rough.webp"
+      }
+    },
+    {
+      "id": "rug_cream",
+      "name": "Килим кремав, на ивици",
+      "kinds": [],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.4,
+      "roughness": 1,
+      "avg": "#dcd5ca",
+      "maps": {
+        "color": "/catalog/textures/rug_cream/color.webp",
+        "normal": "/catalog/textures/rug_cream/normal.webp",
+        "roughness": "/catalog/textures/rug_cream/rough.webp"
+      }
+    },
+    {
+      "id": "quartz_plain",
+      "name": "Кварц, гладък млечен",
+      "kinds": [
+        "counter"
+      ],
+      "pattern": "granite",
+      "params": {
+        "base": "#e9e5de",
+        "flecks": [
+          "#e6e2db",
+          "#ece8e2",
+          "#e3dfd8"
+        ]
+      },
+      "tile_m": 0.8,
+      "roughness": 0.13
+    },
+    {
+      "id": "tiles_calacatta",
+      "name": "Мраморни плочки 60 × 120, топло бели",
+      "kinds": [
+        "wet"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.4,
+      "roughness": 1,
+      "avg": "#d8d2c9",
+      "maps": {
+        "color": "/catalog/textures/tiles_calacatta/color.webp",
+        "normal": "/catalog/textures/tiles_calacatta/normal.webp",
+        "roughness": "/catalog/textures/tiles_calacatta/rough.webp"
+      }
+    },
+    {
+      "id": "tiles_leaves",
+      "name": "Плочки с тропически листа, сиви",
+      "kinds": [
+        "wet"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.4,
+      "roughness": 1,
+      "avg": "#918e89",
+      "maps": {
+        "color": "/catalog/textures/tiles_leaves/color.webp",
+        "normal": "/catalog/textures/tiles_leaves/normal.webp",
+        "roughness": "/catalog/textures/tiles_leaves/rough.webp"
+      }
+    },
+    {
+      "id": "tiles_dark_stone",
+      "name": "Тъмен камък 60 × 60 с ръждиви жилки",
+      "kinds": [
+        "wet"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 2.4,
+      "roughness": 1,
+      "avg": "#3d3d3f",
+      "maps": {
+        "color": "/catalog/textures/tiles_dark_stone/color.webp",
+        "normal": "/catalog/textures/tiles_dark_stone/normal.webp",
+        "roughness": "/catalog/textures/tiles_dark_stone/rough.webp"
+      }
+    },
+    {
+      "id": "front_concrete",
+      "name": "Плоскост бетон, сиво-кафява",
+      "kinds": [
+        "front"
+      ],
+      "pattern": "photo",
+      "params": {},
+      "tile_m": 1.6,
+      "roughness": 1,
+      "avg": "#766863",
+      "maps": {
+        "color": "/catalog/textures/front_concrete/color.webp",
+        "normal": "/catalog/textures/front_concrete/normal.webp",
+        "roughness": "/catalog/textures/front_concrete/rough.webp"
       }
     }
   ]

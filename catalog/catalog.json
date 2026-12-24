@@ -144,6 +144,30 @@
             "body": "#cdbca2",
             "top": "#d8d4cb"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "top": "#d8d4cb"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "top": "#d8d4cb"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "top": "#d8d4cb"
+          }
         }
       ],
       "material_slots": [
@@ -431,6 +455,30 @@
             "body": "#cdbca2",
             "top": "#d8d4cb"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "top": "#d8d4cb"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "top": "#d8d4cb"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "top": "#d8d4cb"
+          }
         }
       ],
       "material_slots": [
@@ -698,6 +746,34 @@
           "colors": {
             "body": "#4b4e54"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
         }
       ],
       "family": "upper_cabinet",
@@ -705,7 +781,7 @@
     },
     {
       "id": "cooktop",
-      "name": "Котлон",
+      "name": "Индукционен плот",
       "category": "kitchen",
       "placement": "surface",
       "size": [
@@ -715,7 +791,7 @@
       ],
       "model": {
         "type": "procedural",
-        "builder": "flat"
+        "builder": "induction"
       },
       "variants": [
         {
@@ -724,6 +800,192 @@
           "colors": {
             "body": "#1e2024"
           }
+        }
+      ],
+      "action": "switch",
+      "resizable": true
+    },
+    {
+      "id": "wine_cabinet",
+      "name": "Витрина за вино, 9 реда",
+      "category": "kitchen",
+      "placement": "floor",
+      "size": [
+        30,
+        60,
+        225
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "wine_cabinet"
+      },
+      "variants": [
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c",
+            "inner": "#3a332d",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "walnut",
+          "name": "Орех",
+          "colors": {
+            "body": "#6b4830",
+            "inner": "#3a332d",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял",
+          "colors": {
+            "body": "#ece8de",
+            "inner": "#3a332d",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54",
+            "inner": "#3a332d",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cdbca2",
+            "inner": "#3a332d",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "inner": "#4a4e52",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "rack": "#c3c7ca"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "inner": "#4a4e52",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "rack": "#c3c7ca"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d",
+            "inner": "#4a4e52",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "rack": "#c3c7ca"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "inner": "#4a4e52",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "rack": "#c3c7ca"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп и черно",
+          "colors": {
+            "body": "#89827a",
+            "inner": "#2b2826",
+            "frame": "#1d1e21",
+            "led": "#ffe6c4",
+            "rack": "#6d5a48"
+          }
+        }
+      ],
+      "family": "wine_cabinet",
+      "action": "open"
+    },
+    {
+      "id": "worktop",
+      "name": "Плот без шкаф",
+      "category": "kitchen",
+      "placement": "surface",
+      "size": [
+        60,
+        60,
+        4
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "worktop"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "По материал",
+          "colors": {}
+        }
+      ],
+      "family": "worktop",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "quartz_white"
+        }
+      ]
+    },
+    {
+      "id": "backsplash",
+      "name": "Кухненски гръб",
+      "category": "kitchen",
+      "placement": "wall",
+      "size": [
+        300,
+        1,
+        55
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "backsplash"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "По материал",
+          "colors": {}
+        }
+      ],
+      "family": "wall_panel",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Материал",
+          "kind": "counter",
+          "default": "marble_carrara"
         }
       ]
     },
@@ -800,6 +1062,14 @@
           "name": "Бяла",
           "colors": {
             "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черен",
+          "colors": {
+            "body": "#1a1b1d",
+            "handle": "#0c0d0e"
           }
         }
       ],
@@ -1118,6 +1388,151 @@
       "family": "hood"
     },
     {
+      "id": "hood_slim",
+      "name": "Абсорбатор за вграждане",
+      "category": "appliances",
+      "placement": "wall",
+      "size": [
+        60,
+        35,
+        16
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "hood_slim"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бяло стъкло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво стъкло",
+          "colors": {
+            "body": "#b9bdc0",
+            "led": "#fffaf3"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#89827a",
+            "led": "#fff4e4"
+          }
+        }
+      ],
+      "family": "hood",
+      "action": "switch",
+      "light": [
+        0,
+        0.02,
+        0.3,
+        0.35
+      ]
+    },
+    {
+      "id": "laundry_case",
+      "name": "Пералня и сушилня зад плътни врати",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        66,
+        64,
+        225
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "laundry_case"
+      },
+      "variants": [
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
+        },
+        {
+          "id": "walnut",
+          "name": "Орех",
+          "colors": {
+            "body": "#6b4830"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял",
+          "colors": {
+            "body": "#ece8de"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cdbca2"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
+        },
+        {
+          "id": "cashmere",
+          "name": "Кашмир",
+          "colors": {
+            "body": "#c6beb5"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#89827a"
+          }
+        }
+      ],
+      "family": "washer",
+      "action": "open"
+    },
+    {
       "id": "own_chair",
       "name": "Стол букле",
       "category": "dining",
@@ -1159,6 +1574,30 @@
           "name": "Ръжда",
           "colors": {
             "body": "#b0714f"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "leg": "#c9ccce"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#c4c7ca",
+            "leg": "#c9ccce"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#abadaf",
+            "leg": "#c9ccce"
           }
         }
       ],
@@ -1632,6 +2071,14 @@
           "colors": {
             "top": "#26272a",
             "leg": "#1b1c1e"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "top": "#a8a49d",
+            "leg": "#8f959a"
           }
         }
       ],
@@ -2529,11 +2976,340 @@
             "body": "#b9785a",
             "pillow": "#efe6d8"
           }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
+          }
         }
       ],
       "realistic": true,
       "source": "stroygen",
       "family": "sofa"
+    },
+    {
+      "id": "own_sofa_corner",
+      "name": "Ъглов диван, десен ъгъл",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        220,
+        162,
+        87
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_sofa_corner.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cfc3b2",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сив",
+          "colors": {
+            "body": "#9a9a98",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#56585c",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#8f9a85",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Прашно синьо",
+          "colors": {
+            "body": "#7a8ca0",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "terracotta",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b9785a",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#a0a4a8",
+            "pillow": "#d3d5d6"
+          }
+        },
+        {
+          "id": "stone",
+          "name": "Каменно бежов",
+          "colors": {
+            "body": "#a79e93",
+            "pillow": "#7d766d"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "sofa",
+      "parts": [
+        [
+          0,
+          -33,
+          220,
+          96
+        ],
+        [
+          -62.5,
+          48,
+          95,
+          66
+        ]
+      ]
+    },
+    {
+      "id": "own_sofa_corner_l",
+      "name": "Голям ъглов диван, десен ъгъл",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        260,
+        176,
+        87
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_sofa_corner_l.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cfc3b2",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сив",
+          "colors": {
+            "body": "#9a9a98",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#56585c",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#8f9a85",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Прашно синьо",
+          "colors": {
+            "body": "#7a8ca0",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "terracotta",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b9785a",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#a0a4a8",
+            "pillow": "#d3d5d6"
+          }
+        },
+        {
+          "id": "stone",
+          "name": "Каменно бежов",
+          "colors": {
+            "body": "#a79e93",
+            "pillow": "#7d766d"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "sofa",
+      "parts": [
+        [
+          0,
+          -39.5,
+          260,
+          96
+        ],
+        [
+          -80,
+          48,
+          100,
+          79
+        ]
+      ]
+    },
+    {
+      "id": "own_sofa_corner_r",
+      "name": "Ъглов диван, ляв ъгъл",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        220,
+        162,
+        87
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_sofa_corner_r.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cfc3b2",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сив",
+          "colors": {
+            "body": "#9a9a98",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#56585c",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#8f9a85",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Прашно синьо",
+          "colors": {
+            "body": "#7a8ca0",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "terracotta",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b9785a",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#a0a4a8",
+            "pillow": "#d3d5d6"
+          }
+        },
+        {
+          "id": "stone",
+          "name": "Каменно бежов",
+          "colors": {
+            "body": "#a79e93",
+            "pillow": "#7d766d"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "sofa",
+      "parts": [
+        [
+          0,
+          -33,
+          220,
+          96
+        ],
+        [
+          62.5,
+          48,
+          95,
+          66
+        ]
+      ]
     },
     {
       "id": "own_sofa_2",
@@ -2597,6 +3373,14 @@
           "colors": {
             "body": "#b9785a",
             "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
           }
         }
       ],
@@ -2666,6 +3450,14 @@
           "colors": {
             "body": "#b9785a",
             "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
           }
         }
       ],
@@ -3451,6 +4243,34 @@
           "colors": {
             "body": "#b78a5c"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
         }
       ],
       "family": "tv_unit",
@@ -3477,10 +4297,333 @@
           "colors": {
             "body": "#15171b"
           }
+        },
+        {
+          "id": "wall",
+          "name": "Черен, на стена",
+          "colors": {
+            "body": "#15171b",
+            "stand": "none"
+          }
         }
       ],
       "family": "tv",
       "action": "switch"
+    },
+    {
+      "id": "vitrine_led",
+      "name": "Витрина със стъклени рафтове и LED",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        50,
+        42,
+        225
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "vitrine"
+      },
+      "variants": [
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c",
+            "inner": "#d9cdbb",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "walnut",
+          "name": "Орех",
+          "colors": {
+            "body": "#6b4830",
+            "inner": "#d9cdbb",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял",
+          "colors": {
+            "body": "#ece8de",
+            "inner": "#d9cdbb",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54",
+            "inner": "#d9cdbb",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cdbca2",
+            "inner": "#d9cdbb",
+            "frame": "#1d1e21"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "inner": "#e9ebec",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "inner": "#e9ebec",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d",
+            "inner": "#e9ebec",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "inner": "#c9cdd0",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        }
+      ],
+      "family": "vitrine",
+      "action": "open"
+    },
+    {
+      "id": "tall_cabinet",
+      "name": "Висок шкаф с врати",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        50,
+        42,
+        225
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "tall_cabinet"
+      },
+      "variants": [
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
+        },
+        {
+          "id": "walnut",
+          "name": "Орех",
+          "colors": {
+            "body": "#6b4830"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял",
+          "colors": {
+            "body": "#ece8de"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cdbca2"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
+        }
+      ],
+      "family": "vitrine",
+      "action": "open"
+    },
+    {
+      "id": "slat_panel",
+      "name": "Стена от летви",
+      "category": "living",
+      "placement": "wall",
+      "size": [
+        160,
+        3,
+        170
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "slat_panel"
+      },
+      "variants": [
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
+        },
+        {
+          "id": "walnut",
+          "name": "Орех",
+          "colors": {
+            "body": "#6b4830"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
+        }
+      ],
+      "family": "wall_panel"
+    },
+    {
+      "id": "drum_table",
+      "name": "Кръгла масичка с каменен плот",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        70,
+        70,
+        40
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "drum_table"
+      },
+      "variants": [
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#c9b79c"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бяла",
+          "colors": {
+            "body": "#ece8de"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
+        }
+      ],
+      "family": "coffee_table",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "marble_carrara"
+        }
+      ]
     },
     {
       "id": "own_bed_double",
@@ -3550,6 +4693,15 @@
             "body": "#b9785a",
             "blanket": "#d9d2c6",
             "linen": "#fbfaf6"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b7babd",
+            "blanket": "#c7cacd",
+            "linen": "#fbfbfb"
           }
         }
       ],
@@ -3626,6 +4778,24 @@
             "blanket": "#d9d2c6",
             "linen": "#fbfaf6"
           }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b7babd",
+            "blanket": "#c7cacd",
+            "linen": "#fbfbfb"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#a0a2a4",
+            "blanket": "#b0b3b5",
+            "linen": "#d5d8da"
+          }
         }
       ],
       "realistic": true,
@@ -3700,6 +4870,15 @@
             "body": "#b9785a",
             "blanket": "#d9d2c6",
             "linen": "#fbfaf6"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b7babd",
+            "blanket": "#c7cacd",
+            "linen": "#fbfbfb"
           }
         }
       ],
@@ -3950,6 +5129,34 @@
           "name": "Орех",
           "colors": {
             "body": "#6b4830"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
           }
         }
       ],
@@ -4438,6 +5645,138 @@
           "colors": {
             "body": "#4b4e54"
           }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f"
+          }
+        }
+      ],
+      "family": "wardrobe",
+      "action": "open"
+    },
+    {
+      "id": "wardrobe_glass",
+      "name": "Гардероб със стъклени средни врати",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        280,
+        60,
+        240
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "wardrobe_glass"
+      },
+      "variants": [
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c",
+            "inner": "#e6dccb"
+          }
+        },
+        {
+          "id": "walnut",
+          "name": "Орех",
+          "colors": {
+            "body": "#6b4830",
+            "inner": "#e6dccb"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял",
+          "colors": {
+            "body": "#ece8de",
+            "inner": "#e6dccb"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54",
+            "inner": "#e6dccb"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cdbca2",
+            "inner": "#e6dccb"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4",
+            "inner": "#eceded",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "inner": "#eceded",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "grey_oak",
+          "name": "Сив дъб",
+          "colors": {
+            "body": "#a8a49d",
+            "inner": "#eceded",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "inner": "#c9cdd0",
+            "frame": "#8f959a",
+            "led": "#fffaf3",
+            "ware": "neutral"
+          }
         }
       ],
       "family": "wardrobe",
@@ -4549,6 +5888,22 @@
           "colors": {
             "body": "#cdbca2",
             "accent": "#33363a"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "accent": "#f1f2f2"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "accent": "#f1f2f2"
           }
         }
       ],
@@ -4851,6 +6206,93 @@
       "family": "shower"
     },
     {
+      "id": "walkin_shower",
+      "name": "Открит душ със стъкло",
+      "category": "bathroom",
+      "placement": "floor",
+      "size": [
+        160,
+        100,
+        205
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "walkin_shower"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Черни профили",
+          "colors": {}
+        }
+      ],
+      "family": "shower",
+      "action": "switch",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Под",
+          "kind": "wet",
+          "default": "porcelain_grey"
+        }
+      ]
+    },
+    {
+      "id": "led_mirror",
+      "name": "Огледало с LED",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        70,
+        3,
+        80
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "led_mirror"
+      },
+      "variants": [
+        {
+          "id": "warm",
+          "name": "Топла 3000K",
+          "colors": {
+            "led": "#ffd9a6"
+          }
+        },
+        {
+          "id": "neutral",
+          "name": "Неутрална 4000K",
+          "colors": {
+            "led": "#fff0da"
+          }
+        },
+        {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3"
+          }
+        },
+        {
+          "id": "cool",
+          "name": "Студена 6000K",
+          "colors": {
+            "led": "#dfeaff"
+          }
+        }
+      ],
+      "family": "mirror",
+      "action": "switch",
+      "light": [
+        0,
+        0.4,
+        0.2,
+        0.25
+      ]
+    },
+    {
       "id": "own_curtain",
       "name": "Перде ленено",
       "category": "decor",
@@ -4885,6 +6327,27 @@
           "name": "Градински чай",
           "colors": {
             "body": "#a3ab98"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#d3d6d8"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#bcc0c3"
           }
         }
       ],
@@ -4931,6 +6394,33 @@
       "model": {
         "type": "gltf",
         "url": "/catalog/models/ph_potted_plant_01.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "polyhaven",
+      "tint": "#4c6a38",
+      "family": "plant"
+    },
+    {
+      "id": "own_plant_white",
+      "name": "Растение в бяла саксия",
+      "category": "decor",
+      "placement": "floor",
+      "size": [
+        59,
+        63,
+        135
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_plant_white.glb",
         "fit": "native"
       },
       "variants": [
@@ -5500,6 +6990,13 @@
           "name": "Сив",
           "colors": {
             "body": "#a9adb3"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребрист",
+          "colors": {
+            "body": "#d0d3d5"
           }
         }
       ]
@@ -7764,6 +9261,14 @@
           "colors": {
             "body": "#f2f0eb"
           }
+        },
+        {
+          "id": "grey",
+          "name": "Сива",
+          "colors": {
+            "body": "#9ea3a7",
+            "led": "#fffaf3"
+          }
         }
       ],
       "family": "pendant",
@@ -7773,6 +9278,185 @@
         0.03,
         0,
         1
+      ]
+    },
+    {
+      "id": "ceiling_led",
+      "name": "Окачен таван с LED лента",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        400,
+        300,
+        12
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "ceiling_tray"
+      },
+      "variants": [
+        {
+          "id": "warm",
+          "name": "Топла 3000K",
+          "colors": {
+            "led": "#ffd9a6",
+            "body": "#f7f5f0"
+          }
+        },
+        {
+          "id": "neutral",
+          "name": "Неутрална 4000K",
+          "colors": {
+            "led": "#fff0da",
+            "body": "#f7f5f0"
+          }
+        },
+        {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3",
+            "body": "#f7f8f8"
+          }
+        },
+        {
+          "id": "cool",
+          "name": "Студена 6000K",
+          "colors": {
+            "led": "#dfeaff",
+            "body": "#f7f5f0"
+          }
+        },
+        {
+          "id": "daylight_grey",
+          "name": "Бяла 5000K, сив таван",
+          "colors": {
+            "led": "#fffaf3",
+            "body": "#cfd1d3"
+          }
+        }
+      ],
+      "family": "cove",
+      "action": "switch",
+      "light": [
+        0,
+        -0.35,
+        0,
+        0.7
+      ]
+    },
+    {
+      "id": "led_strip",
+      "name": "LED лента под шкаф",
+      "category": "lighting",
+      "placement": "wall",
+      "size": [
+        120,
+        2,
+        50
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "led_strip"
+      },
+      "variants": [
+        {
+          "id": "warm",
+          "name": "Топла 3000K",
+          "colors": {
+            "led": "#ffd9a6"
+          }
+        },
+        {
+          "id": "neutral",
+          "name": "Неутрална 4000K",
+          "colors": {
+            "led": "#fff0da"
+          }
+        },
+        {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3"
+          }
+        },
+        {
+          "id": "cool",
+          "name": "Студена 6000K",
+          "colors": {
+            "led": "#dfeaff"
+          }
+        }
+      ],
+      "family": "led_strip",
+      "action": "switch",
+      "light": [
+        0,
+        0.4,
+        0.25,
+        0.15
+      ]
+    },
+    {
+      "id": "pendant_trio",
+      "name": "Висящи лампи, три глобуса",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        50,
+        50,
+        125
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "pendant_trio"
+      },
+      "variants": [
+        {
+          "id": "brass",
+          "name": "Месинг",
+          "colors": {
+            "body": "#b8924f",
+            "glass": "#fff4e2"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черна",
+          "colors": {
+            "body": "#1d1e21",
+            "glass": "#fff4e2"
+          }
+        },
+        {
+          "id": "smoke",
+          "name": "Опушено стъкло",
+          "colors": {
+            "body": "#1d1e21",
+            "glass": "#8a7f76"
+          }
+        },
+        {
+          "id": "chrome",
+          "name": "Хром",
+          "colors": {
+            "body": "#d3d7da",
+            "glass": "#f6f9fb",
+            "led": "#fff4e6"
+          }
+        }
+      ],
+      "family": "pendant",
+      "action": "switch",
+      "light": [
+        0,
+        0.45,
+        0,
+        0.6
       ]
     },
     {
@@ -7989,6 +9673,14 @@
           "colors": {
             "frame": "#c9a56b",
             "art": "botanical"
+          }
+        },
+        {
+          "id": "grey_lines",
+          "name": "Сиво и бяло",
+          "colors": {
+            "frame": "#c9cdd0",
+            "art": "grey_lines"
           }
         }
       ],
@@ -8513,6 +10205,2097 @@
       "realistic": true,
       "source": "polyhaven",
       "tint": "#c8c8b8"
+    },
+    {
+      "id": "ac_split",
+      "name": "Климатик, вътрешно тяло",
+      "category": "tech",
+      "placement": "wall",
+      "size": [
+        80,
+        21,
+        29
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "ac_split"
+      },
+      "variants": [
+        {
+          "id": "white",
+          "name": "Бял",
+          "colors": {
+            "body": "#f5f6f5"
+          }
+        }
+      ],
+      "family": "ac",
+      "action": "switch"
+    },
+    {
+      "id": "own_wc_wall",
+      "name": "Вградена тоалетна с бял бутон",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        37,
+        54,
+        108
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_wc_wall.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "toilet"
+    },
+    {
+      "id": "own_vanity_100",
+      "name": "Окачен шкаф с мивка, 100",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        100,
+        48,
+        73
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_vanity_100.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "front": "#8b8d8f",
+            "accent": "#a7aaac"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "front": "#b9bdc0",
+            "accent": "#6f7377"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54",
+            "front": "#4b4e54",
+            "accent": "#a7aaac"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c",
+            "front": "#b78a5c",
+            "accent": "#4b4e54"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#ece8de",
+            "front": "#ece8de",
+            "accent": "#8b8d8f"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "sink"
+    },
+    {
+      "id": "own_shower_black",
+      "name": "Черна душ колона",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        39,
+        57,
+        176
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_shower_black.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Черен мат",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "shower"
+    },
+    {
+      "id": "own_towel_rail",
+      "name": "Черна лира с хавлии",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        51,
+        15,
+        126
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_towel_rail.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "grey",
+          "name": "Сиви хавлии",
+          "colors": {
+            "towel": "#c2c5c8",
+            "towel2": "#6f7478"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бели хавлии",
+          "colors": {
+            "towel": "#f0f0ee",
+            "towel2": "#c2c5c8"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясъчни хавлии",
+          "colors": {
+            "towel": "#d9c9ae",
+            "towel2": "#a98f6d"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "radiator"
+    },
+    {
+      "id": "own_bath_shelf",
+      "name": "Черен рафт за баня",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        34,
+        11,
+        24
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_bath_shelf.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Оригинал",
+          "colors": {}
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "shelf"
+    },
+    {
+      "id": "shower_cabin",
+      "name": "Душкабина с черни профили",
+      "category": "bathroom",
+      "placement": "floor",
+      "size": [
+        160,
+        110,
+        205
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "shower_cabin"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Черни профили",
+          "colors": {}
+        }
+      ],
+      "family": "shower",
+      "action": "open",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Под",
+          "kind": "wet",
+          "default": "tiles_grey_stone"
+        }
+      ]
+    },
+    {
+      "id": "boiler_cabinet",
+      "name": "Шкаф за бойлер и хавлии",
+      "category": "bathroom",
+      "placement": "floor",
+      "size": [
+        70,
+        52,
+        250
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "boiler_cabinet"
+      },
+      "variants": [
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#8b8d8f",
+            "inner": "#d7d9da"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#b9bdc0",
+            "inner": "#d7d9da"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54",
+            "inner": "#d7d9da"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c",
+            "inner": "#d7d9da"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#ece8de",
+            "inner": "#d7d9da"
+          }
+        },
+        {
+          "id": "concrete",
+          "name": "Бетон",
+          "colors": {
+            "body": "#766863",
+            "inner": "#cfc8bf"
+          }
+        }
+      ],
+      "family": "cabinet",
+      "action": "open",
+      "material_slots": [
+        {
+          "slot": "front",
+          "name": "Фронтове",
+          "kind": "front",
+          "default": ""
+        }
+      ]
+    },
+    {
+      "id": "stone_table",
+      "name": "Кръгла маса от дебел мрамор",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        100,
+        100,
+        75
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "stone_table"
+      },
+      "variants": [
+        {
+          "id": "default",
+          "name": "Камък",
+          "colors": {}
+        }
+      ],
+      "family": "table",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Камък",
+          "kind": "counter",
+          "default": "marble_statuario"
+        }
+      ]
+    },
+    {
+      "id": "nest_tables",
+      "name": "Две маси една в друга",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        112,
+        85,
+        42
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "nest_tables"
+      },
+      "variants": [
+        {
+          "id": "graphite",
+          "name": "Графитен метал",
+          "colors": {
+            "leg": "#3a3c40"
+          }
+        },
+        {
+          "id": "black",
+          "name": "Черен метал",
+          "colors": {
+            "leg": "#17181a"
+          }
+        },
+        {
+          "id": "steel",
+          "name": "Стомана",
+          "colors": {
+            "leg": "#a9adb1"
+          }
+        },
+        {
+          "id": "brass",
+          "name": "Месинг",
+          "colors": {
+            "leg": "#b08d57"
+          }
+        }
+      ],
+      "family": "coffee_table",
+      "action": "open",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Голям плот",
+          "kind": "counter",
+          "default": "stone_grey"
+        },
+        {
+          "slot": "small",
+          "name": "Малък плот",
+          "kind": "counter",
+          "default": "marble_statuario"
+        }
+      ]
+    },
+    {
+      "id": "own_drapes",
+      "name": "Перде на вълни",
+      "category": "decor",
+      "placement": "wall",
+      "size": [
+        97,
+        14,
+        247
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_drapes.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "ivory",
+          "name": "Екрю",
+          "colors": {
+            "body": "#f6f1e6"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сиво",
+          "colors": {
+            "body": "#b9b7b2"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#a3ab98"
+          }
+        },
+        {
+          "id": "snow",
+          "name": "Снежнобяло",
+          "colors": {
+            "body": "#f3f4f4"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#d3d6d8"
+          }
+        },
+        {
+          "id": "light_grey",
+          "name": "Светлосиво",
+          "colors": {
+            "body": "#bcc0c3"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#93867a"
+          }
+        },
+        {
+          "id": "smoke",
+          "name": "Опушено кафяво",
+          "colors": {
+            "body": "#867b71"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "curtain"
+    },
+    {
+      "id": "rug_art",
+      "name": "Килим с къс косъм",
+      "category": "decor",
+      "placement": "floor",
+      "size": [
+        240,
+        170,
+        2
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "rug_art"
+      },
+      "variants": [
+        {
+          "id": "grey",
+          "name": "Сива шарка",
+          "colors": {
+            "edge": "#8e8e8d"
+          }
+        },
+        {
+          "id": "ivory",
+          "name": "Слонова кост и злато",
+          "colors": {
+            "edge": "#c9bda9",
+            "map": "rug_ivory"
+          }
+        },
+        {
+          "id": "cream",
+          "name": "Кремав на ивици",
+          "colors": {
+            "edge": "#d8d1c6",
+            "map": "rug_cream"
+          }
+        }
+      ],
+      "family": "rug"
+    },
+    {
+      "id": "tv_wall",
+      "name": "Секция до тавана с ниша за телевизор",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        345,
+        42,
+        262
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "tv_wall"
+      },
+      "variants": [
+        {
+          "id": "cashmere",
+          "name": "Кашмир и тауп",
+          "colors": {
+            "body": "#c6beb5",
+            "accent": "#89827a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бяло и сиво",
+          "colors": {
+            "body": "#ecebe7",
+            "accent": "#8b8d8f"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит и дъб",
+          "colors": {
+            "body": "#4b4e54",
+            "accent": "#b78a5c"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб и бяло",
+          "colors": {
+            "body": "#b78a5c",
+            "accent": "#e4e0d8"
+          }
+        }
+      ],
+      "family": "cabinet",
+      "action": "open"
+    },
+    {
+      "id": "gola_drawers",
+      "name": "Шкаф без дръжки, чекмеджета",
+      "category": "kitchen",
+      "placement": "floor",
+      "size": [
+        60,
+        60,
+        90
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "gola_drawers"
+      },
+      "variants": [
+        {
+          "id": "cashmere",
+          "name": "Кашмир",
+          "colors": {
+            "body": "#c6beb5"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#89827a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял мат",
+          "colors": {
+            "body": "#ecebe7"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
+        }
+      ],
+      "family": "counter",
+      "action": "open",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "quartz_plain"
+        }
+      ]
+    },
+    {
+      "id": "gola_doors",
+      "name": "Шкаф без дръжки, врата",
+      "category": "kitchen",
+      "placement": "floor",
+      "size": [
+        60,
+        60,
+        90
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "gola_doors"
+      },
+      "variants": [
+        {
+          "id": "cashmere",
+          "name": "Кашмир",
+          "colors": {
+            "body": "#c6beb5"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#89827a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял мат",
+          "colors": {
+            "body": "#ecebe7"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
+        }
+      ],
+      "family": "counter",
+      "action": "open",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "quartz_plain"
+        }
+      ]
+    },
+    {
+      "id": "gola_sink",
+      "name": "Шкаф без дръжки с черна мивка",
+      "category": "kitchen",
+      "placement": "floor",
+      "size": [
+        60,
+        60,
+        90
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "gola_sink"
+      },
+      "variants": [
+        {
+          "id": "cashmere",
+          "name": "Кашмир",
+          "colors": {
+            "body": "#c6beb5"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#89827a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял мат",
+          "colors": {
+            "body": "#ecebe7"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
+        }
+      ],
+      "family": "sink",
+      "action": "open",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "quartz_plain"
+        }
+      ]
+    },
+    {
+      "id": "gola_dishwasher",
+      "name": "Съдомиялна за вграждане, без дръжки",
+      "category": "appliances",
+      "placement": "floor",
+      "size": [
+        60,
+        60,
+        90
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "gola_dishwasher"
+      },
+      "variants": [
+        {
+          "id": "cashmere",
+          "name": "Кашмир",
+          "colors": {
+            "body": "#c6beb5"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#89827a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял мат",
+          "colors": {
+            "body": "#ecebe7"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
+        }
+      ],
+      "family": "dishwasher",
+      "action": "open",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "quartz_plain"
+        }
+      ]
+    },
+    {
+      "id": "gola_upper",
+      "name": "Горен шкаф без дръжки",
+      "category": "kitchen",
+      "placement": "wall",
+      "size": [
+        60,
+        35,
+        105
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "gola_upper"
+      },
+      "variants": [
+        {
+          "id": "cashmere",
+          "name": "Кашмир",
+          "colors": {
+            "body": "#c6beb5"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#89827a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял мат",
+          "colors": {
+            "body": "#ecebe7"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
+        }
+      ],
+      "family": "upper_cabinet",
+      "action": "open"
+    },
+    {
+      "id": "fridge_frame",
+      "name": "Рамка с шкаф около хладилник",
+      "category": "kitchen",
+      "placement": "floor",
+      "size": [
+        70,
+        62,
+        262
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "fridge_frame"
+      },
+      "variants": [
+        {
+          "id": "cashmere",
+          "name": "Кашмир",
+          "colors": {
+            "body": "#c6beb5"
+          }
+        },
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#89827a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бял мат",
+          "colors": {
+            "body": "#ecebe7"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4b4e54"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58d"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб",
+          "colors": {
+            "body": "#b78a5c"
+          }
+        }
+      ],
+      "family": "cabinet_frame",
+      "action": "open"
+    },
+    {
+      "id": "wardrobe_mirror",
+      "name": "Гардероб с огледални врати",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        375,
+        56,
+        252
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "wardrobe_mirror"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Черни рамки",
+          "colors": {
+            "inner": "#cfc8bd"
+          }
+        },
+        {
+          "id": "white_inside",
+          "name": "Черни рамки, бял отвътре",
+          "colors": {
+            "inner": "#e9e7e2"
+          }
+        }
+      ],
+      "family": "wardrobe",
+      "action": "open"
+    },
+    {
+      "id": "ceiling_float",
+      "name": "Опънат таван с парящи ръбове",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        330,
+        375,
+        5
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "ceiling_float"
+      },
+      "variants": [
+        {
+          "id": "neutral",
+          "name": "Неутрална 4000K",
+          "colors": {
+            "led": "#fff0da",
+            "body": "#f1f0ec"
+          }
+        },
+        {
+          "id": "warm",
+          "name": "Топла 3000K",
+          "colors": {
+            "led": "#ffd9a6",
+            "body": "#f1f0ec"
+          }
+        },
+        {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3",
+            "body": "#f1f0ec"
+          }
+        }
+      ],
+      "family": "cove",
+      "action": "switch",
+      "light": [
+        0,
+        -0.35,
+        0,
+        0.7
+      ]
+    },
+    {
+      "id": "led_line",
+      "name": "LED линия в тавана",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        300,
+        3,
+        1.2
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "led_line"
+      },
+      "variants": [
+        {
+          "id": "neutral",
+          "name": "Неутрална 4000K",
+          "colors": {
+            "led": "#fff0da"
+          }
+        },
+        {
+          "id": "warm",
+          "name": "Топла 3000K",
+          "colors": {
+            "led": "#ffd9a6"
+          }
+        },
+        {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3"
+          }
+        }
+      ],
+      "family": "cove",
+      "action": "switch",
+      "light": [
+        0,
+        -0.3,
+        0,
+        0.5
+      ]
+    },
+    {
+      "id": "pendant_globe",
+      "name": "Висящ глобус от опушено стъкло",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        20,
+        20,
+        100
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "pendant_globe"
+      },
+      "variants": [
+        {
+          "id": "smoke",
+          "name": "Опушено",
+          "colors": {
+            "glass": "#4a3a30"
+          }
+        },
+        {
+          "id": "amber",
+          "name": "Кехлибар",
+          "colors": {
+            "glass": "#8a5a26"
+          }
+        },
+        {
+          "id": "clear",
+          "name": "Прозрачно",
+          "colors": {
+            "glass": "#c9d2d4"
+          }
+        }
+      ],
+      "family": "pendant",
+      "action": "switch",
+      "light": [
+        0,
+        0.1,
+        0,
+        0.35
+      ]
+    },
+    {
+      "id": "pendant_drops",
+      "name": "Три стъклени капки на шина",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        60,
+        10,
+        100
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "pendant_drops"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Черна",
+          "colors": {
+            "body": "#17181a"
+          }
+        }
+      ],
+      "family": "pendant",
+      "action": "switch",
+      "light": [
+        0,
+        0.1,
+        0,
+        0.6
+      ]
+    },
+    {
+      "id": "pendant_cups",
+      "name": "Три чаши от тъмно стъкло",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        50,
+        50,
+        85
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "pendant_cups"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Тъмно стъкло",
+          "colors": {
+            "glass": "#17171a"
+          }
+        },
+        {
+          "id": "smoke",
+          "name": "Опушено",
+          "colors": {
+            "glass": "#6d635b"
+          }
+        }
+      ],
+      "family": "pendant",
+      "action": "switch",
+      "light": [
+        0,
+        0.2,
+        0,
+        0.6
+      ]
+    },
+    {
+      "id": "cross_table",
+      "name": "Кръгла маса с кръстосани крака",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        115,
+        115,
+        76
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "cross_table"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Черни крака",
+          "colors": {
+            "leg": "#17181a"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графитени крака",
+          "colors": {
+            "leg": "#4b4e54"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъбови крака",
+          "colors": {
+            "leg": "#a9845b"
+          }
+        }
+      ],
+      "family": "table",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "marble_beige"
+        }
+      ]
+    },
+    {
+      "id": "placemat",
+      "name": "Оплетена подложка",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        37,
+        37,
+        0.6
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "placemat"
+      },
+      "variants": [
+        {
+          "id": "copper",
+          "name": "Мед",
+          "colors": {
+            "body": "#c49079"
+          }
+        },
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cbb591"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#4f5052"
+          }
+        }
+      ],
+      "family": "setting"
+    },
+    {
+      "id": "sheer",
+      "name": "Тънко перде",
+      "category": "decor",
+      "placement": "wall",
+      "size": [
+        240,
+        9,
+        255
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "sheer"
+      },
+      "variants": [
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#ddd3c7"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бяло",
+          "colors": {
+            "body": "#f4f2ed"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сиво",
+          "colors": {
+            "body": "#bdbdbb"
+          }
+        }
+      ],
+      "family": "curtain"
+    },
+    {
+      "id": "coat_unit",
+      "name": "Портманто с пейка",
+      "category": "storage",
+      "placement": "floor",
+      "size": [
+        90,
+        38,
+        262
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "coat_unit"
+      },
+      "variants": [
+        {
+          "id": "cashmere",
+          "name": "Кашмир и тауп",
+          "colors": {
+            "body": "#c6beb5",
+            "accent": "#89827a"
+          }
+        },
+        {
+          "id": "white",
+          "name": "Бяло и сиво",
+          "colors": {
+            "body": "#ecebe7",
+            "accent": "#8b8d8f"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит и дъб",
+          "colors": {
+            "body": "#4b4e54",
+            "accent": "#b78a5c"
+          }
+        },
+        {
+          "id": "oak",
+          "name": "Дъб и бяло",
+          "colors": {
+            "body": "#b78a5c",
+            "accent": "#e4e0d8"
+          }
+        }
+      ],
+      "family": "cabinet",
+      "action": "open"
+    },
+    {
+      "id": "socket",
+      "name": "Контакт в черна рамка",
+      "category": "decor",
+      "placement": "wall",
+      "size": [
+        8,
+        1,
+        8
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "socket"
+      },
+      "variants": [
+        {
+          "id": "cream",
+          "name": "Крем",
+          "colors": {
+            "body": "#d8cfc0"
+          }
+        },
+        {
+          "id": "switch",
+          "name": "Ключ",
+          "colors": {
+            "body": "#d8cfc0",
+            "kind": "switch"
+          }
+        }
+      ]
+    },
+    {
+      "id": "dish_rack",
+      "name": "Сушилник за съдове",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        42,
+        30,
+        20
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "dish_rack"
+      },
+      "variants": [
+        {
+          "id": "alu",
+          "name": "Алуминий",
+          "colors": {
+            "body": "#b9bcbe"
+          }
+        }
+      ]
+    },
+    {
+      "id": "soap_set",
+      "name": "Сапуни в черна поставка",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        13,
+        10,
+        20
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "soap_set"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Черна",
+          "colors": {
+            "body": "#17181a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "paper_roll",
+      "name": "Стойка с кухненска хартия",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        15,
+        15,
+        30
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "paper_roll"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Черна",
+          "colors": {
+            "body": "#17181a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "kettle_steel",
+      "name": "Стоманена кана",
+      "category": "tableware",
+      "placement": "surface",
+      "size": [
+        22,
+        16,
+        23
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "kettle_steel"
+      },
+      "variants": [
+        {
+          "id": "steel",
+          "name": "Стомана",
+          "colors": {
+            "body": "#b5afa6"
+          }
+        }
+      ],
+      "action": "switch"
+    },
+    {
+      "id": "own_bed_velvet",
+      "name": "Кадифено легло с канали 160 × 200",
+      "category": "bedroom",
+      "placement": "floor",
+      "size": [
+        176,
+        215,
+        112
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_bed_velvet.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "taupe",
+          "name": "Сиво-бежово кадифе",
+          "colors": {
+            "body": "#8b847b",
+            "blanket": "#65524e"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сиво кадифе",
+          "colors": {
+            "body": "#8f9192",
+            "blanket": "#c9cbcc"
+          }
+        },
+        {
+          "id": "green",
+          "name": "Зелено кадифе",
+          "colors": {
+            "body": "#4f6355",
+            "blanket": "#d8d2c4"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо кадифе",
+          "colors": {
+            "body": "#46586d",
+            "blanket": "#dcdcda"
+          }
+        },
+        {
+          "id": "rose",
+          "name": "Розово кадифе",
+          "colors": {
+            "body": "#b18d86",
+            "blanket": "#e6dcd3"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "bed"
+    },
+    {
+      "id": "own_bench_velvet",
+      "name": "Кадифена ракла пред легло",
+      "category": "bedroom",
+      "placement": "floor",
+      "size": [
+        140,
+        45,
+        46
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_bench_velvet.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "taupe",
+          "name": "Сиво-бежово кадифе",
+          "colors": {
+            "body": "#8b847b"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сиво кадифе",
+          "colors": {
+            "body": "#8f9192"
+          }
+        },
+        {
+          "id": "green",
+          "name": "Зелено кадифе",
+          "colors": {
+            "body": "#4f6355"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Синьо кадифе",
+          "colors": {
+            "body": "#46586d"
+          }
+        },
+        {
+          "id": "rose",
+          "name": "Розово кадифе",
+          "colors": {
+            "body": "#b18d86"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "side_table"
+    },
+    {
+      "id": "own_chair_shell",
+      "name": "Кресло за маса, черупка",
+      "category": "dining",
+      "placement": "floor",
+      "size": [
+        66,
+        68,
+        88
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_chair_shell.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "cream",
+          "name": "Кремав плат",
+          "colors": {
+            "body": "#d8d0c4"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сив плат",
+          "colors": {
+            "body": "#a5a5a2"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#5a5c5f"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#9aa58e"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "chair"
+    },
+    {
+      "id": "own_drapes_side",
+      "name": "Перде на вълни, тясно, до тавана",
+      "category": "decor",
+      "placement": "wall",
+      "size": [
+        53,
+        14,
+        262
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_drapes_side.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "taupe",
+          "name": "Тауп",
+          "colors": {
+            "body": "#93867a"
+          }
+        },
+        {
+          "id": "smoke",
+          "name": "Опушено кафяво",
+          "colors": {
+            "body": "#867b71"
+          }
+        },
+        {
+          "id": "ivory",
+          "name": "Екрю",
+          "colors": {
+            "body": "#f6f1e6"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сиво",
+          "colors": {
+            "body": "#b9b7b2"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#a3ab98"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "curtain"
+    },
+    {
+      "id": "shower_corner",
+      "name": "Ъглова душкабина с плъзгащи врати",
+      "category": "bathroom",
+      "placement": "floor",
+      "size": [
+        90,
+        90,
+        195
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "shower_corner"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Черни профили",
+          "colors": {
+            "body": "#17181a"
+          }
+        }
+      ],
+      "family": "shower",
+      "action": "open",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Под",
+          "kind": "wet",
+          "default": "tiles_dark_stone"
+        }
+      ]
+    },
+    {
+      "id": "vanity_vessel",
+      "name": "Шкаф с мивка върху плота",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        80,
+        46,
+        67
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "vanity_vessel"
+      },
+      "variants": [
+        {
+          "id": "concrete",
+          "name": "Бетон и черно",
+          "colors": {
+            "body": "#766863"
+          }
+        }
+      ],
+      "family": "vanity",
+      "action": "open",
+      "material_slots": [
+        {
+          "slot": "top",
+          "name": "Плот",
+          "kind": "counter",
+          "default": "quartz_plain"
+        }
+      ]
+    },
+    {
+      "id": "mirror_round",
+      "name": "Кръгло огледало с осветление",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        80,
+        3.5,
+        80
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "mirror_round"
+      },
+      "variants": [
+        {
+          "id": "neutral",
+          "name": "Неутрална 4000K",
+          "colors": {
+            "led": "#fff0da"
+          }
+        },
+        {
+          "id": "warm",
+          "name": "Топла 3000K",
+          "colors": {
+            "led": "#ffd9a6"
+          }
+        },
+        {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3"
+          }
+        }
+      ],
+      "family": "mirror",
+      "action": "switch",
+      "light": [
+        0,
+        0.4,
+        0.1,
+        0.25
+      ]
+    },
+    {
+      "id": "niche_cabinet",
+      "name": "Горен шкаф с ниша за хавлии",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        46,
+        22,
+        140
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "niche_cabinet"
+      },
+      "variants": [
+        {
+          "id": "plum",
+          "name": "Тъмни хавлии",
+          "colors": {
+            "cloth": "#4b454d",
+            "led": "#fff0da"
+          }
+        },
+        {
+          "id": "light",
+          "name": "Светли хавлии",
+          "colors": {
+            "cloth": "#cfc9c0",
+            "led": "#fff0da"
+          }
+        }
+      ],
+      "family": "cabinet",
+      "action": "open",
+      "light": [
+        0,
+        0.2,
+        0.1,
+        0.1
+      ]
+    },
+    {
+      "id": "bidet_spray",
+      "name": "Хигиенен душ, черен",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        42,
+        9,
+        70
+      ],
+      "model": {
+        "type": "procedural",
+        "builder": "bidet_spray"
+      },
+      "variants": [
+        {
+          "id": "black",
+          "name": "Черни профили",
+          "colors": {
+            "body": "#17181a"
+          }
+        }
+      ]
+    },
+    {
+      "id": "bath_mat",
+      "name": "Рошаво килимче за баня",
+      "category": "decor",
+      "placement": "floor",
+      "size": [
+        90,
+        60,
+        2.6
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "bath_mat"
+      },
+      "variants": [
+        {
+          "id": "beige",
+          "name": "Бежово",
+          "colors": {
+            "body": "#cfc6ba"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сиво",
+          "colors": {
+            "body": "#a9a8a6"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#5a5a5d"
+          }
+        }
+      ],
+      "family": "rug"
+    },
+    {
+      "id": "ceiling_profile",
+      "name": "Опънат таван със светеща линия",
+      "category": "lighting",
+      "placement": "ceiling",
+      "size": [
+        240,
+        180,
+        5
+      ],
+      "resizable": true,
+      "model": {
+        "type": "procedural",
+        "builder": "ceiling_profile"
+      },
+      "variants": [
+        {
+          "id": "neutral",
+          "name": "Неутрална 4000K",
+          "colors": {
+            "led": "#fff0da",
+            "body": "#f1f0ec"
+          }
+        },
+        {
+          "id": "warm",
+          "name": "Топла 3000K",
+          "colors": {
+            "led": "#ffd9a6",
+            "body": "#f1f0ec"
+          }
+        },
+        {
+          "id": "daylight",
+          "name": "Бяла 5000K",
+          "colors": {
+            "led": "#fffaf3",
+            "body": "#f1f0ec"
+          }
+        }
+      ],
+      "family": "cove",
+      "action": "switch",
+      "light": [
+        0,
+        -0.05,
+        0,
+        0.9
+      ]
+    },
+    {
+      "id": "own_towel_hook",
+      "name": "Хавлия на кука",
+      "category": "bathroom",
+      "placement": "wall",
+      "size": [
+        26,
+        14,
+        100
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_towel_hook.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "plum",
+          "name": "Сливово сиво",
+          "colors": {
+            "cloth": "#5b5861"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сиво",
+          "colors": {
+            "cloth": "#8d8d8f"
+          }
+        },
+        {
+          "id": "ivory",
+          "name": "Екрю",
+          "colors": {
+            "cloth": "#e3dccf"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen"
     }
   ]
 }

@@ -12,9 +12,9 @@ import { Hinge, Slide } from '../scene/Motion';
  * Мебели и уреди, които се отварят или включват. Кухи са, за да се вижда вътрешността.
  * Правилата са като в builders.tsx: метри, дъно на y = 0, лице към +z. open идва от живото състояние.
  */
-const DARK = '#2a2d33', CHROME = '#b9bcc2';
+export const DARK = '#2a2d33', CHROME = '#b9bcc2';
 
-function Box({ x = 0, y = 0, z = 0, w, h, d, color, rough = 0.7, metal = 0, material, glow }: {
+export function Box({ x = 0, y = 0, z = 0, w, h, d, color, rough = 0.7, metal = 0, material, glow }: {
   x?: number; y?: number; z?: number; w: number; h: number; d: number; color?: string; rough?: number; metal?: number; material?: THREE.Material; glow?: number;
 }) {
   const mat = material ?? (isWood(color) && !glow ? veneerMaterial(color!, w, Math.max(h, d), h > w ? 'y' : 'x') : undefined);
@@ -26,23 +26,23 @@ function Box({ x = 0, y = 0, z = 0, w, h, d, color, rough = 0.7, metal = 0, mate
 }
 
 /** Корпус без лице: гръб, страници, дъно, таван и рафтове. */
-function Shell({ w, h, d, y = 0, color, inner = color, t = 0.018, shelves = 1, rough }: {
-  w: number; h: number; d: number; y?: number; color: string; inner?: string; t?: number; shelves?: number; rough?: number;
+export function Shell({ w, h, d, x = 0, y = 0, z = 0, color, inner = color, t = 0.018, shelves = 1, rough, lid = true }: {
+  w: number; h: number; d: number; x?: number; y?: number; z?: number; color: string; inner?: string; t?: number; shelves?: number; rough?: number; /** горна дъска; без нея, когато отгоре влиза мивка */ lid?: boolean;
 }) {
   return (
-    <group position-y={y}>
+    <group position={[x, y, z]}>
       <Box w={w} h={h} d={t} z={-d / 2 + t / 2} color={inner} rough={rough} />
       <Box w={t} h={h} d={d} x={-w / 2 + t / 2} color={color} rough={rough} />
       <Box w={t} h={h} d={d} x={w / 2 - t / 2} color={color} rough={rough} />
       <Box w={w - 2 * t} h={t} d={d} color={inner} rough={rough} />
-      <Box w={w - 2 * t} h={t} d={d} y={h - t} color={color} rough={rough} />
+      {lid && <Box w={w - 2 * t} h={t} d={d} y={h - t} color={color} rough={rough} />}
       {Array.from({ length: shelves }, (_, i) => <Box key={i} w={w - 2 * t} h={0.012} d={d - 0.05} y={((i + 1) * h) / (shelves + 1)} z={-0.01} color={inner} rough={rough} />)}
     </group>
   );
 }
 
 /** Врата на панта: x е левият край, side = от коя страна е пантата. */
-function Door({ x, y, z, w, h, side = -1, open, color, rough = 0.6, angle = 1.75, handle = CHROME, children }: {
+export function Door({ x, y, z, w, h, side = -1, open, color, rough = 0.6, angle = 1.75, handle = CHROME, children }: {
   x: number; y: number; z: number; w: number; h: number; side?: 1 | -1; open: boolean; color: string; rough?: number; angle?: number; handle?: string | null; children?: ReactNode;
 }) {
   return (
@@ -230,8 +230,8 @@ const fridge: Builder = ({ w, d, h, c, open = false }) => {
     <group>
       <ColdBox w={w} h={f} d={d} y={0} open={open} color={c.body} frozen />
       <ColdBox w={w} h={h - f} d={d} y={f} open={open} color={c.body} />
-      <Door x={-w / 2} y={0} z={z} w={w} h={f} open={open} color={c.body} rough={0.25} side={1} angle={1.3} />
-      <Door x={-w / 2} y={f} z={z} w={w} h={h - f} open={open} color={c.body} rough={0.25} side={1} angle={1.9}>
+      <Door x={-w / 2} y={0} z={z} w={w} h={f} open={open} color={c.body} rough={0.25} side={1} angle={1.3} handle={c.handle} />
+      <Door x={-w / 2} y={f} z={z} w={w} h={h - f} open={open} color={c.body} rough={0.25} side={1} angle={1.9} handle={c.handle}>
         {[0.2, 0.45, 0.7].map((t, i) => <group key={i}><Box w={w - 0.1} h={0.07} d={0.08} y={(h - f) * t} z={-0.05} color="#eef4f7" rough={0.2} /><Box w={0.07} h={0.2} d={0.06} x={-0.12 + i * 0.1} y={(h - f) * t + 0.01} z={-0.05} color={FOOD[i + 1]} /></group>)}
       </Door>
     </group>
@@ -328,7 +328,7 @@ const dishwasher: Builder = ({ w, d, h, c, open = false }) => (
     </Hinge>
   </group>
 );
-function Drum({ w, d, h, open, color }: { w: number; d: number; h: number; open: boolean; color: string }) {
+export function Drum({ w, d, h, open, color }: { w: number; d: number; h: number; open: boolean; color: string }) {
   const r = w * 0.31, cy = h * 0.46, z = d / 2;
   const front = (() => {
     const s = new THREE.Shape([[-w / 2, 0], [w / 2, 0], [w / 2, h], [-w / 2, h]].map(([x, y]) => new THREE.Vector2(x, y)));
@@ -358,16 +358,19 @@ const washer_stack: Builder = ({ w, d, h, c, open = false }) => (
 );
 
 /* ---------- включване ---------- */
-const tv: Builder = ({ w, d, h, open = false }) => (
+const tv: Builder = ({ w, d, h, c, open = false }) => {
+  const foot = c.stand === 'none' ? 0 : 0.05, rim = foot ? 0.03 : 0.012;
+  return (
   <group>
-    <Box w={w} h={h - 0.05} d={0.035} y={0.05} color="#101114" rough={0.25} />
-    <Box w={w * 0.4} h={0.05} d={d} color="#1b1c1f" />
-    <mesh position={[0, 0.05 + (h - 0.05) / 2, 0.0185]}><planeGeometry args={[w - 0.03, h - 0.08]} />
+    <Box w={w} h={h - foot} d={0.035} y={foot} color="#101114" rough={0.25} />
+    {foot > 0 && <Box w={w * 0.4} h={foot} d={d} color="#1b1c1f" />}
+    <mesh position={[0, foot + (h - foot) / 2, 0.0185]}><planeGeometry args={[w - rim, h - foot - rim]} />
       {open ? <meshStandardMaterial key="on" color="#05070b" emissive="#5aa9e6" emissiveIntensity={1.6} emissiveMap={screenTexture()} roughness={0.2} /> : <meshStandardMaterial key="off" color="#0b0c0e" roughness={0.12} />}
     </mesh>
     {open && <pointLight position={[0, h / 2, 0.6]} intensity={1.5} distance={4} color="#9cc9ff" />}
   </group>
-);
+  );
+};
 let screen: THREE.Texture | null = null;
 function screenTexture() {
   if (screen) return screen;

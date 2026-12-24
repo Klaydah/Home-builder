@@ -1,6 +1,7 @@
 import type { Item, Plan, Pt } from '../types/plan';
 import { getCatalogItem } from '../data/sources';
 import { M, pointInPolygon } from './geometry';
+import { isBalcony, railsOf } from './balcony';
 
 /** Сблъсъци в план (x, z) в метри: героят е кръг, стените са отсечки с дебелина, мебелите са завъртени правоъгълници. */
 export const BODY_R = 0.22;
@@ -35,6 +36,14 @@ export function itemSize(item: Item): [number, number, number] {
   return [s[0], s[1], s[2] ?? cat?.size[2] ?? 50];
 }
 
+/** Ъгловите мебели се делят на правоъгълници, за да не пречи празният им ъгъл. */
+export function partsOf(item: Item): Item[] {
+  const parts = getCatalogItem(item.catalog_id)?.parts;
+  if (!parts) return [item];
+  const h = itemSize(item)[2], a = ((item.rotation ?? 0) * Math.PI) / 180, cos = Math.cos(a), sin = Math.sin(a);
+  return parts.map(([x, y, w, d]) => ({ ...item, position: [item.position[0] + x * cos + y * sin, item.position[1] - x * sin + y * cos], size: [w, d, h] }));
+}
+
 function itemBox(item: Item, floorY: number): Box | null {
   const cat = getCatalogItem(item.catalog_id);
   if (!cat || cat.model.builder === 'hose') return null;
@@ -65,9 +74,10 @@ export function buildColliders(plan: Plan, outdoor: boolean): Colliders {
     }
     if (L > cur + 1) spans.push({ a: at(cur), b: at(L), r });
   }
+  for (const r of lvl.rooms) if (isBalcony(r)) for (const l of railsOf(lvl, r)) for (let i = 1; i < l.length; i++) spans.push({ a: [M(l[i - 1][0]), M(l[i - 1][1])], b: [M(l[i][0]), M(l[i][1])], r: 0.04 });
   const fy = M(lvl.elevation ?? 0);
   const items = [...(lvl.items ?? []), ...(outdoor ? (plan.site?.items ?? []) : [])];
-  return { spans, boxes: items.map((i) => itemBox(i, fy)).filter((b): b is Box => !!b) };
+  return { spans, boxes: items.flatMap(partsOf).map((i) => itemBox(i, fy)).filter((b): b is Box => !!b) };
 }
 
 /** Избутва кръга извън всичко твърдо. */

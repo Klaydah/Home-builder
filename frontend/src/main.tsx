@@ -1,9 +1,12 @@
 import { StrictMode, Suspense, lazy } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@fontsource-variable/onest';
-import App from './App';
+import { prepare } from './lib/base';
 import './styles.css';
 
+const App = lazy(() => import('./App'));
 const Thumbs = import.meta.env.DEV && location.search === '?thumbs' ? lazy(() => import('./dev/Thumbs')) : null;
 
-createRoot(document.getElementById('root')!).render(<StrictMode>{Thumbs ? <Suspense><Thumbs /></Suspense> : <App />}</StrictMode>);
+prepare()
+  .then(() => createRoot(document.getElementById('root')!).render(<StrictMode><Suspense>{Thumbs ? <Thumbs /> : <App />}</Suspense></StrictMode>))
+  .catch(() => { document.getElementById('root')!.textContent = 'Няма връзка. Презареди страницата.'; });

@@ -35,9 +35,9 @@ function ribs() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.repeat.set(26, 1); t.needsUpdate = true;
   return t;
 }
-/** Матовите са без пречупване: иначе камерата рисува сцената още веднъж за всяко. */
+/** Прозрачното не избелява и не потъмнява това зад него: само добавя отблясъка си. Матовите са без пречупване: иначе камерата рисува сцената още веднъж за всяко. */
 export const GLASS: Record<GlassKind, { name: string; swatch: string; m: THREE.MeshPhysicalMaterial }> = {
-  clear: { name: 'Прозрачно', swatch: '#dfeef7', m: pane({ color: '#dfeef7' }) },
+  clear: { name: 'Прозрачно', swatch: '#dfeef7', m: pane({ color: '#060808', transmission: 0, opacity: 0.06, roughness: 0.02, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor }) },
   frosted: { name: 'Матово', swatch: '#eef3f3', m: pane({ color: '#f1f6f6', roughness: 0.75, transmission: 0, opacity: 0.86 }) },
   ribbed: { name: 'Рифеловано', swatch: 'repeating-linear-gradient(90deg,#eef5f6 0 3px,#b9cbd0 3px 6px)', m: pane({ color: '#e6f0f2', roughness: 0.16, transmission: 0, opacity: 0.62, normalMap: ribs() }) },
   bronze: { name: 'Бронз', swatch: '#8d6a48', m: pane({ color: '#7a583a', transmission: 0, opacity: 0.55 }) },
@@ -49,7 +49,12 @@ const panesAll = new Set<THREE.Material>(Object.values(GLASS).map((g) => g.m));
 export const isGlass = (m: THREE.Material) => panesAll.has(m);
 export const showGlass = (v: boolean) => panesAll.forEach((m) => (m.visible = v));
 
-export const skirtingMaterial = new THREE.MeshPhysicalMaterial({ color: '#f4f2ed', roughness: 0.45, clearcoat: 0.2 });
+const skirtings = new Map<string, THREE.Material>();
+export function skirtingMaterial(color = '#f4f2ed'): THREE.Material {
+  let m = skirtings.get(color);
+  if (!m) skirtings.set(color, (m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.45, clearcoat: 0.2 })));
+  return m;
+}
 
 const alu = (color: string, metalness = 0.5) => new THREE.MeshStandardMaterial({ color, roughness: 0.4, metalness });
 export const FRAMES: Record<FrameKind, { name: string; color: string; m: THREE.Material }> = {

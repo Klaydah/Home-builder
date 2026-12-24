@@ -4,14 +4,14 @@ export type Pt = [number, number];
 
 export type OpeningType = 'door' | 'entrance' | 'window' | 'balcony_door' | 'sliding_door' | 'opening';
 
-export type DoorFinish = 'white' | 'oak' | 'walnut' | 'anthracite' | 'glass' | 'black' | 'grey' | 'sage' | 'navy';
-export type DoorStyle = 'flat' | 'panel' | 'glazed';
+export type DoorFinish = 'white' | 'oak' | 'walnut' | 'walnut_light' | 'anthracite' | 'glass' | 'black' | 'grey' | 'sage' | 'navy';
+export type DoorStyle = 'flat' | 'panel' | 'glazed' | 'panes';
 /** turn: на панти; double: двукрила; slide: плъзга се; tilt: пада навътре отгоре; fixed: не се отваря */
 export type OpenMode = 'turn' | 'double' | 'slide' | 'tilt' | 'fixed';
 export type GlassKind = 'clear' | 'frosted' | 'ribbed' | 'bronze' | 'grey' | 'mirror';
 export type FrameKind = 'anthracite' | 'white' | 'black' | 'oak' | 'walnut';
 
-export type WorldName = 'city' | 'suburb' | 'beach' | 'mountain' | 'forest' | 'field';
+export type WorldName = 'city' | 'suburb' | 'beach' | 'mountain' | 'forest' | 'field' | 'citypark';
 
 export interface Property {
   type: 'apartment' | 'house' | 'other';
@@ -38,6 +38,8 @@ export interface Opening {
   hinge?: 'left' | 'right';
   glass?: GlassKind;
   frame?: FrameKind;
+  /** брой крила на прозореца; без него следва от ширината */
+  panes?: number;
 }
 
 /** Покритие на стена: цвят боя или облицовка от catalog/materials.json. */
@@ -70,6 +72,10 @@ export interface Room {
   /** боя на стените, #rrggbb */
   wall_color?: string;
   ceiling_color?: string;
+  /** само за балкон: плътната част на парапета, cm; нагоре е стъкло */
+  parapet_solid?: number;
+  /** перваз; ако липсва, е бял */
+  skirting_color?: string;
   /** само отделни стени: id на стена → покритие */
   walls?: Record<string, Coat>;
   label_at?: Pt;
@@ -89,6 +95,8 @@ export interface Item {
   room?: string;
   /** холограма: мястото е запазено, моделът още не е избран */
   placeholder?: boolean;
+  /** свети или е отворено още при влизане */
+  on?: boolean;
   /** слот → id на материал от catalog/materials.json */
   materials?: Record<string, string>;
 }

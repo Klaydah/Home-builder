@@ -81,7 +81,67 @@ const cleaner = () =>
       }`,
   });
 
-const isGlass = (m: THREE.MeshPhysicalMaterial) => m.transmission > 0 || (m.transparent && m.opacity < 0.7);
+/** City Park не е в копието на сцената: снима се от мястото на камерата и става фон. Стаите не пречат, скриват се за миг. */
+function viewFrom(h: NonNullable<ReturnType<typeof getHandle>>, W = 3072): THREE.DataTexture | null {
+  const park = h.scene.getObjectByName('citypark'), sky = h.scene.getObjectByName('backdrop'), gl = h.gl;
+  if (!park || !sky) return null;
+  const keep = new Set<THREE.Object3D>([park, sky]), hidden: THREE.Object3D[] = [], dim: [THREE.IUniform, unknown][] = [];
+  for (const x of [park, sky]) x.traverseAncestors((a) => void keep.add(a));
+  const hide = (x: THREE.Object3D) => { for (const c of x.children) if (c === park || c === sky) continue; else if (keep.has(c)) hide(c); else if (c.visible) { c.visible = false; hidden.push(c); } };
+  hide(h.scene);
+  for (const x of [park, sky])
+    x.traverse((o) => {
+      const u = ((o as THREE.Mesh).material as THREE.ShaderMaterial | undefined)?.uniforms;
+      if (u?.k) { dim.push([u.k, u.k.value]); u.k.value = 1; }
+      if (u?.tint && u.eye) { dim.push([u.tint, (u.tint.value as THREE.Color).clone()]); u.tint.value = new THREE.Color(1, 1, 1); }
+    });
+  const cube = new THREE.WebGLCubeRenderTarget(1536, { type: THREE.HalfFloatType }), cam = new THREE.CubeCamera(0.05, 900, cube), auto = gl.autoClear;
+  h.camera.getWorldPosition(cam.position);
+  gl.autoClear = true;
+  cam.update(gl, h.scene);
+  gl.autoClear = auto;
+  hidden.forEach((x) => (x.visible = true));
+  dim.forEach(([u, v]) => (u.value = v));
+  const flat = new THREE.WebGLRenderTarget(W, W / 2, { type: THREE.HalfFloatType }), quad = new FullScreenQuad(new THREE.ShaderMaterial({
+    uniforms: { map: { value: cube.texture } }, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 q; void main() { q = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: 'uniform samplerCube map; varying vec2 q; void main() { float a = (q.x - 0.5) * 6.2831853, e = (q.y - 0.5) * 3.14159265; gl_FragColor = vec4(min(textureCube(map, vec3(cos(a) * cos(e), sin(e), sin(a) * cos(e))).rgb, vec3(60.0)), 1.0); }',
+  })), was = gl.getRenderTarget(), data = new Uint16Array(W * W * 2);
+  gl.setRenderTarget(flat);
+  quad.render(gl);
+  gl.readRenderTargetPixels(flat, 0, 0, W, W / 2, data);
+  gl.setRenderTarget(was);
+  (quad.material as THREE.Material).dispose();
+  quad.dispose(); flat.dispose(); cube.dispose();
+  const t = new THREE.DataTexture(data, W, W / 2, THREE.RGBAFormat, THREE.HalfFloatType);
+  t.mapping = THREE.EquirectangularReflectionMapping;
+  t.minFilter = t.magFilter = THREE.LinearFilter;
+  t.wrapS = THREE.RepeatWrapping;
+  t.needsUpdate = true;
+  return t;
+}
+
+/** прозирното перде е плат, не матирано стъкло: през дупките му се вижда гледката */
+const isGlass = (m: THREE.MeshPhysicalMaterial) => !(m.defines && 'GI_SHEER' in m.defines) && (m.transmission > 0 || (m.transparent && m.opacity < 0.7));
+
+/**
+ * Библиотеката брои по един материал на мрежа. Мрежа с няколко материала измества всички след нея
+ * (сивата хавлия става оранжева), затова тя се разделя на мрежи с по един.
+ */
+function split(mesh: THREE.Mesh) {
+  const all = mesh.material as THREE.Material[], g = mesh.geometry, n = g.index?.count ?? g.attributes.position.count;
+  const parts = all.map((material, k) => {
+    const index: number[] = [];
+    for (const r of g.groups) if (r.materialIndex === k) for (let i = r.start; i < Math.min(n, r.start + r.count); i++) index.push(g.index ? g.index.getX(i) : i);
+    const p = new THREE.BufferGeometry();
+    for (const name in g.attributes) p.setAttribute(name, g.attributes[name]);
+    p.setIndex(index);
+    return { p, material, size: index.length };
+  }).filter((x) => x.size);
+  const [first, ...rest] = parts.length ? parts : [{ p: g, material: all[0] }];
+  mesh.geometry = first.p;
+  mesh.material = first.material;
+  for (const { p, material } of rest) { const m = new THREE.Mesh(p, material); m.userData.slice = true; mesh.add(m); }
+}
 
 export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
   const h = getHandle();
@@ -102,6 +162,8 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
   scene.environment = scene.background = sky;
   scene.environmentIntensity = 1.3;
   scene.backgroundIntensity = 0.75;
+  const view = worldOf(o.plan.property) === 'citypark' ? viewFrom(h) : null;
+  if (view) { scene.background = view; scene.backgroundIntensity = Math.min(1, 3.4 / o.exposure); }
   portals(o.plan).forEach((p) => scene.add(p));
 
   // материалите се клонират: стъклото пуска слънцето, помощното светене на тавана се маха
@@ -111,6 +173,7 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
     if (hit) return hit;
     const m = src.clone() as THREE.MeshPhysicalMaterial & { castShadow?: boolean };
     if (isGlass(m)) {
+      if (m.blending === THREE.CustomBlending) { m.color.set('#f4faf9'); m.blending = THREE.NormalBlending; } // прозрачното стъкло в сайта е само отблясък
       m.transmission = 1;
       m.thickness = 0;
       m.opacity = 1;
@@ -124,10 +187,13 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
     seen.set(src, m);
     return m;
   };
-  scene.traverse((x) => {
-    const mesh = x as THREE.Mesh;
-    if (mesh.isMesh) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(adapt) : adapt(mesh.material);
-  });
+  const meshes: THREE.Mesh[] = [];
+  scene.traverse((x) => void ((x as THREE.Mesh).isMesh && meshes.push(x as THREE.Mesh)));
+  for (const mesh of meshes) {
+    if (Array.isArray(mesh.material)) split(mesh);
+    mesh.material = adapt(mesh.material as THREE.Material);
+    for (const c of mesh.children) if (c.userData.slice) (c as THREE.Mesh).material = adapt((c as THREE.Mesh).material as THREE.Material);
+  }
 
   // слънцето и включените лампи
   h.scene.updateMatrixWorld(true);
@@ -190,6 +256,19 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
     step: () => pt.renderSample(),
     samples: () => Math.floor(pt.samples),
     exposure: (v: number) => void (gl.toneMappingExposure = v),
+    /** Колко светла е картината: средата от осреднени квадратчета, за да не я заблуди нито шумът, нито лампата. */
+    level: () => {
+      const t = (pt as unknown as { target: THREE.WebGLRenderTarget }).target, cols = 24, rows = 14, bw = Math.floor(t.width / cols), bh = Math.min(6, Math.floor(t.height / rows)), row = new Float32Array(bw * cols * bh * 4), all: number[] = [];
+      for (let r = 0; r < rows; r++) {
+        gl.readRenderTargetPixels(t, 0, Math.floor(((r + 0.5) * t.height) / rows - bh / 2), bw * cols, bh, row);
+        for (let c = 0; c < cols; c++) {
+          let sum = 0;
+          for (let y = 0; y < bh; y++) for (let x = c * bw; x < (c + 1) * bw; x++) { const k = (y * bw * cols + x) * 4; sum += Math.min(4, row[k] * 0.3 + row[k + 1] * 0.6 + row[k + 2] * 0.1); }
+          all.push(sum / (bw * bh));
+        }
+      }
+      return all.sort((a, b) => a - b)[all.length >> 1];
+    },
     stop: () => {
       // dispose() в тази версия на библиотеката хвърля грешка; картата се освобождава от forceContextLoss по-долу
       try {
@@ -200,6 +279,7 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
       quad.dispose();
       clean.dispose();
       sky.dispose();
+      view?.dispose();
       seen.forEach((m) => m.dispose());
       gl.dispose();
       gl.forceContextLoss();

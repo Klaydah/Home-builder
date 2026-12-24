@@ -124,13 +124,35 @@ export function swatch(id: string): string {
   return (p.base as string) ?? (p.colors as string[] | undefined)?.[0] ?? '#ccc';
 }
 
+const casts = new WeakMap<object, THREE.Color>();
+/** Бял баланс: бежовата снимка на плат не бива да пожълтява бялото и сивото. Връща цвета, поправен спрямо средния тон на картината. */
+export function neutralTint(hex: string, map?: THREE.Texture | null): THREE.Color {
+  const c = new THREE.Color(hex), img = map?.image as (CanvasImageSource & object) | undefined;
+  if (!img || Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) > 0.09) return c; // другите цветове остават, каквито са
+  let k = casts.get(img);
+  if (!k) {
+    const v = document.createElement('canvas');
+    v.width = v.height = 8;
+    const g = v.getContext('2d', { willReadFrequently: true })!;
+    g.drawImage(img, 0, 0, 8, 8);
+    const d = g.getImageData(0, 0, 8, 8).data, sum = [0, 0, 0], one = new THREE.Color();
+    for (let i = 0; i < d.length; i += 4) { one.setRGB(d[i] / 255, d[i + 1] / 255, d[i + 2] / 255, THREE.SRGBColorSpace); sum[0] += one.r; sum[1] += one.g; sum[2] += one.b; }
+    const top = Math.max(...sum, 1e-4);
+    k = new THREE.Color(...(sum.map((s) => Math.min(2.6, top / Math.max(s, 1e-4))) as [number, number, number]));
+    casts.set(img, k);
+  }
+  return c.multiply(k);
+}
+
 /* ---------- фурнир по цвят: всяка дървесна боя от каталога става истинска текстура ---------- */
-const WOODS = new Set(['#9c6b43', '#b78a5c', '#8a5a36', '#6b4830', '#b8895a', '#5c3a24', '#6e4a2c', '#5b3d28']);
+const WOODS = new Set(['#9c6b43', '#b78a5c', '#8a5a36', '#6b4830', '#b8895a', '#5c3a24', '#6e4a2c', '#5b3d28', '#a8a49d']);
 export const isWood = (color?: string) => !!color && WOODS.has(color);
-const VENEER: Record<string, 'veneer_oak' | 'veneer_walnut' | 'veneer_teak'> = {
-  '#b78a5c': 'veneer_oak', '#b8895a': 'veneer_oak', '#9c6b43': 'veneer_teak', '#8a5a36': 'veneer_walnut', '#6b4830': 'veneer_walnut', '#5c3a24': 'veneer_walnut', '#6e4a2c': 'veneer_walnut', '#5b3d28': 'veneer_walnut',
+const VENEER: Record<string, 'veneer_oak' | 'veneer_oak_grey' | 'veneer_walnut' | 'veneer_teak'> = {
+  '#b78a5c': 'veneer_oak', '#b8895a': 'veneer_oak', '#9c6b43': 'veneer_teak', '#8a5a36': 'veneer_walnut', '#6b4830': 'veneer_walnut', '#5c3a24': 'veneer_walnut', '#6e4a2c': 'veneer_walnut', '#5b3d28': 'veneer_walnut', '#a8a49d': 'veneer_oak_grey', '#99694a': 'veneer_walnut',
 };
 const DARKER = new Set(['#5c3a24', '#5b3d28', '#6b4830']);
+/** светлият орех е същата снимка, но по-светла и по-червеникава */
+const LIGHTER: Record<string, THREE.Color> = { '#99694a': new THREE.Color().setRGB(1.3, 1.27, 1.28) };
 const veneerMats = new Map<string, THREE.Material>();
 /** w×h: размер на най-голямата страна в метри; along = накъде върви шарката. Снимките са с вертикална шарка (без teak). */
 export function veneerMaterial(color: string, w: number, h: number, along: 'x' | 'y') {
@@ -145,7 +167,7 @@ export function veneerMaterial(color: string, w: number, h: number, along: 'x' |
     if (turn) { x.rotation = Math.PI / 2; x.repeat.set(r[1], r[0]); } else x.repeat.set(r[0], r[1]);
     x.offset.set((veneerMats.size * 0.37) % 1, (veneerMats.size * 0.61) % 1); // съседните врати не са копия
   }
-  m = new THREE.MeshPhysicalMaterial({ map, normalMap, roughnessMap, color: DARKER.has(color) ? '#b9a79b' : '#ffffff', normalScale: new THREE.Vector2(0.6, 0.6), roughness: def.roughness, clearcoat: 0.08, clearcoatRoughness: 0.45 });
+  m = new THREE.MeshPhysicalMaterial({ map, normalMap, roughnessMap, color: LIGHTER[color] ?? (DARKER.has(color) ? '#b9a79b' : '#ffffff'), normalScale: new THREE.Vector2(0.6, 0.6), roughness: def.roughness, clearcoat: 0.08, clearcoatRoughness: 0.45 });
   veneerMats.set(key, m);
   return m;
 }

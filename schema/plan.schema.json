@@ -143,6 +143,7 @@
             "white",
             "oak",
             "walnut",
+            "walnut_light",
             "anthracite",
             "glass",
             "black",
@@ -156,9 +157,10 @@
           "enum": [
             "flat",
             "panel",
-            "glazed"
+            "glazed",
+            "panes"
           ],
-          "description": "Крило: гладко, касетирано или остъклено"
+          "description": "Крило: гладко, касетирано, остъклено или с три матови стъкла в черни рамки"
         },
         "mode": {
           "enum": [
@@ -206,6 +208,12 @@
             "walnut"
           ],
           "default": "anthracite"
+        },
+        "panes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 6,
+          "description": "Брой крила на прозореца; без него следва от ширината, по 90 cm"
         }
       }
     },
@@ -289,8 +297,10 @@
             "office",
             "laundry",
             "garage",
+            "balcony",
             "other"
-          ]
+          ],
+          "description": "balcony: балкон, лоджия или тераса на етажа; на открито, със стъклен парапет там, където няма стена"
         },
         "polygon": {
           "$ref": "#/$defs/polygon"
@@ -313,6 +323,12 @@
         "label_at": {
           "$ref": "#/$defs/point"
         },
+        "parapet_solid": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Само за balcony: височина на плътната част на парапета в cm, нагоре е стъкло. По подразбиране 8"
+        },
         "wall_color": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$",
@@ -321,6 +337,11 @@
         "ceiling_color": {
           "type": "string",
           "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "skirting_color": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "description": "Перваз; ако липсва, е бял"
         },
         "walls": {
           "type": "object",
@@ -407,6 +428,11 @@
           "type": "boolean",
           "default": false,
           "description": "true = холограма: мястото е запазено, моделът още не е избран"
+        },
+        "on": {
+          "type": "boolean",
+          "default": false,
+          "description": "Свети (или е отворено) още при влизане в дома"
         }
       }
     },
@@ -562,7 +588,8 @@
             "beach",
             "mountain",
             "forest",
-            "field"
+            "field",
+            "citypark"
           ]
         },
         "floor": {

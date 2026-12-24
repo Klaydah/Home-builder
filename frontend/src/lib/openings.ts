@@ -5,7 +5,7 @@ import { pointInPolygon } from './geometry';
 export const CASING = 6; // каса от всяка страна, cm
 
 export const isLeaf = (o: Opening) => o.type === 'door' || o.type === 'entrance';
-export const panes = (o: Opening) => (o.type === 'sliding_door' || modeOf(o) === 'slide' ? Math.max(2, Math.round(o.width / 120)) : Math.max(1, Math.round(o.width / 90)));
+export const panes = (o: Opening) => o.panes ?? (o.type === 'sliding_door' || modeOf(o) === 'slide' ? Math.max(2, Math.round(o.width / 120)) : Math.max(1, Math.round(o.width / 90)));
 export const modesFor = (o: Opening): OpenMode[] =>
   o.type === 'door' ? (o.width >= 110 ? ['turn', 'double', 'slide'] : ['turn', 'slide']) : o.type === 'entrance' ? (o.width >= 130 ? ['turn', 'double'] : ['turn']) : o.type === 'opening' ? [] : o.type === 'sliding_door' ? ['slide', 'fixed'] : o.width >= 110 ? ['turn', 'double', 'tilt', 'slide', 'fixed'] : ['turn', 'tilt', 'fixed'];
 export function modeOf(o: Opening): OpenMode {

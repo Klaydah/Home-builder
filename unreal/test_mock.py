@@ -264,5 +264,8 @@ print("врати и прозорци, отворени и затворени п
 s = next(k for k, p in D["parts"].items() if p["motion"] == "slide"); AIM["actor"] = below(node[s])[0]; a0 = node[s].get_actor_location(); tap("E"); print("чекмедже се изтегля с", round((node[s].get_actor_location() - a0).length()), "cm; надпис:", SCREEN["SGhint"]); tap("E")
 on = lambda: sum(c.is_visible() for c in H.lamps.values()); a = on(); Camera.at = Vector(172, 385, 160); tap("L"); b = on(); tap("K"); c = on(); tap("K"); print("лампи светят:", a, "→ L", b, "→ K", c, "→ K", on()); assert b == a - 1
 AIM["actor"] = next(x for x in WORLD["editor"] if x.label in D["walls"] and D["walls"][x.label][1] and H.slot(x.root, 0) == "paint"); tap("F"); assert isinstance(AIM["actor"].root.m[0], MaterialInstanceDynamic); print("боя: сменена")
-t = next(k for k, v in D["targets"].items() if v.get("colors") and "car_" in k); AIM["actor"] = below(node[t])[0]; tap("F"); print("кола: сменени материали", sum(isinstance(m, MaterialInstanceDynamic) for x in below(node[t]) for m in x.root.m)); tap("T"); print("небе:", SCREEN["SGsky"])
+t = next((k for k, v in D["targets"].items() if v.get("colors") and "car_" in k), None)  # апартамент без кола: прескача се
+if t:
+    AIM["actor"] = below(node[t])[0]; tap("F"); print("кола: сменени материали", sum(isinstance(m, MaterialInstanceDynamic) for x in below(node[t]) for m in x.root.m))
+tap("T"); print("небе:", SCREEN["SGsky"])
 assert not W.broken, LOG[-2:]; print("Play: наред")

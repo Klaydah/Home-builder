@@ -2,9 +2,13 @@ import type { ReactElement } from 'react';
 import * as THREE from 'three';
 import { roundedBox } from '../lib/rounded';
 import { glassMaterial } from '../scene/materials';
-import { getMaterial, getMaterialDef, isWood, veneerMaterial } from '../materials/library';
+import { getMaterial, getMaterialDef, isWood, neutralTint, veneerMaterial } from '../materials/library';
 import { extraBuilders } from './builders-extra';
 import { openableBuilders } from './openables';
+import { modernBuilders } from './modern';
+import { stoneBuilders } from './stone';
+import { flatBuilders } from './flat';
+import { wetroomBuilders } from './wetroom';
 
 /**
  * Процедурни модели за каталога.
@@ -61,11 +65,17 @@ function Cyl({ x = 0, y = 0, z = 0, r, h, color, seg = 24, rough = 0.7 }: {
 const box_cabinet: Builder = ({ w, d, h, c }) => <Box w={w} h={h} d={d} color={c.body} />;
 
 /** Килим: истинска къдрава тъкан, оцветена по варианта. */
+/** Снимката може още да се зарежда: белият баланс се прави, щом дойде. */
+function tintWhenLoaded(m: THREE.MeshStandardMaterial, hex: string) {
+  m.color.set(hex);
+  const go = (n: number) => { if (m.map?.image) m.color.copy(neutralTint(hex, m.map)); else if (n) setTimeout(() => go(n - 1), 300); };
+  go(40);
+}
 const rugs = new Map<string, THREE.Material>();
 const rug: Builder = ({ w, d, c }) => {
   const key = [c.body, w.toFixed(2), d.toFixed(2)].join();
   let m = rugs.get(key);
-  if (!m) { m = (slabMaterial('boucle', w, d) as THREE.MeshStandardMaterial).clone(); (m as THREE.MeshStandardMaterial).color.set(c.body); rugs.set(key, m); }
+  if (!m) { m = (slabMaterial('boucle', w, d) as THREE.MeshStandardMaterial).clone(); const x = m as THREE.MeshStandardMaterial; tintWhenLoaded(x, c.body); rugs.set(key, m); }
   return <mesh position-y={0.007} material={m} receiveShadow><boxGeometry args={[w, 0.014, d]} /></mesh>;
 };
 const flat: Builder = ({ w, d, h, c }) => <Box w={w} h={Math.max(h, 0.008)} d={d} color={c.body} />;
@@ -185,6 +195,10 @@ export const builders: Record<string, Builder> = {
   box_cabinet, flat, rug, shelf, round_table, chair, sofa, coffee_table, bed, sink_pedestal, shower, car, plant_pot, hose_reel,
   ...extraBuilders,
   ...openableBuilders,
+  ...modernBuilders,
+  ...stoneBuilders,
+  ...flatBuilders,
+  ...wetroomBuilders,
 };
 
 /** Резервен модел, когато builder-ът липсва: полупрозрачна кутия, за да се вижда, че нещо не е наред. */

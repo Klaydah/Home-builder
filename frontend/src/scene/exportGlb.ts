@@ -96,7 +96,8 @@ function copy(o: THREE.Object3D, pose = false): THREE.Object3D | null {
     g.position.copy(o.position);
     return g;
   }
-  if (o.userData.noExport || !o.visible) return null;
+  // гледката навън не се изнася, но във „Фото“ трябва да се вижда през прозореца
+  if ((o.userData.noExport && !(pose && o.userData.view)) || !o.visible) return null;
   const mesh = o as THREE.InstancedMesh;
   let out: THREE.Object3D;
   if (mesh.isInstancedMesh) {
@@ -175,12 +176,4 @@ export async function exportHome(plan: Plan): Promise<Blob> {
   const data = (await new GLTFExporter().parseAsync(root, { binary: true, maxTextureSize: 2048 })) as ArrayBuffer;
   outMats.clear();
   return new Blob([data], { type: 'model/gltf-binary' });
-}
-
-export function download(blob: Blob, name: string) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = name;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }

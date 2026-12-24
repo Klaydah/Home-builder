@@ -8,7 +8,7 @@
 
 Промени ли се правило тук, вдигни `prompt_version` и опиши промяната в `docs/plan-format.md`.
 
-prompt_version: 2
+prompt_version: 3
 
 ---
 
@@ -38,7 +38,8 @@ prompt_version: 2
 ## Помещения (`levels[].rooms`)
 - `polygon` по вътрешните оси на стените, по часовниковата стрелка.
 - `area_plan_m2`: числото от чертежа; `null`, ако няма.
-- `type`: living, kitchen, dining, bedroom, bathroom, wc, hall, storage, office, laundry, garage, other.
+- `type`: living, kitchen, dining, bedroom, bathroom, wc, hall, storage, office, laundry, garage, balcony, other.
+- `balcony`: балкон, лоджия или тераса на етажа. `polygon` стига до линията на парапета; дъга се описва с 10–15 точки. Стъкленият парапет се слага сам там, където няма стена; ако долу е плътен, височината му е в `parapet_solid` (cm). Вратата към него е `balcony_door`.
 - `floor_material`: `wood` за жилищни стаи, `tile` за кухня, баня, WC, коридор и склад, освен ако чертежът показва друго.
 
 ## Обзавеждане (`levels[].items`, `site.items`)

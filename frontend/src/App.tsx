@@ -7,7 +7,8 @@ import { M, centroid } from './lib/geometry';
 import { typing } from './lib/keys';
 import { Viewer, type Layers, type Quality, type Selection, type ViewName } from './scene/Viewer';
 import { modeOf } from './lib/openings';
-import { download, exportHome, wallAhead } from './scene/exportGlb';
+import { download } from './lib/base';
+import { exportHome, wallAhead } from './scene/exportGlb';
 import { getTarget, resetActive, toggleActive, useCurrentRoom, useTarget, useTouch } from './state/live';
 import { Inspector, Rail, ToolSheet, TopBar, type Selected, type Tool } from './ui/Chrome';
 import { Plan2D } from './ui/Plan2D';
@@ -31,7 +32,7 @@ function loadSaved(): Plan[] {
 export default function App() {
   const [saved, setSaved] = useState<Plan[]>(loadSaved);
   const plans = useMemo(() => [...saved.filter((s) => !bundledPlans.some((b) => b.id === s.id)), ...bundledPlans.map((b) => saved.find((s) => s.id === b.id) ?? b)], [saved]);
-  const [planId, setPlanId] = useState(() => loadSaved()[0]?.id ?? bundledPlans.find((p) => p.property?.type === 'house')?.id ?? bundledPlans[0]?.id ?? '');
+  const [planId, setPlanId] = useState(() => loadSaved()[0]?.id ?? bundledPlans.find((p) => p.id === import.meta.env.VITE_PLAN)?.id ?? bundledPlans.find((p) => p.property?.type === 'house')?.id ?? bundledPlans[0]?.id ?? '');
   const [view, setView] = useState<ViewName>('cut');
   const [layers, setLayers] = useState<Layers>({ furniture: true, labels: true, yard: true, roof: true });
   const [quality, setQuality] = useState<Quality>(phone ? 'fast' : 'high');
@@ -49,6 +50,8 @@ export default function App() {
   const room = useCurrentRoom();
 
   const plan = plans.find((p) => p.id === planId) ?? plans[0];
+  // лампите, които планът иска запалени при влизане
+  useEffect(() => { resetActive(plan?.levels.flatMap((l) => l.items ?? []).filter((i) => i.on).map((i) => i.id)); }, [plan?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const ego = view === 'walk' || view === 'fly';
 
   useEffect(() => {
@@ -71,7 +74,6 @@ export default function App() {
   };
   const open = (id: string) => {
     history.current = { undo: [], redo: [] };
-    resetActive();
     setPlanId(id);
     setSelection(null);
     setSpawn(null);

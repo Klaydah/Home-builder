@@ -16,6 +16,7 @@ import { setActiveAll, setTouch, useActive, useActiveOf, useTouch } from '../sta
 import { materialsOfKind, resolveMaterialId, swatch } from '../materials/library';
 import { HomeCheck } from './InfoCard';
 import { verb } from './Hud';
+import { download, useAsset } from '../lib/base';
 
 export type Tool = 'add' | 'check' | 'world' | 'more' | null;
 export type Selected =
@@ -28,13 +29,7 @@ export type Selected =
 
 const VIEWS: [ViewName, string][] = [['walk', 'Разходка'], ['cut', 'Макет'], ['plan', '2D план'], ['full', 'Отвън'], ['fly', 'Летене'], ['drone', 'Дрон']];
 
-function save(plan: Plan) {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' }));
-  a.download = `${plan.id}.plan.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
+const save = (plan: Plan) => download(new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' }), `${plan.id}.plan.json`);
 
 /* ---------- горе: проект, изгледи, отмяна и снимка ---------- */
 export function TopBar({ plans, plan, view, onView, onPickPlan, onOpenPlan, onNew, onDeletePlan, onUndo, onRedo, onPhoto, onExport, busy }: {
@@ -103,7 +98,8 @@ function Sheet({ title, sub, side, onClose, children }: { title: string; sub?: R
 
 export function Thumb({ id, color }: { id: string; color?: string }) {
   const [bad, setBad] = useState(0); // 1 = личен модел от catalog/local, 2 = няма снимка
-  return <span className="thumb">{bad > 1 ? <Box size={26} strokeWidth={1.4} aria-hidden /> : <img src={`/catalog/${bad ? 'local/' : ''}thumbs/${id}.webp`} alt="" loading="lazy" width={120} height={100} onError={() => setBad(bad + 1)} />}{color && <i style={{ background: color }} />}</span>;
+  const src = useAsset(`/catalog/${bad ? 'local/' : ''}thumbs/${id}.webp`);
+  return <span className="thumb">{bad > 1 ? <Box size={26} strokeWidth={1.4} aria-hidden /> : <img src={src || undefined} alt="" loading="lazy" width={120} height={100} onError={() => setBad(bad + 1)} />}{color && <i style={{ background: color }} />}</span>;
 }
 
 export function ToolSheet({ tool, plan, onClose, onAdd, onInspect, onWorld, sunHour, onSunHour, layers, onLayers, quality, onQuality }: {
@@ -133,6 +129,7 @@ export function ToolSheet({ tool, plan, onClose, onAdd, onInspect, onWorld, sunH
         {!!lamps.length && <label className="sw"><span>Всички лампи<small>{lamps.length === 1 ? '1 лампа' : `${lamps.length} лампи`}</small></span><input type="checkbox" checked={lit === lamps.join('|')} onChange={(e) => setActiveAll(lamps, e.target.checked)} /></label>}
         <p className="note">След 19:45 в стаите без включена лампа светва таванната.</p>
         <div className="field"><span>Околност</span><div className="opts">{Object.entries(WORLD_NAMES).map(([k, n]) => <button key={k} aria-pressed={worldOf(plan.property) === k} onClick={() => onWorld(k as WorldName)}>{n}</button>)}</div></div>
+        {worldOf(plan.property) === 'citypark' && <p className="note">Карта: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a>, Overture Maps. Съдържа променени данни от Copernicus Sentinel 2026.</p>}
       </Sheet>
     );
   return (

@@ -1,6 +1,6 @@
 import type { Item, Level, Opening, Plan, Pt, Wall } from '../types/plan';
 import { getCatalogItem } from '../data/sources';
-import { itemSize } from '../lib/collision';
+import { itemSize, partsOf } from '../lib/collision';
 import { findItem } from '../lib/edit';
 import { pointInPolygon } from '../lib/geometry';
 import { CASING, frameOf, isLeaf, leavesOf, modeOf, panes, sideOf } from '../lib/openings';
@@ -46,7 +46,7 @@ export function rectOf(item: Item): Rect | null {
   const k = item.scale ?? 1, [w, d, h] = itemSize(item).map((v) => v * k), a = ((item.rotation ?? 0) * Math.PI) / 180, y0 = item.elevation ?? 0;
   return { item, name: cat.name, c: item.position, w, d, cos: Math.cos(a), sin: Math.sin(a), y0, y1: y0 + h, family: cat.family };
 }
-const solids = (l: Level) => (l.items ?? []).map(rectOf).filter((r): r is Rect => !!r && !GHOSTS.has(r.family ?? '') && r.y1 - r.y0 > 8 && r.item.catalog_id !== 'rug');
+const solids = (l: Level) => (l.items ?? []).flatMap(partsOf).map(rectOf).filter((r): r is Rect => !!r && !GHOSTS.has(r.family ?? '') && r.y1 - r.y0 > 8 && r.item.catalog_id !== 'rug');
 /** точка в правоъгълник; front на предмета е локалното +y (план) */
 const local = (r: Rect, p: Pt): Pt => { const x = p[0] - r.c[0], y = p[1] - r.c[1]; return [x * r.cos - y * r.sin, x * r.sin + y * r.cos]; };
 const world = (r: Rect, x: number, y: number): Pt => [r.c[0] + x * r.cos + y * r.sin, r.c[1] - x * r.sin + y * r.cos];
@@ -107,6 +107,8 @@ export function itemFacts(plan: Plan, item: Item): Facts | null {
 
   const others = solids(l).filter((x) => x.item.id !== item.id && x.y0 < r.y1 && x.y1 > r.y0 && x.y0 < 30);
   let zone: Facts['zone'];
+  /** плитките неща по стената (куки, смесители) и малките по пода (кош, саксия) не пречат да се застане отпред */
+  const flat = (x: Rect) => (getCatalogItem(x.item.catalog_id)?.placement === 'wall' && x.d <= 15) || (x.w <= 32 && x.d <= 32 && x.y1 < 60);
   const loose = (f?: string) => f === 'chair' || f === 'armchair';
   if (fam === 'bed') {
     const hard = others.filter((x) => !['nightstand', 'side_table'].includes(x.family ?? '')), L = gap(l, r, 'left', hard), R = gap(l, r, 'right', hard), F = gap(l, r, 'front', hard);
@@ -117,23 +119,25 @@ export function itemFacts(plan: Plan, item: Item): Facts | null {
     else if (r.w > 130 && Math.min(L.d, R.d) < 50) issues.push({ state: 'warn', text: 'Единият ще прескача другия: от едната страна е тясно' });
     if (F.d < 50) issues.push({ state: 'warn', text: `Само ${cm(F.d)} до ${F.by} при краката` });
   } else if (FRONT[fam]) {
-    const F = gap(l, r, 'front', others.filter((x) => !(loose(x.family) && (fam === 'desk' || fam === 'tv_unit')) && !(fam === 'counter' && ['counter', 'stove', 'fridge', 'dishwasher'].includes(x.family ?? '')))), [need, why] = FRONT[fam];
+    const F = gap(l, r, 'front', others.filter((x) => !flat(x) && !(loose(x.family) && (fam === 'desk' || fam === 'tv_unit')) && !(fam === 'counter' && ['counter', 'stove', 'fridge', 'dishwasher'].includes(x.family ?? '')))), [need, why] = FRONT[fam];
     const s: Level3 = F.d >= need ? 'ok' : F.d >= need * 0.7 ? 'warn' : 'bad';
     rows.push({ label: `Отпред (удобно ${need})`, value: far(F.d), state: s });
     zone = { w: r.w, d: Math.min(F.d, need), state: s };
     if (s !== 'ok') issues.push({ state: s, text: `Отпред има ${cm(F.d)} до ${F.by}, ${why} е добре да са ${need}` });
   } else if (fam === 'sofa' || fam === 'armchair') {
-    const F = gap(l, r, 'front', others);
+    // ъгловият диван се мери по части, не по празния му ъгъл
+    const F = partsOf(item).map(rectOf).filter((x): x is Rect => !!x).map((x) => gap(l, x, 'front', others)).reduce((a, b) => (b.d < a.d ? b : a));
     rows.push({ label: 'За краката', value: far(F.d), state: F.d < 30 ? 'warn' : 'ok' });
     if (F.d < 30) issues.push({ state: 'warn', text: `Тясно за краката: ${cm(F.d)} до ${F.by}` });
   }
 
   // застъпване: проба по ръба и вътрешността
+  const own = partsOf(item).map(rectOf).filter((x): x is Rect => !!x);
   if (!loose(fam) && fam !== 'plant')
     for (const o of others) {
-      if (loose(o.family) || o.family === 'plant' || o.family === 'floor_lamp') continue;
+      if (loose(o.family) || o.family === 'plant' || o.family === 'floor_lamp' || (fam === 'cabinet_frame' && o.family === 'fridge') || (fam === 'fridge' && o.family === 'cabinet_frame')) continue; // рамката е около хладилника
       let deep = 0;
-      for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) if (hits(o, world(r, (i / 12 - 0.5) * (r.w - 6), (j / 12 - 0.5) * (r.d - 6)), 3)) deep++;
+      for (const x of own) for (let i = 0; i <= 12; i++) for (let j = 0; j <= 12; j++) if (hits(o, world(x, (i / 12 - 0.5) * (x.w - 6), (j / 12 - 0.5) * (x.d - 6)), 3)) deep++;
       if (deep) issues.push({ state: 'bad', text: `Застъпва се с „${o.name}“` });
     }
   for (const w of l.walls) for (const o of w.openings ?? []) {

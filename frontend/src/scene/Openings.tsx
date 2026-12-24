@@ -15,26 +15,33 @@ export const DOOR_FINISHES: Record<DoorFinish, { name: string; color: string }> 
   white: { name: 'Бяла', color: '#f1efea' },
   oak: { name: 'Дъб', color: '#b78a5c' },
   walnut: { name: 'Орех', color: '#6b4830' },
-  grey: { name: 'Сива', color: '#a7a6a2' },
+  walnut_light: { name: 'Светъл орех', color: '#99694a' },
+  grey: { name: 'Сива', color: '#a5a8aa' },
   sage: { name: 'Градински чай', color: '#8f9c83' },
   navy: { name: 'Тъмносиня', color: '#2f4256' },
   anthracite: { name: 'Антрацит', color: '#3c4046' },
   black: { name: 'Черна', color: '#17181a' },
   glass: { name: 'Матово стъкло', color: '#dfe9ec' },
 };
-export const DOOR_STYLES: Record<DoorStyle, string> = { flat: 'Гладка', panel: 'Касетирана', glazed: 'С прозорец' };
+export const DOOR_STYLES: Record<DoorStyle, string> = { flat: 'Гладка', panel: 'Касетирана', glazed: 'С прозорец', panes: 'Стъкла в черни рамки' };
 const finishMat = Object.fromEntries(
   Object.entries(DOOR_FINISHES).map(([k, v]) => [
     k,
     k === 'glass'
       ? new THREE.MeshPhysicalMaterial({ color: v.color, roughness: 0.55, transmission: 0.6, transparent: true, opacity: 0.8 })
-      : k === 'oak' || k === 'walnut'
+      : k === 'oak' || k.startsWith('walnut')
         ? veneerMaterial(v.color, 0.8, 2, 'y')
         : new THREE.MeshPhysicalMaterial({ color: v.color, roughness: 0.4, clearcoat: 0.25, clearcoatRoughness: 0.3 }),
   ]),
 ) as unknown as Record<DoorFinish, THREE.Material>;
 const steel = new THREE.MeshStandardMaterial({ color: '#b9bcc2', roughness: 0.25, metalness: 0.9 });
-const trim = new THREE.MeshStandardMaterial({ color: '#e4dfd4', roughness: 0.6 });
+/** боядисаните врати и светлият орех са с каса в същия цвят, другите дървени са с бяла */
+const PAINTED = new Set<string>(['grey', 'anthracite', 'black', 'sage', 'navy', 'walnut_light']);
+/** праг на входната врата */
+const sillSteel = new THREE.MeshStandardMaterial({ color: '#6f6b66', roughness: 0.42, metalness: 0.6 });
+const trim = new THREE.MeshStandardMaterial({ color: '#e9e8e4', roughness: 0.6 });
+/** подпрозорец в тона на первазите, когато домът е избрал цвят за тях */
+const sillGrey = new THREE.MeshStandardMaterial({ color: '#b4b5b5', roughness: 0.35 });
 
 function B({ p, s, m }: { p: [number, number, number]; s: [number, number, number]; m: THREE.Material }) {
   if (s.some((x) => x <= 0.001)) return null;
@@ -51,7 +58,7 @@ function Sash({ w, h, capped, frame, glass, handle }: { w: number; h: number; ca
       <B p={[w / 2, f / 2, 0]} s={[w, f, d]} m={frame} />
       {capped && <B p={[w / 2, h - f / 2, 0]} s={[w, f, d]} m={frame} />}
       <B p={[w / 2, h / 2, 0]} s={[w - 2 * f, h - (capped ? 2 * f : f), 0.02]} m={glass} />
-      {handle && capped && [1, -1].map((s) => <B key={s} p={[hx, handle === 'top' ? h - f / 2 : Math.min(h / 2, 1.05), s * 0.045]} s={handle === 'top' ? [0.12, 0.018, 0.02] : [0.018, 0.12, 0.02]} m={steel} />)}
+      {handle && capped && [1, -1].map((s) => <B key={s} p={[hx, handle === 'top' ? h - f / 2 : Math.min(h / 2, 1.05), s * 0.045]} s={handle === 'top' ? [0.12, 0.018, 0.02] : [0.018, 0.12, 0.02]} m={frame === FRAMES.white.m ? frame : steel} />)}
     </>
   );
 }
@@ -67,6 +74,19 @@ function DoorLeaf({ w, h, m, style, glass }: { w: number; h: number; m: THREE.Ma
         <B p={[w / 2, y0 / 2, 0]} s={[w - 2 * s, y0, d]} m={m} /><B p={[w / 2, h - s / 2, 0]} s={[w - 2 * s, s, d]} m={m} />
         <B p={[w / 2, (y0 + top) / 2, 0]} s={[w - 2 * s, top - y0, 0.012]} m={glass} />
         <B p={[w / 2, (y0 + top) / 2, 0]} s={[0.02, top - y0, d * 0.8]} m={m} />
+      </>
+    );
+  }
+  if (style === 'panes' && h > 1.5) {
+    // три матови стъкла едно над друго в тънки черни рамки
+    const s0 = 0.125, y0 = 0.2, y1 = h - 0.14, gw = w - 2 * s0, b = 0.018, k = d + 0.006, black = FRAMES.black.m;
+    return (
+      <>
+        <B p={[s0 / 2, h / 2, 0]} s={[s0, h, d]} m={m} /><B p={[w - s0 / 2, h / 2, 0]} s={[s0, h, d]} m={m} />
+        <B p={[w / 2, y0 / 2, 0]} s={[gw, y0, d]} m={m} /><B p={[w / 2, (y1 + h) / 2, 0]} s={[gw, h - y1, d]} m={m} />
+        <B p={[w / 2, (y0 + y1) / 2, 0]} s={[gw - b, y1 - y0 - b, 0.01]} m={GLASS.frosted.m} />
+        {[0, 1, 2, 3].map((i) => <B key={i} p={[w / 2, y0 + b / 2 + (i * (y1 - y0 - b)) / 3, 0]} s={[gw, b, k]} m={black} />)}
+        {[-1, 1].map((q) => <B key={q} p={[w / 2 + q * (gw / 2 - b / 2), (y0 + y1) / 2, 0]} s={[b, y1 - y0, k]} m={black} />)}
       </>
     );
   }
@@ -106,16 +126,21 @@ function OneOpening({ wall, o, level, cut, selected, onPick }: {
   const mode = modeOf(o), leaves = leavesOf(o, side), glass = GLASS[o.glass ?? 'clear'].m, frame = FRAMES[o.frame ?? 'anthracite'].m, sash = { h, capped, frame, glass };
   let body: ReactNode;
   if (isLeaf(o)) {
-    const mat = finishMat[o.finish ?? (o.type === 'entrance' ? 'walnut' : 'oak')], c = M(CASING), lh = h - (capped ? c + 0.01 : 0);
+    const mat = finishMat[o.finish ?? (o.type === 'entrance' ? 'walnut' : 'oak')], c = M(CASING), lh = h - (capped ? c + 0.01 : 0), jamb = o.frame ? FRAMES[o.frame].m : PAINTED.has(o.finish ?? '') ? mat : trim;
+    const grip = o.style === 'panes' ? FRAMES.black.m : steel;
     const handle = (x: number, dir: number) => h > 1.04 && [1, -1].map((s) => (
-      <group key={s}><B p={[x, 1.02, s * 0.045]} s={[0.018, 0.018, 0.05]} m={steel} /><B p={[x - dir * 0.05, 1.02, s * 0.068]} s={[0.12, 0.018, 0.014]} m={steel} /></group>
+      <group key={s}>
+        <B p={[x, 1.02, s * 0.045]} s={[0.018, 0.018, 0.05]} m={grip} /><B p={[x - dir * 0.05, 1.02, s * 0.068]} s={[0.12, 0.018, 0.014]} m={grip} />
+        {[1.02, 0.94].map((y) => <B key={y} p={[x, y, s * 0.0255]} s={[0.05, 0.05, 0.007]} m={grip} />)}
+      </group>
     ));
     const leaf = (lw: number) => <DoorLeaf w={lw} h={lh} m={mat} style={o.finish === 'glass' ? 'flat' : (o.style ?? 'flat')} glass={glass} />;
     body = (
       <>
-        <B p={[c / 2, h / 2, 0]} s={[c, h, t + 0.03]} m={trim} />
-        <B p={[w - c / 2, h / 2, 0]} s={[c, h, t + 0.03]} m={trim} />
-        {capped && <B p={[w / 2, h - c / 2, 0]} s={[w, c, t + 0.03]} m={trim} />}
+        <B p={[c / 2, h / 2, 0]} s={[c, h, t + 0.03]} m={jamb} />
+        <B p={[w - c / 2, h / 2, 0]} s={[c, h, t + 0.03]} m={jamb} />
+        {capped && <B p={[w / 2, h - c / 2, 0]} s={[w, c, t + 0.03]} m={jamb} />}
+        {o.type === 'entrance' && <B p={[w / 2, 0.005, 0]} s={[w - 0.01, 0.014, t + 0.02]} m={sillSteel} />}
         {leaves.map((l, i) => (
           <Hinge key={`${mode}${i}${l.dir}${side}`} open={open} angle={-l.dir * side * 1.65} position={[M(l.x), 0, side * (t / 2 - 0.03)]}>
             <group position-x={l.dir > 0 ? 0 : -M(l.len)}>{leaf(M(l.len))}</group>
@@ -164,7 +189,7 @@ function OneOpening({ wall, o, level, cut, selected, onPick }: {
     <group position={g.pos} rotation-y={g.rot} name={`opening:${o.type}:${o.id}`} userData={{ target: { kind: 'opening', id: o.id } }}>
       <group position-y={sill} onClick={pick}>
         {body}
-        {o.type === 'window' && <B p={[w / 2, -0.015, inner * (t / 2 + 0.06)]} s={[w + 0.1, 0.03, 0.18]} m={trim} />}
+        {o.type === 'window' && <B p={[w / 2, -0.015, inner * (t / 2 + 0.03)]} s={[w + 0.1, 0.03, 0.13]} m={level.rooms.some((r) => r.skirting_color) ? sillGrey : trim} />}
         {selected && (
           <mesh position={[w / 2, h / 2, 0]} raycast={() => null} userData={{ noExport: true }}>
             <boxGeometry args={[w + 0.04, h + 0.04, t + 0.08]} />
