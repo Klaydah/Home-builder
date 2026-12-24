@@ -77,7 +77,7 @@ HDRI осветлението (`park`) идва от пакета `@pmndrs/asset
 **Собствени модели** (25) от `tools/assets/make_ware.py`: съдове, прибори, кухненски уреди, мивка, вана, тоалетна, шкаф с мивка, кошове, дъска за гладене, чехли, колело.
 
 **City Park** (2026-12-23):
-- `own_sofa_corner.glb` и огледалният `own_sofa_corner_r.glb` са наш модел от `tools/assets/make_soft.py` и `mirror.mjs`.
+- `own_sofa_corner.glb`, по-големият `own_sofa_corner_l.glb` и огледалният `own_sofa_corner_r.glb` са наш модел от `tools/assets/make_soft.py` и `mirror.mjs`.
 - `own_plant_white.glb` е `potted_plant_01` на Poly Haven (CC0 1.0) с бяла саксия. Текстурите `herringbone_grey` и `veneer_oak_grey` са `herringbone_parquet` и `oak_veneer_01` на Poly Haven (CC0 1.0), пребоядисани в сиво.
 - Витрините, пералното, гардеробът, климатикът, абсорбаторът и LED таванът са процедурни (`frontend/src/catalog/modern.tsx`).
 - Четвърти рунд (2026-12-24), всичко е наше: `own_bed_velvet`, `own_bench_velvet`, `own_chair_shell`, `own_clothes`, `own_drapes`, `own_drapes_side`, `own_jacket`, `own_towel_hook` от `tools/assets/make_soft.py`; `own_bath_shelf`, `own_shower_black`, `own_towel_rail`, `own_vanity_100`, `own_wc_wall` от `tools/assets/make_bath.py`; текстурите `marble_beige`, `marble_statuario`, `rug_*`, `satin_stripe`, `stone_grey`, `velvet`, `wallpaper_palm`, `tiles_calacatta`, `tiles_leaves`, `tiles_dark_stone`, `tiles_grey_stone` и `front_concrete` са изчислени от `tools/assets/make_decor.py` и `make_stone.py`, без чужди снимки; паркетът `herringbone_oak` е нареден от `veneer_oak` (`oak_veneer_01` на Poly Haven, CC0 1.0).

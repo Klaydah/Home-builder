@@ -448,7 +448,7 @@ JOBS = {
     "own_bed_velvet": lambda: bed_velvet("own_bed_velvet"), "own_bench_velvet": lambda: bench_velvet("own_bench_velvet"), "own_chair_shell": lambda: chair_shell("own_chair_shell"),
     "own_drapes": lambda: drapes("own_drapes"), "own_drapes_side": lambda: drapes("own_drapes_side", .52, 2.62, 6),
     "own_bed_double": lambda: bed("own_bed_double", 1.8), "own_bed_queen": lambda: bed("own_bed_queen", 1.6), "own_bed_single": lambda: bed("own_bed_single", .9),
-    "own_sofa_3": lambda: sofa("own_sofa_3", 2.3, 3), "own_sofa_2": lambda: sofa("own_sofa_2", 1.7, 2), "own_sofa_corner": lambda: corner("own_sofa_corner"), "own_armchair": lambda: sofa("own_armchair", .95, 1, .9),
+    "own_sofa_3": lambda: sofa("own_sofa_3", 2.3, 3), "own_sofa_2": lambda: sofa("own_sofa_2", 1.7, 2), "own_sofa_corner": lambda: corner("own_sofa_corner"), "own_sofa_corner_l": lambda: corner("own_sofa_corner_l", 2.6, .96, 1.75, 1.0), "own_armchair": lambda: sofa("own_armchair", .95, 1, .9),
     "own_chair": lambda: chair("own_chair"), "own_curtain": lambda: curtain("own_curtain"),
 }
 for k, f in JOBS.items():

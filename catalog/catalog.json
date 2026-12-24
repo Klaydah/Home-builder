@@ -3069,6 +3069,14 @@
             "body": "#a0a4a8",
             "pillow": "#d3d5d6"
           }
+        },
+        {
+          "id": "stone",
+          "name": "Каменно бежов",
+          "colors": {
+            "body": "#a79e93",
+            "pillow": "#7d766d"
+          }
         }
       ],
       "realistic": true,
@@ -3086,6 +3094,113 @@
           48,
           95,
           66
+        ]
+      ]
+    },
+    {
+      "id": "own_sofa_corner_l",
+      "name": "Голям ъглов диван, десен ъгъл",
+      "category": "living",
+      "placement": "floor",
+      "size": [
+        260,
+        176,
+        87
+      ],
+      "model": {
+        "type": "gltf",
+        "url": "/catalog/models/own_sofa_corner_l.glb",
+        "fit": "native"
+      },
+      "variants": [
+        {
+          "id": "sand",
+          "name": "Пясък",
+          "colors": {
+            "body": "#cfc3b2",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "grey",
+          "name": "Сив",
+          "colors": {
+            "body": "#9a9a98",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "graphite",
+          "name": "Графит",
+          "colors": {
+            "body": "#56585c",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "sage",
+          "name": "Градински чай",
+          "colors": {
+            "body": "#8f9a85",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "blue",
+          "name": "Прашно синьо",
+          "colors": {
+            "body": "#7a8ca0",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "terracotta",
+          "name": "Теракота",
+          "colors": {
+            "body": "#b9785a",
+            "pillow": "#efe6d8"
+          }
+        },
+        {
+          "id": "silver",
+          "name": "Сребристо",
+          "colors": {
+            "body": "#b3b7ba",
+            "pillow": "#f2f3f3"
+          }
+        },
+        {
+          "id": "mid_grey",
+          "name": "Средно сиво",
+          "colors": {
+            "body": "#a0a4a8",
+            "pillow": "#d3d5d6"
+          }
+        },
+        {
+          "id": "stone",
+          "name": "Каменно бежов",
+          "colors": {
+            "body": "#a79e93",
+            "pillow": "#7d766d"
+          }
+        }
+      ],
+      "realistic": true,
+      "source": "stroygen",
+      "family": "sofa",
+      "parts": [
+        [
+          0,
+          -39.5,
+          260,
+          96
+        ],
+        [
+          -80,
+          48,
+          100,
+          79
         ]
       ]
     },
