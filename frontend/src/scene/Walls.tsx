@@ -17,6 +17,12 @@ function metreBox(w: number, h: number, d: number, u0: number = 0, v0: number = 
     g = new THREE.BoxGeometry(w, h, d);
     const u = g.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < u.count; i++) { const f = i >> 2; u.setXY(i, u.getX(i) * (f < 2 ? d : w) + (f === 4 ? u0 : f === 5 ? -u0 - w : 0), u.getY(i) * (f === 2 || f === 3 ? d : h) + (f === 2 || f === 3 ? 0 : v0)); }
+    // тънка боя или плочки: ръбовете гледат като лицето, иначе в застъпването проблясва светла нишка
+    const thin = [w, h, d].findIndex((v) => v <= 0.012);
+    if (thin >= 0) {
+      const n = g.attributes.normal as THREE.BufferAttribute, q = g.attributes.position as THREE.BufferAttribute;
+      for (let i = 0; i < n.count; i++) if (!n.getComponent(i, thin)) { n.setXYZ(i, 0, 0, 0); n.setComponent(i, thin, Math.sign(q.getComponent(i, thin))); }
+    }
     cache.set(key, g);
   }
   return g;

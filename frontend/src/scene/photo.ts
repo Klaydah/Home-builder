@@ -122,6 +122,26 @@ function viewFrom(h: NonNullable<ReturnType<typeof getHandle>>, W = 3072): THREE
 
 const isGlass = (m: THREE.MeshPhysicalMaterial) => m.transmission > 0 || (m.transparent && m.opacity < 0.7);
 
+/**
+ * Библиотеката брои по един материал на мрежа. Мрежа с няколко материала измества всички след нея
+ * (сивата хавлия става оранжева), затова тя се разделя на мрежи с по един.
+ */
+function split(mesh: THREE.Mesh) {
+  const all = mesh.material as THREE.Material[], g = mesh.geometry, n = g.index?.count ?? g.attributes.position.count;
+  const parts = all.map((material, k) => {
+    const index: number[] = [];
+    for (const r of g.groups) if (r.materialIndex === k) for (let i = r.start; i < Math.min(n, r.start + r.count); i++) index.push(g.index ? g.index.getX(i) : i);
+    const p = new THREE.BufferGeometry();
+    for (const name in g.attributes) p.setAttribute(name, g.attributes[name]);
+    p.setIndex(index);
+    return { p, material, size: index.length };
+  }).filter((x) => x.size);
+  const [first, ...rest] = parts.length ? parts : [{ p: g, material: all[0] }];
+  mesh.geometry = first.p;
+  mesh.material = first.material;
+  for (const { p, material } of rest) { const m = new THREE.Mesh(p, material); m.userData.slice = true; mesh.add(m); }
+}
+
 export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
   const h = getHandle();
   if (!h) throw new Error('Няма отворена 3D сцена');
@@ -166,10 +186,13 @@ export async function startPhoto(canvas: HTMLCanvasElement, o: PhotoOptions) {
     seen.set(src, m);
     return m;
   };
-  scene.traverse((x) => {
-    const mesh = x as THREE.Mesh;
-    if (mesh.isMesh) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(adapt) : adapt(mesh.material);
-  });
+  const meshes: THREE.Mesh[] = [];
+  scene.traverse((x) => void ((x as THREE.Mesh).isMesh && meshes.push(x as THREE.Mesh)));
+  for (const mesh of meshes) {
+    if (Array.isArray(mesh.material)) split(mesh);
+    mesh.material = adapt(mesh.material as THREE.Material);
+    for (const c of mesh.children) if (c.userData.slice) (c as THREE.Mesh).material = adapt((c as THREE.Mesh).material as THREE.Material);
+  }
 
   // слънцето и включените лампи
   h.scene.updateMatrixWorld(true);
