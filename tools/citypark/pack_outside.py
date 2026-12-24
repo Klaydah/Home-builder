@@ -28,10 +28,14 @@ def calm(P, I, group, E, wide=4., keep=.02):
         return total / np.maximum(weight, 1e-12)[:, None]
     wide_e = spread(X, C, S, G, e, 5, wide); out = spread(P, c, side, group, wide_e, 1, 1.2)
     k = np.clip((out.mean(1, keepdims=True) - keep) / keep, 0, 1); return (out * (1 - k) + E * k).astype(np.float32)
+def above_ground(P, I, E):
+    """Долният край на далечните къщи е под терена и е изпечен черен: взима светлината от точката над себе си, малко по-тъмна."""
+    e = np.concatenate([I[:, [0, 1]], I[:, [1, 2]], I[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]]); d = P[e[:, 1]] - P[e[:, 0]]
+    e = e[(P[e[:, 0], 1] < .05) & (d[:, 1] > .5) & (np.hypot(d[:, 0], d[:, 2]) < .02)]; E = E.copy(); E[e[:, 0]] = np.maximum(E[e[:, 0]], E[e[:, 1]] * .75); return E
 rgba = lambda c: np.c_[(np.clip(enc(c), 0, 1) * 255 + .5).astype(np.uint8), d["kind"] * 50]                 # четвъртият канал е материалът
 def dump(name, P, I, **attr):
     f = lambda k, a: a.tofile(f"{SRC}/bin/{name}.{k}"); f("pos", P.astype(np.float32)); f("idx", I.astype(np.uint32)); [f(k, a.astype(np.uint8)) for k, a in attr.items()]; print(name, len(P), "verts", np.size(I) // 3, "tris")
-I = d["index"].reshape(-1, 3); isown = (I < own_v).all(1); A = np.maximum(d["albedo"], 1e-3); E = {k: d["b_" + k] / A for k in LOOK}; E["night"] = calm(d["solid"], I, d["kind"].astype(int) * 2 + (A.mean(-1) > .5), E["night"]); L = {k: rgba(neutral(E[k]) * A * v) for k, v in LOOK.items()}
+I = d["index"].reshape(-1, 3); isown = (I < own_v).all(1); A = np.maximum(d["albedo"], 1e-3); E = {k: above_ground(d["solid"], I, d["b_" + k] / A) for k in LOOK}; E["night"] = calm(d["solid"], I, d["kind"].astype(int) * 2 + (A.mean(-1) > .5), E["night"]); L = {k: rgba(neutral(E[k]) * A * v) for k, v in LOOK.items()}
 dump("own", d["solid"][:own_v], I[isown], **{k: v[:own_v] for k, v in L.items()}); dump("solid", d["solid"][own_v:], I[~isown] - own_v, **{k: v[own_v:] for k, v in L.items()})
 G, tone = d["glass"], d["tone"]; Q = np.arange(len(G) // 4); own = Q < own_g // 4; rail = tone[::4, 2] > .5; T = np.c_[(tone * 255).astype(np.uint8), np.full(len(tone), 255, np.uint8)]
 for n, m in (("own_win", own & ~rail), ("own_rail", own & rail), ("win", ~own & ~rail), ("rail", ~own & rail)):

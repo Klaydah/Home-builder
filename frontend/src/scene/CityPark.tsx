@@ -204,7 +204,9 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
         void main() { vec3 v = normalize(w - cameraPosition), m = normalize(n); if (dot(v, m) > 0.0) m = -m; float k = floor(c.a * 3.0 + 0.5), f = pow(1.0 - abs(dot(v, m)), 5.0);
           f = k == 0.0 ? 0.0 : k == 1.0 ? 0.05 + 0.75 * f : k == 2.0 ? 0.55 + 0.4 * f : 0.09 + 0.85 * f; gl_FragColor = vec4(mix(c.rgb * e, around(reflect(v, m)), f), 1.0);${END}}`,
     });
-    return { car, own: solid(), solid: solid(), own_win: glass(false), own_rail: glass(true), win: glass(false), rail: glass(true), flat, leaf };
+    // ивиците на нашата сграда са в една равнина със стената на апартамента: излизат на косъм пред нея, иначе ръбът трепти
+    const own = Object.assign(solid(), { polygonOffset: true, polygonOffsetFactor: 0, polygonOffsetUnits: -24 });
+    return { car, own, solid: solid(), own_win: glass(false), own_rail: glass(true), win: glass(false), rail: glass(true), flat, leaf };
   }, [key]);
   useEffect(() => {
     let live = true;

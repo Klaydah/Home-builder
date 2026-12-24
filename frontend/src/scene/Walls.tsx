@@ -50,6 +50,12 @@ export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cu
   const pieces = useMemo(() => {
     const out: Piece[] = [];
     const base = M(level.elevation ?? 0);
+    /** точката е в друга стена, която минава оттук: боята ѝ вече покрива лицето и второ парче под нея проблясва по ръбовете */
+    const covered = (own: Level['walls'][number], x: number, z: number) => level.walls.some((v) => {
+      if (v === own) return false;
+      const ux = M(v.end[0] - v.start[0]), uz = M(v.end[1] - v.start[1]), l = Math.hypot(ux, uz), px = x - M(v.start[0]), pz = z - M(v.start[1]), at = (px * ux + pz * uz) / l;
+      return at > 0 && at < l && Math.abs(px * uz - pz * ux) / l < M(v.thickness) / 2 && !v.openings?.some((o) => at > M(o.offset) && at < M(o.offset + o.width));
+    });
     for (const w of level.walls) {
       const H = M(Math.min(w.height ?? level.ceiling_height, cutHeight ?? Infinity));
       const [ax, az] = [M(w.start[0]), M(w.start[1])];
@@ -144,7 +150,7 @@ export function Walls({ level, cutHeight, selected, onPick }: { level: Level; cu
         // челото на колоната, което остава да се вижда в стая, е с нейната боя (по половини: от двете страни на ъгъла може да са различни стаи; застъпват се с 3 mm, за да не прозира цепка)
         for (const [nx, nz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) for (const half of [-1, 1]) {
           const cx = px + (half * nz * t) / 4, cz = pz + (half * nx * t) / 4, r = level.rooms.find((q) => pointInPolygon([(cx + nx * (t / 2 + 0.03)) * 100, (cz + nz * (t / 2 + 0.03)) * 100], q.polygon));
-          if (!r) continue;
+          if (!r || covered(w, cx + nx * (t / 2 - 0.005), cz + nz * (t / 2 - 0.005))) continue;
           const coat = coatOf(r, w.id), th = (coat.material ? 0.009 : 0.003) - (half > 0 ? 0.0006 : 0), face = (k: string, h: number, y: number, d: number, m: THREE.Material) =>
             out.push({ key: `${w.id}-${k}-${px}-${pz}-${nx}-${nz}-${half}`, position: [cx + nx * (t / 2 + d / 2), base + y, cz + nz * (t / 2 + d / 2)], size: nx ? [d, h, t / 2 + 0.003] : [t / 2 + 0.003, h, d], rotY: 0, material: m, shadow: false, wall: w.id, room: r.id });
           face('cap', H, H / 2, th, coat.material ? getMaterial(coat.material) : paintMaterial(coat.color ?? PAINTS[0][0]));
