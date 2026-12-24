@@ -184,11 +184,14 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
     });
     const tint = (outside.tint as Record<string, number[]>)[key];
     const leaf = new THREE.ShaderMaterial({
-      uniforms: { map: { value: null }, tint: { value: new THREE.Vector3(...tint) } }, side: THREE.DoubleSide, alphaToCoverage: true,
-      vertexShader: `attribute vec4 at; attribute float kind; varying vec2 q; varying float k;
-        void main() { vec3 p = (modelMatrix * vec4(at.xyz, 1.0)).xyz, d = normalize(cameraPosition - p), r = normalize(vec3(d.z, 0.0, -d.x)), u = normalize(mix(vec3(0.0, 1.0, 0.0), cross(d, r), 0.45)); k = position.y;
+      uniforms: { map: { value: null }, ground: { value: null }, tint: { value: new THREE.Vector3(...tint) } }, side: THREE.DoubleSide, alphaToCoverage: true,
+      // нощем дървото свети колкото земята под него: до лампата да, в тъмното не
+      vertexShader: `attribute vec4 at; attribute float kind; uniform sampler2D ground; varying vec2 q; varying float k; varying float lit;
+        float lum(vec2 p, float lod) { vec3 e = min(textureLod(ground, p, lod).rgb, 0.985); e *= e; return dot(e / (1.0 - e), vec3(0.3, 0.6, 0.1)); }
+        void main() { vec2 s = vec2(at.x - ${site.ground[0].toFixed(2)}, ${site.ground[1].toFixed(2)} - at.z) / 300.0 + 0.5; lit = ${key === 'night' ? 'max(abs(s.x - 0.5), abs(s.y - 0.5)) > 0.46 ? 0.25 : clamp(lum(s, 6.0) / max(lum(vec2(0.5), 12.0), 1e-4), 0.12, 2.5)' : '1.0'};
+          vec3 p = (modelMatrix * vec4(at.xyz, 1.0)).xyz, d = normalize(cameraPosition - p), r = normalize(vec3(d.z, 0.0, -d.x)), u = normalize(mix(vec3(0.0, 1.0, 0.0), cross(d, r), 0.45)); k = position.y;
           p += (r * position.x + u * position.y) * 10.0 * at.w; float n = ${outside.n.toFixed(1)}; q = (vec2(mod(kind, n), n - 1.0 - floor(kind / n)) + vec2(position.x + 0.5, position.y) * 0.996 + 0.002) / n; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
-      fragmentShader: `uniform sampler2D map; uniform vec3 tint; varying vec2 q; varying float k; void main() { vec4 t = texture2D(map, q); float a = clamp((t.a - 0.5) / max(fwidth(t.a), 0.001) + 0.5, 0.0, 1.0); if (a < 0.02) discard; vec3 e = min(t.rgb, 0.992); e *= e; gl_FragColor = vec4(e / (1.0 - e) * tint, a);${END}}`,
+      fragmentShader: `uniform sampler2D map; uniform vec3 tint; varying vec2 q; varying float k; varying float lit; void main() { vec4 t = texture2D(map, q); float a = clamp((t.a - 0.5) / max(fwidth(t.a), 0.001) + 0.5, 0.0, 1.0); if (a < 0.02) discard; vec3 e = min(t.rgb, 0.992); e *= e; gl_FragColor = vec4(e / (1.0 - e) * tint * lit, a);${END}}`,
     });
     // колите: светлината около всяка е измерена от пет страни, лакът и стъклата отразяват гледката
     const car = new THREE.ShaderMaterial({
@@ -207,6 +210,7 @@ function Block({ light, drop, cutaway }: { light: Light; drop: number; cutaway: 
     let live = true;
     const done = () => live && setReady((n) => n + 1);
     mats.flat.uniforms.map.value = layer(`citypark_${key}_ground`, done);
+    mats.leaf.uniforms.ground.value = mats.flat.uniforms.map.value;
     mats.leaf.uniforms.map.value = layer('citypark_sprites', done);
     for (const m of [mats.own_win, mats.own_rail, mats.win, mats.rail, mats.car]) for (const k of ['sky', 'bg', 'near'] as const) m.uniforms[k].value = layer(`citypark_${key}_${k}`, done);
     return () => { live = false; Object.values(mats).forEach((m) => m.dispose()); };
